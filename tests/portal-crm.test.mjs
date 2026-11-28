@@ -34,7 +34,7 @@ test("write actions use existing CRM and appointment tables", () => {
   assert.match(app,/db\("contacts"/);
   assert.match(app,/db\("appointments"/);
   assert.match(app,/response\.ok/);
-  assert.match(app,/Responder desde Compás One/);
+  assert.match(app,/El envío manual desde esta bandeja está pendiente de habilitación/);
 });
 test("portal has no marketing scripts and excludes public cache", () => {
   assert.doesNotMatch(portal,/facebook|fbevents|gtag|cloudflareinsights/i);
