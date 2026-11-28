@@ -1,5 +1,6 @@
 import { metaCampaignsPage } from "./meta-analytics.js";
-import { API_URL, PUBLISHABLE_KEY, WORKSPACE_ID } from "./config.js";
+import { renderWebTraffic } from "./web-traffic.js";
+import { API_URL, PUBLISHABLE_KEY, WORKSPACE_ID, ANALYTICS_API_URL } from "./config.js";
 
 /**
  * Portal independiente de Guadalupe. Autenticación Supabase Auth y datos
@@ -34,7 +35,8 @@ const sessionKey = "guadalupe-compas-session-v1";
 const state = {
   session: null, user: null, role: null, page: "inicio",
   contacts: [], conversations: [], appointments: [], surveys: [],
-  traffic: [], sources: [], devices: [], cloudflare: null, agent: null, paymentConnection: null,
+  traffic: [], sources: [], devices: [], pages: [], countries: [], trafficDays: 30,
+  cloudflare: null, agent: null, paymentConnection: null,
   selectedConversation: null, messages: [], warnings: [], rights: null,
   monthOffset: 0, search: "", commercialDrafts: [], draftsError: false,
 };
@@ -132,8 +134,10 @@ async function load() {
     ["appointments", "appointments", workspaceQuery("id,contact_id,title,status,source,start_at,end_at,requested_time_text,created_at", "order=created_at.desc&limit=200")],
     ["surveys", "guadalupe_survey_responses", workspaceQuery("id,contact_id,areas,support,desired_start,information_interest,submitted_name,submitted_contact,consent,created_at", "order=created_at.desc&limit=200")],
     ["traffic", "workspace_cloudflare_daily_metrics", workspaceQuery("metric_date,visits,pageviews", "order=metric_date.asc&limit=60")],
-    ["sources", "workspace_cloudflare_dimension_metrics", workspaceQuery("dimension_value,visits", "dimension=eq.referrer&order=visits.desc&limit=5")],
-    ["devices", "workspace_cloudflare_dimension_metrics", workspaceQuery("dimension_value,visits", "dimension=eq.device&order=visits.desc&limit=5")],
+    ["sources", "workspace_cloudflare_dimension_metrics", workspaceQuery("dimension_value,visits,pageviews", "dimension=eq.referrer&order=pageviews.desc&limit=8")],
+    ["devices", "workspace_cloudflare_dimension_metrics", workspaceQuery("dimension_value,visits,pageviews", "dimension=eq.device&order=pageviews.desc&limit=8")],
+    ["pages", "workspace_cloudflare_dimension_metrics", workspaceQuery("dimension_value,visits,pageviews", "dimension=eq.page&order=pageviews.desc&limit=10")],
+    ["countries", "workspace_cloudflare_dimension_metrics", workspaceQuery("dimension_value,visits,pageviews", "dimension=eq.country&order=pageviews.desc&limit=8")],
     ["cloudflare", "workspace_cloudflare_connections", workspaceQuery("status,hostname,last_synced_at", "limit=1")],
     ["agent", "ai_agent_profiles", workspaceQuery("enabled,agent_name,operating_mode", "limit=1")],
     ["paymentConnection", "workspace_payment_connections", workspaceQuery("status,charges_enabled,payouts_enabled,livemode,business_name,last_synced_at", "provider=eq.stripe&limit=1")],
@@ -294,7 +298,7 @@ function summary() {
     '<section class="stat-grid">'+stat("Contactos",state.contacts.length,"CRM de Guadalupe")+stat("Prospectos recientes",newLeads,"Últimos 30 días")+stat("Mensajes pendientes",unread,"Por revisar")+stat("Reservas por confirmar",pending,"Solicitudes")+'</section>'+commercialOverview()+
     '<div class="grid-two">'+panel("Próximas sesiones",bookings,'<button class="btn light" data-action="goto" data-target="reservas">Ver reservas</button>')+
     panel("Acciones rápidas",'<div class="action-grid"><button class="action" data-action="new-contact"><strong>+ Cliente</strong><small>Registrar contacto</small></button><button class="action" data-action="new-booking"><strong>+ Reserva</strong><small>Solicitar sesión</small></button><button class="action" data-action="goto" data-target="mensajes"><strong>Mensajes</strong><small>Revisar conversaciones</small></button></div>')+'</div>'+
-    panel("Tráfico web",trafficReady?'<div class="stat-grid">'+stat("Visitas",visits,"Últimos 30 días")+stat("Páginas vistas",state.traffic.reduce((s,a)=>s+Number(a.pageviews||0),0),"Cloudflare")+'</div><button class="btn outline" data-action="goto" data-target="trafico">Ver evolución del tráfico →</button>':
+    panel("Tráfico web",trafficReady?'<div class="stat-grid">'+stat("Visitas",visits,"Últimos 30 días")+stat("Páginas vistas",state.traffic.filter(a=>new Date(a.metric_date).getTime()>Date.now()-30*86400000).reduce((s,a)=>s+Number(a.pageviews||0),0),"Últimos 30 días")+'</div><button class="btn outline" data-action="goto" data-target="trafico">Ver evolución del tráfico →</button>':
      '<div class="empty">Métricas pendientes de configuración. Los datos aparecerán cuando se habilite la medición del sitio.</div>');
 }
 function contactsPage() {
@@ -376,20 +380,10 @@ function calendarPage(){
   return heading("Calendario","Consulta tus sesiones confirmadas y las fechas disponibles.")+
     panel("Mi agenda",'<div class="calendar-heading"><button class="btn light" data-action="prev-month">← Anterior</button><h2>'+html(monthLabel)+'</h2><button class="btn light" data-action="next-month">Siguiente →</button></div><div class="calendar-wrap">'+slots.join('')+'</div><p class="small" style="margin-top:16px">Las reservas sin confirmar no bloquean el calendario. Confírmalas desde Reservas.</p>');
 }
-function trafficPage(){
-  const connected=state.cloudflare?.status==="connected";
-  const latest=state.traffic.filter(row=>new Date(row.metric_date).getTime()>Date.now()-30*86400000);
-  const max=Math.max(1,...latest.map(d=>Number(d.visits||0)));
-  const visits=latest.reduce((s,x)=>s+Number(x.visits||0),0);
-  const views=latest.reduce((s,x)=>s+Number(x.pageviews||0),0);
-  const bars=latest.map(row=>'<div class="bar-col" title="'+html(row.metric_date+': '+row.visits+' visitas')+'"><div class="bar" style="height:'+Math.max(1,Math.min(100,Number(row.visits||0)*100/max))+'%"></div></div>').join('');
-  const breakdown=(rows)=>rows.length?rows.map(r=>'<div class="split-row"><span>'+html(r.dimension_value)+'</span><strong>'+fmt(Number(r.visits||0))+'</strong></div>').join(''):'<p class="text-muted">Sin datos.</p>';
-  return heading("Tráfico web","Visitas y comportamiento de tu sitio web.")+
-    (!connected?'<div class="notice">La medición del tráfico web está pendiente de configuración.</div>':'')+
-    '<section class="stat-grid">'+stat("Visitas",connected&&latest.length?visits:null,"30 días")+stat("Páginas vistas",connected&&latest.length?views:null,"30 días")+stat("Fuentes disponibles",state.sources.length,"Referencias de Cloudflare")+stat("Última actualización",state.cloudflare?.last_synced_at?niceDate(state.cloudflare.last_synced_at):"—","Sincronización")+'</section>'+
-    panel("Visitas por día",latest.length?'<div class="bars">'+bars+'</div>':'<div class="empty">El gráfico se habilitará al contar con visitas sincronizadas.</div>')+
-    '<div class="grid-two" style="margin-top:20px">'+panel("Fuentes de visitas",breakdown(state.sources))+panel("Dispositivos",breakdown(state.devices))+'</div>';
+function trafficPage() {
+  return renderWebTraffic(state, { heading, panel, stat, niceDate });
 }
+
 function agentsPage(){
   const configured=!!state.agent;
   return heading("Mis agentes","Atención comercial y seguimiento de tus clientes.")+
@@ -636,6 +630,37 @@ $("#loginForm").addEventListener("submit",async e=>{
 });
 $("#logout").addEventListener("click",async()=>{try{await authFetch("logout","POST")}catch{}logout()});
 document.querySelectorAll("[data-page]").forEach(el=>el.addEventListener("click",()=>nav(el.dataset.page)));
+
+async function sendTrafficAction(action, credentials) {
+  if (!["owner","admin"].includes(state.role)) throw new Error("No tienes permiso para administrar Cloudflare.");
+  const bearer = await token();
+  const response = await fetch(ANALYTICS_API_URL, {
+    method: "POST",
+    mode: "cors",
+    credentials: "omit",
+    cache: "no-store",
+    headers: { "Authorization": "Bearer " + bearer, "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...credentials }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) throw new Error(result.error || "No se pudo actualizar el tráfico web.");
+  await load();
+  render();
+  stateMessage("Estadísticas de Cloudflare sincronizadas correctamente.", "success");
+}
+async function syncTraffic(button) {
+  if (button.disabled) return;
+  button.disabled = true;
+  const previous = button.textContent;
+  button.textContent = "Sincronizando…";
+  try {
+    await sendTrafficAction("sync");
+  } catch (error) {
+    stateMessage(error.message || "No se pudieron actualizar las visitas.", "error");
+    if (button.isConnected) { button.disabled = false; button.textContent = previous; }
+  }
+}
+
 $("#view").addEventListener("click",e=>{
   const conversation=e.target.closest("[data-conversation]");
   if(conversation){selectConversation(conversation.dataset.conversation);return;}
@@ -647,6 +672,8 @@ $("#view").addEventListener("click",e=>{
   if(action==="andy-whatsapp")andyWhatsApp(el.dataset.id);
   if(action==="open-conversation"){nav("mensajes");selectConversation(el.dataset.id);}
   if(action==="refresh-dashboard"){el.disabled=true;load().then(()=>render()).catch(error=>{el.disabled=false;stateMessage(error.message,"error");});}
+  if(action==="traffic-sync")syncTraffic(el);
+  if(action==="traffic-range"){state.trafficDays=Number(el.dataset.days)===7?7:30;render();}
   if(action==="connect-stripe")connectStripe(el);
   if(action==="new-draft")editCommercialDraft();
   if(action==="edit-draft")editCommercialDraft(el.dataset.id);
@@ -656,6 +683,32 @@ $("#view").addEventListener("click",e=>{
   if(action==="prev-month"){state.monthOffset--;render();}
   if(action==="next-month"){state.monthOffset++;render();}
 });
+
+$("#view").addEventListener("submit", async e => {
+  if (e.target?.id !== "webTrafficConnectForm") return;
+  e.preventDefault();
+  const form = e.target;
+  const button = form.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  const data = new FormData(form);
+  const credentials = {
+    accountId: String(data.get("accountId") || "").trim(),
+    apiToken: String(data.get("apiToken") || "").trim(),
+  };
+  // Do not keep a credential in the DOM after it has been submitted.
+  form.elements.apiToken.value = "";
+  button.disabled = true;
+  button.textContent = "Verificando conexión…";
+  try {
+    await sendTrafficAction("connect", credentials);
+  } catch (error) {
+    stateMessage(error.message || "No se pudo conectar Cloudflare.", "error");
+    if (button.isConnected) { button.disabled = false; button.textContent = "Verificar y conectar"; }
+  } finally {
+    credentials.apiToken = "";
+  }
+});
+
 $("#view").addEventListener("input",e=>{
   if(e.target?.id!=="crmSearch")return;
   const location=e.target.selectionStart;
