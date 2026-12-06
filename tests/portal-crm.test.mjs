@@ -34,7 +34,10 @@ test("write actions use existing CRM and appointment tables", () => {
   assert.match(app,/db\("contacts"/);
   assert.match(app,/db\("appointments"/);
   assert.match(app,/response\.ok/);
-  assert.match(app,/Responder desde Compás One/);
+  // Manual sending is intentionally unavailable until the authorized channel is implemented.
+  assert.match(app,/El envío manual desde esta bandeja está pendiente de habilitación\./);
+  assert.doesNotMatch(app,/Responder desde Compás One/);
+  assert.match(app,/db\("conversation_messages"/);
 });
 test("portal has no marketing scripts and excludes public cache", () => {
   assert.doesNotMatch(portal,/facebook|fbevents|gtag|cloudflareinsights/i);
