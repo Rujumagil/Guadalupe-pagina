@@ -974,7 +974,16 @@ async function refresh(){store=await loadData(ctx);root.replaceChildren();const 
  function navigationIcon(key){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
  for(const [k,v] of Object.entries({viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true",focusable:"false",class:"nh-nav-icon"}))svg.setAttribute(k,v);
- svg.innerHTML=navigationIcons[key];return svg;
+ // Parse only the local, constant icon geometry; build SVG nodes without HTML injection.
+ const geometry=navigationIcons[key];
+ for(const match of geometry.matchAll(/<(path|rect|circle)\s+([^>]+)\/>/g)){
+  const shape=document.createElementNS("http://www.w3.org/2000/svg",match[1]);
+  for(const attr of match[2].matchAll(/([a-z]+)="([^"]*)"/g)){
+   if(["d","x","y","width","height","rx","cx","cy","r"].includes(attr[1]))shape.setAttribute(attr[1],attr[2]);
+  }
+  svg.append(shape);
+ }
+ return svg;
  }
  function installNavigationIcons(){
  document.querySelectorAll(".sidebar .nav-link,.mobile-nav a").forEach(link=>{
