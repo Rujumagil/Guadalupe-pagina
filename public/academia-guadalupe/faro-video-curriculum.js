@@ -174,5 +174,40 @@ export const faroVideoCurriculum = [
       "response": "Dedicar veinte minutos el miércoles a explorar una actividad que me interesa."
     },
     "closing": "Tu historia merece respeto. No tienes que justificar lo que te hizo daño ni resolver todo en este momento. Puedes reconocer lo que has aprendido, cuidar tus necesidades presentes y elegir un paso posible hacia la vida que deseas construir."
+  },
+  {
+    "n": 7,
+    "title": "El poder de poner límites",
+    "module": 3,
+    "duration": 449,
+    "minutes": 50,
+    "objective": "Identificar necesidades y límites personales, comunicar una petición o negativa de forma clara y respetuosa, y elegir una acción viable para sostenerla.",
+    "intro": "Poner límites significa reconocer lo que necesitamos para cuidar nuestro tiempo, energía, espacio, privacidad y bienestar. No es una manera de controlar a otras personas ni una obligación de obtener su aprobación. Podemos expresar lo que estamos dispuestas a ofrecer, lo que no podemos asumir y las acciones que dependen de nosotras. Sentir culpa o incomodidad al establecer un límite no significa necesariamente que sea incorrecto. Las circunstancias y la seguridad importan: ante amenazas, violencia o dependencia, no se exige confrontar a nadie; puede ser más adecuado buscar apoyo y planificar una alternativa segura.",
+    "concepts": [
+      "Límite personal: decisión sobre lo que acepto, ofrezco o necesito proteger.",
+      "Asertividad: expresar necesidades y decisiones con claridad y respeto.",
+      "Petición: solicitud que la otra persona puede aceptar o rechazar.",
+      "Acuerdo: compromiso construido de manera voluntaria entre las partes.",
+      "Sostenimiento del límite: acción propia, proporcionada y viable que permite cuidar lo expresado."
+    ],
+    "activity": "Mi frontera sagrada",
+    "prompts": [
+      "Elige una situación cotidiana en la que quieras cuidar tu tiempo, energía, espacio o bienestar. ¿Qué está ocurriendo?",
+      "¿Qué necesidad o valor deseas proteger?",
+      "¿Qué estás dispuesta a ofrecer y qué no puedes o no deseas asumir?",
+      "Redacta un límite breve en primera persona, claro y respetuoso.",
+      "Si la otra persona no está de acuerdo, ¿qué acción propia y viable puedes tomar para sostenerlo?",
+      "¿Qué apoyos o condiciones de seguridad necesitas antes de practicarlo?"
+    ],
+    "commitment": "Durante los próximos siete días elegir una situación de bajo riesgo y practicar un límite viable, o ensayarlo en privado si todavía no es seguro comunicarlo. Registrar qué ocurrió, cómo te sentiste y qué ajustarías. No es obligatorio confrontar a otra persona.",
+    "facilitator": "Abrir con la pregunta: ¿Qué necesitas proteger para estar bien contigo misma? Diferenciar límite, petición, acuerdo y control. Guiar cinco pasos: reconocer la necesidad, definir lo aceptable, comunicar en primera persona, elegir una acción propia y revisar el resultado. Usar ejemplos cotidianos y ofrecer ensayo voluntario. No presentar la culpa como prueba de manipulación ni exigir confrontaciones, rupturas o revelaciones íntimas. Ante violencia, amenazas o coerción, priorizar seguridad y apoyo especializado. Evaluar claridad, respeto y viabilidad del límite, no la reacción de terceros.",
+    "example": {
+      "situation": "Me solicitan una tarea adicional fuera del horario acordado.",
+      "need": "Descanso y tiempo personal.",
+      "boundary": "Hoy no puedo asumir otra tarea. Puedo revisarla mañana en mi horario.",
+      "response": "Cerrar mi jornada a la hora acordada, salvo una obligación previamente pactada o una emergencia real.",
+      "review": "Observar cómo me sentí y si necesito acordar prioridades con anticipación."
+    },
+    "closing": "Poner un límite no significa dejar de querer a los demás. Significa reconocer que tus necesidades también merecen espacio. Puedes expresar tus decisiones con respeto y cuidar aquello que depende de ti, sin exigir que todos estén de acuerdo. Tu bienestar forma parte de tu camino."
   }
 ];
