@@ -996,6 +996,25 @@ async function refresh(){store=await loadData(ctx);root.replaceChildren();const 
  if(exit){exit.textContent="Cerrar sesión";exit.prepend(navigationIcon("logout"));}
  }
 
+
+function installEditorialHeader(){
+ const header=document.querySelector(".topbar");
+ if(!header)return;
+ const left=header.querySelector(".topbar-left"),right=header.querySelector(".topbar-right");
+ if(!left||!right)return;
+ const brand=left.querySelector("strong"),greeting=document.getElementById("topGreeting"),avatar=document.getElementById("initialAvatar");
+ if(!brand||!greeting||!avatar)return;
+ const marker=left.querySelector(".avatar");if(marker)marker.remove();
+ const brandLink=el("a","nh-header-brand");brandLink.href="./inicio.html";
+ brandLink.append(brand,el("span","nh-header-byline","por Guadalupe Gómez Pezuela"));
+ left.replaceChildren(brandLink);
+ const catalog=el("a","nh-header-action");catalog.href="./cursos.html";catalog.append(navigationIcon("cursos.html"),el("span","","Explorar cursos"));catalog.setAttribute("aria-label","Explorar cursos");
+ const profile=el("a","nh-header-profile");profile.href="./perfil.html";profile.setAttribute("aria-label","Mi cuenta: "+ctx.name);
+ const identity=el("span","nh-header-identity");identity.append(greeting,el("span","nh-header-account","Mi cuenta"));
+ avatar.setAttribute("aria-hidden","true");profile.append(avatar,identity,navigationIcon("perfil.html"));
+ right.replaceChildren(catalog,profile);
+}
+
 async function start(){
  try{
   await captureLink();
@@ -1016,6 +1035,7 @@ async function start(){
    "comunidad":community,"progreso":progress,"perfil":profile,"administracion":admin,"leccion":lesson};
   await (handlers[page]||home)();
   installNavigationIcons();
+  installEditorialHeader();
   document.getElementById("loading").hidden=true;document.getElementById("privatePortal").hidden=false;
   const exit=document.getElementById("logoutSide");
   if(exit)exit.addEventListener("click",async()=>{await logOut();location.replace("./")});
