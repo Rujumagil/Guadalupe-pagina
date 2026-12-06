@@ -122,3 +122,50 @@ Observa el video y responde a tu ritmo:
 ### Guía de Guadalupe
 
 Guiar cinco pasos: identificar, comprender, cuestionar, transformar y actuar. Preguntar por evidencias y posibilidades; no imponer interpretaciones. Evaluar una alternativa realista y aplicable.
+
+---
+
+## Capítulo 5. El poder de las emociones
+
+Duración audiovisual: 7:23. Trabajo sugerido: 50 minutos.
+
+### Manual de la participante
+
+Las emociones forman parte de nuestra experiencia humana y pueden ofrecer información sobre lo que vivimos, valoramos y necesitamos. Sentir una emoción no obliga a actuar de determinada manera. Aprender a reconocerla, darle espacio y distinguirla de nuestras interpretaciones nos ayuda a elegir respuestas más respetuosas con nosotras mismas y con los demás. No existen emociones que debamos sentir obligatoriamente ni necesitamos eliminar las desagradables.
+
+**Objetivo:** Reconocer y nombrar las emociones, identificar necesidades y elegir respuestas conscientes en situaciones cotidianas.
+
+**Conceptos:**
+
+- Emoción: respuesta ante una situación interna o externa.
+- Conciencia emocional: reconocer y nombrar lo que sentimos.
+- Necesidad: aquello que puede requerir atención o cuidado.
+- Regulación emocional: recursos para gestionar la intensidad y expresión de lo que sentimos.
+- Respuesta consciente: elegir una acción sin confundir la emoción con una orden de actuar.
+
+### Actividad: Mi diario emocional
+
+Observa el video y responde a tu ritmo:
+
+1. Describe una situación cotidiana reciente, sin interpretar las intenciones de otras personas.
+2. ¿Qué emoción o emociones identificas y qué intensidad tienen del 1 al 10?
+3. ¿Qué sensaciones físicas observaste, si te resulta cómodo reconocerlas?
+4. ¿Qué pensamiento apareció y qué necesidad podría estar relacionada con lo que sentiste?
+5. ¿Cómo respondiste y qué consecuencias observaste?
+6. ¿Qué alternativa respetuosa y viable podrías elegir la próxima vez?
+
+**Ejemplo de aplicación:**
+
+- Situación: Recibí una solicitud adicional cuando ya tenía varias tareas.
+- Emoción: Frustración, 7/10.
+- Pensamiento: Tengo que resolverlo todo ahora.
+- Necesidad: Tiempo y claridad sobre prioridades.
+- Respuesta: Pedir que acordemos qué tarea es prioritaria antes de aceptar otra.
+
+**Compromiso:** Durante siete días registrar, cuando sea posible, una situación, una emoción, su intensidad, una necesidad y una respuesta elegida. No es necesario revivir experiencias dolorosas ni completar todos los días para aprender.
+
+### Guía de Guadalupe
+
+Abrir con la pregunta: ¿Qué emoción te ha acompañado hoy? Explicar la diferencia entre hecho, pensamiento, emoción y acción. Guiar un ejemplo cotidiano mediante los pasos observar, nombrar, comprender, elegir y revisar. No interpretar emociones como diagnósticos ni exigir relatos privados. Permitir detenerse y recomendar acompañamiento profesional ante malestar intenso. Evaluar mediante un ejemplo de identificación emocional y una respuesta viable.
+
+**Mensaje de cierre:** Tus emociones merecen ser escuchadas. No tienes que actuar impulsivamente ni juzgarte por sentir. Puedes reconocer lo que está ocurriendo, cuidar tus necesidades y elegir el siguiente paso a tu ritmo.
