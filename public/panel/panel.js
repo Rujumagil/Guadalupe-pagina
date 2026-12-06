@@ -499,22 +499,49 @@ $("#notificationRefresh")?.addEventListener("click",refreshBell);
 $("#notificationGo")?.addEventListener("click",()=>{ $("#notificationPopover").hidden=true;$("#notificationBell").setAttribute("aria-expanded","false");nav("andy");});
 document.addEventListener("keydown",e=>{const pop=$("#notificationPopover");if(e.key==="Escape"&&pop&&!pop.hidden){pop.hidden=true;$("#notificationBell").setAttribute("aria-expanded","false");$("#notificationBell").focus();}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshBell();});
+const mailCatalog=[
+ ["academy_welcome","Bienvenida a Academia Nicté Ha","Desplegada","Primer acceso elegible a la academia."],
+ ["faro_welcome","La Mujer del Faro","Desplegada","Matrícula nueva, activa y vigente."],
+ ["legado_welcome","Programa Legado","Condicionada","Requiere publicación del curso; paquetes sin diferenciar."],
+ ["coaching_welcome","Certificación en Coaching","Pendiente","Falta el registro de generaciones e inscripciones."],
+ ["book_acquired","Acceso a libros digitales","Condicionada","Requiere libro publicado, archivo accesible y permiso vigente."],
+ ["learning_reminder","Recordatorio de aprendizaje","Pendiente","Faltan consentimiento, actividad y programación."],
+ ["course_completed","Finalización de La Mujer del Faro","Desplegada","Requiere capítulos y cierre académico completos."],
+ ["ixchel_invite","Invitación a Comunidad IXCHEL","Pendiente","Faltan consentimiento y conciliación de membresías."]
+];
+const mailLabels={pending:"Pendiente",processing:"Procesando",accepted:"Aceptado por proveedor",delivered:"Entregado",failed:"Fallido",bounced:"Rebotado",suppressed:"Suprimido"};
 function communicationsPage(){
-  return heading("Comunicaciones","Historial institucional de correos de Academia Nicté Ha.",'<button class="btn outline" data-action="refresh-mail">Actualizar</button>')+
-  '<section class="panel"><div id="mailHistory" aria-live="polite"><p class="text-muted">Consultando historial de correos…</p></div></section>';
+  if(!["owner","admin"].includes(state.role))return heading("Comunicaciones","Acceso reservado a propietarios y administradores.");
+  const catalog=mailCatalog.map(([key,name,status,detail])=>'<tr><td><strong>'+html(name)+'</strong><br><small>'+html(detail)+'</small></td><td><span class="pill">'+html(status)+'</span></td></tr>').join("");
+  return heading("Comunicaciones","Supervisa los correos institucionales de Academia Nicté Ha.",'<button class="btn outline" data-action="refresh-mail">Actualizar</button>')+
+  '<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><span class="eyebrow">CORREOS INSTITUCIONALES</span><h2>Rendimiento de envíos</h2></div></div><div id="mailHistory" aria-live="polite"><p class="text-muted">Consultando historial de correos…</p></div></section>'+
+  '<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><span class="eyebrow">CATÁLOGO ACADÉMICO</span><h2>Automatizaciones</h2></div></div><div class="stat-grid">'+stat("Plantillas",8,"Preparadas")+stat("Desplegadas",5,"Incluye 2 condicionadas")+stat("Pendientes",3,"Integración requerida")+stat("Pruebas integrales","Pend.","No verificadas")+'</div><p class="text-muted">Inventario técnico de solo lectura; no confirma el estado de los secretos ni permite activar envíos. Los eventos desplegados se evalúan al acceder a la academia.</p><div class="table-wrap"><table><thead><tr><th>Comunicación</th><th>Implementación</th></tr></thead><tbody>'+catalog+'</tbody></table></div></section>'+
+  '<section class="panel"><div class="panel-head"><h2>Próximas funciones</h2></div><p class="text-muted">Seguimiento de entrega por webhook, historial individual autorizado, vista previa y pruebas controladas, preferencias y activación por evento. Todavía no disponibles.</p></section>';
 }
 async function refreshMailHistory(){
   const target=$("#mailHistory");
-  if(!target||state.page!=="comunicaciones")return;
-  if(!["owner","admin"].includes(state.role)){target.textContent="Esta sección está reservada para propietarios y administradores.";return;}
+  if(!target||state.page!=="comunicaciones"||!["owner","admin"].includes(state.role))return;
+  const priorEvent=target.querySelector("#mailEventFilter")?.value||"",priorStatus=target.querySelector("#mailStatusFilter")?.value||"";
+  const epoch=String(Number(target.dataset.epoch||0)+1);target.dataset.epoch=epoch;
+  target.setAttribute("aria-busy","true");
   try{
     const rows=await db("ggp_mail_outbox",{query:workspaceQuery("id,event_type,status,created_at,updated_at","order=created_at.desc&limit=100")});
-    if(!target.isConnected||state.page!=="comunicaciones")return;
-    const labels={pending:"Pendiente",processing:"Procesando",accepted:"Aceptado",delivered:"Entregado",failed:"Fallido",bounced:"Rebotado",suppressed:"Suprimido"};
-    const events={academy_welcome:"Bienvenida a la academia",faro_welcome:"La Mujer del Faro",legado_welcome:"Programa Legado",coaching_welcome:"Certificación en Coaching",book_acquired:"Adquisición de libro",learning_reminder:"Recordatorio de aprendizaje",course_completed:"Curso completado",ixchel_invite:"Invitación IXCHEL"};
+    if(!target.isConnected||state.page!=="comunicaciones"||target.dataset.epoch!==epoch)return;
+    if(!Array.isArray(rows))throw Error("Invalid history");
+    const events=Object.fromEntries(mailCatalog.map(([key,name])=>[key,name]));
     const count=(...statuses)=>rows.filter(r=>statuses.includes(r.status)).length;
-    target.innerHTML='<div class="grid-two">'+stat("Aceptados",count("accepted","delivered"),"Incluye entregados")+stat("Entregados",count("delivered"),"Confirmados")+stat("Pendientes",count("pending","processing"),"En cola")+stat("Fallidos",count("failed","bounced"),"Revisar")+'</div><p class="text-muted">Indicadores de los últimos 100 registros, no totales históricos.</p>'+ (rows.length?'<div class="table-wrap"><table><thead><tr><th>Correo</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+html(events[r.event_type]||r.event_type)+'</td><td>'+html(labels[r.status]||r.status)+'</td><td>'+html(niceDate(r.created_at))+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No hay correos registrados.</div>');
-  }catch{if(target.isConnected)target.textContent="Historial no disponible. La conexión de Compás Mail está pendiente o no tienes permisos suficientes.";}
+    target.innerHTML='<div class="stat-grid">'+stat("Aceptados",count("accepted","delivered"),"Incluye entregados")+stat("Entregados",count("delivered"),"Confirmados")+stat("En proceso",count("pending","processing"),"Pendientes y procesando")+stat("Incidencias",count("failed","bounced","suppressed"),"Fallidos, rebotes y suprimidos")+'</div><p class="text-muted">Últimos '+rows.length+' registros (máximo 100). No son totales históricos. Sin webhook de entrega, la cifra de entregados puede estar incompleta.</p>'+
+    (count("failed","bounced","processing")?'<p class="notice" role="status">Hay envíos fallidos, rebotados o en procesamiento que requieren revisión. No se realizarán reintentos desde esta pantalla.</p>':'')+
+    '<div class="grid-two"><label>Tipo de correo<select id="mailEventFilter"><option value="">Todos</option>'+mailCatalog.map(([key,name])=>'<option value="'+html(key)+'">'+html(name)+'</option>').join("")+'</select></label><label>Estado<select id="mailStatusFilter"><option value="">Todos</option>'+Object.entries(mailLabels).map(([key,name])=>'<option value="'+html(key)+'">'+html(name)+'</option>').join("")+'</select></label></div><div id="mailFiltered"></div>';
+    const event=target.querySelector("#mailEventFilter"),status=target.querySelector("#mailStatusFilter"),out=target.querySelector("#mailFiltered");
+    event.value=priorEvent;status.value=priorStatus;
+    const show=()=>{
+     const filtered=rows.filter(r=>(!event.value||r.event_type===event.value)&&(!status.value||r.status===status.value));
+     out.innerHTML='<p class="text-muted">'+filtered.length+' de '+rows.length+' registros</p>'+(filtered.length?'<div class="table-wrap"><table><thead><tr><th>Correo</th><th>Estado</th><th>Creado</th><th>Última actualización</th></tr></thead><tbody>'+filtered.map(r=>'<tr><td>'+html(events[r.event_type]||r.event_type)+'</td><td><span class="pill">'+html(mailLabels[r.status]||r.status)+'</span></td><td>'+html(niceDate(r.created_at))+'</td><td>'+html(niceDate(r.updated_at))+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">'+(rows.length?'No hay registros que coincidan con los filtros.':'No hay correos registrados en el historial académico.')+'</div>');
+    };
+    event.addEventListener("change",show);status.addEventListener("change",show);show();
+  }catch{if(target.isConnected&&target.dataset.epoch===epoch)target.textContent="No fue posible consultar el historial. Revisa la conexión o los permisos; no se muestran cifras estimadas.";}
+  finally{if(target.isConnected&&target.dataset.epoch===epoch)target.removeAttribute("aria-busy");}
 }
 function render(){
   const pages={inicio:summary,clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
