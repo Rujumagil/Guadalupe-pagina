@@ -263,3 +263,51 @@ Observa el video y responde a tu ritmo. Como preparación, identifica tus límit
 Abrir con la pregunta: ¿Qué necesitas proteger para estar bien contigo misma? Diferenciar límite, petición, acuerdo y control. Guiar cinco pasos: reconocer la necesidad, definir lo aceptable, comunicar en primera persona, elegir una acción propia y revisar el resultado. Usar ejemplos cotidianos y ofrecer ensayo voluntario. No presentar la culpa como prueba de manipulación ni exigir confrontaciones, rupturas o revelaciones íntimas. Ante violencia, amenazas o coerción, priorizar seguridad y apoyo especializado. Evaluar claridad, respeto y viabilidad del límite, no la reacción de terceros.
 
 **Mensaje de cierre:** Poner un límite no significa dejar de querer a los demás. Significa reconocer que tus necesidades también merecen espacio. Puedes expresar tus decisiones con respeto y cuidar aquello que depende de ti, sin exigir que todos estén de acuerdo. Tu bienestar forma parte de tu camino.
+
+---
+
+## Capítulo 8. Reconectando con tu propósito de vida
+
+Duración audiovisual: 7:52. Trabajo sugerido: 50 minutos.
+
+### Manual de la participante
+
+El propósito de vida no tiene que ser una misión extraordinaria ni una respuesta definitiva. Puede expresarse en la manera en que elegimos vivir, cuidar nuestros vínculos, aprender, crear o contribuir a nuestro entorno. A lo largo de la vida cambian nuestras circunstancias, intereses y prioridades; por eso también podemos revisar nuestra dirección. Reconectar con nuestro propósito implica distinguir lo que valoramos de las expectativas externas, reconocer nuestras posibilidades actuales y elegir un siguiente paso significativo. No encontrar una respuesta inmediata no es un fracaso. Podemos explorar varias direcciones sin abandonar nuestras responsabilidades ni exigirnos certezas.
+
+**Objetivo:** Identificar valores, fortalezas, intereses y necesidades personales para formular una dirección significativa y convertirla en una acción concreta y viable.
+
+**Conceptos:**
+
+- Propósito personal: dirección significativa que orienta nuestras elecciones, abierta a revisión.
+- Valores: principios que deseamos expresar mediante nuestras acciones.
+- Fortalezas: capacidades y recursos que podemos utilizar o desarrollar.
+- Sentido: significado que encontramos en experiencias, relaciones y actividades.
+- Meta: resultado concreto y alcanzable que contribuye a una dirección elegida.
+
+### Actividad: Mi brújula de propósito
+
+Observa el video y responde a tu ritmo:
+
+1. Norte — Valores: ¿Qué tres principios quiero que orienten mis decisiones y por qué?
+2. Este — Aspiraciones: ¿Qué experiencias, aprendizajes o proyectos me gustaría explorar en esta etapa?
+3. Sur — Recursos: ¿Qué fortalezas, tiempo, apoyos y posibilidades reales tengo disponibles?
+4. Oeste — Contribución: ¿Qué forma de aportar a mi bienestar o al de otras personas me resulta significativa, sin descuidarme?
+5. Integra tus respuestas: ¿Qué dirección deseas explorar actualmente? Completa: En esta etapa quiero orientar mi vida hacia…
+6. Define un paso pequeño para los próximos siete días: ¿qué harás, cuándo, con qué recursos y cómo sabrás que lo realizaste?
+
+**Ejemplo de aplicación:**
+
+- Valores: Aprendizaje, autonomía y cuidado.
+- Aspiraciones: Retomar una actividad creativa que disfruto.
+- Recursos: Treinta minutos disponibles el sábado y materiales que ya tengo.
+- Contribución: Cultivar mi bienestar y compartir lo aprendido si lo deseo.
+- Dirección: En esta etapa quiero recuperar espacios de creatividad y aprendizaje.
+- Acción: El sábado a las 10 dedicaré treinta minutos a una actividad creativa y registraré cómo me sentí.
+
+**Compromiso:** Practicar una acción congruente con la dirección elegida durante los próximos siete días. Al finalizar, revisar si fue significativa, viable y qué ajuste conviene hacer. No es necesario descubrir un propósito definitivo.
+
+### Guía de Guadalupe
+
+Abrir con la pregunta: ¿Qué te gustaría que tuviera más sentido en tu vida actual? Presentar el video y diferenciar propósito, valores y metas. Guiar la brújula en cuatro dimensiones: valores, aspiraciones, recursos y contribución. Invitar a redactar una dirección provisional y una acción concreta de siete días. Evitar imponer roles de género, exigencias de productividad, espiritualidad o sacrificio. Reconocer barreras materiales y responsabilidades reales; ofrecer la opción de no compartir respuestas. Evaluar la congruencia entre un valor, la dirección elegida y una acción viable, no la magnitud de la aspiración.
+
+**Mensaje de cierre:** No necesitas tener todas las respuestas para comenzar a caminar. Tu propósito puede manifestarse en decisiones pequeñas que reflejen lo que valoras. Permítete explorar, ajustar tu rumbo y reconocer que tu bienestar también merece formar parte de la dirección que eliges.
