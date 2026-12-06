@@ -84,35 +84,59 @@ test("home access lists only the signed-in student's valid enrollments",async()=
  assert.equal(result.courses[0].id,owned);
 });
 
-test("the home course link is usable while workbook and catalog are still loading",async()=>{
+function campusFixture(record){
  const source=read("portal-app.js");
- const code=source.slice(source.indexOf("async function populateHome("),source.indexOf("function home(){"));
- const el=(tag,cls,text)=>({tag,cls,textContent:text,children:[],append(...xs){this.children.push(...xs)},replaceChildren(...xs){this.children=xs}});
+ const code=source.slice(source.indexOf("const homeCoverImages="),source.indexOf("function home(){"));
+ const el=(tag,cls,text)=>({tag,cls,textContent:text,hidden:false,attrs:{},children:[],classList:{add(){}},
+  get childElementCount(){return this.children.length;},
+  append(...xs){this.children.push(...xs);},replaceChildren(...xs){this.children=xs;},
+  setAttribute(name,value){this.attrs[name]=value;}});
  const a=(text,href,cls)=>Object.assign(el("a",cls,text),{href});
- let finishStudy,finishCatalog;
- const record={id:"assigned",title:"La Mujer del Faro"};
- const box={el,a,ctx:{},store:null,homeData:async()=>({courses:[record],enrollments:[{course_id:"assigned"}]}),ownedCourses:()=>[record],
-  homeStudyStats:(_mine,pending)=>el("div","stats",pending?"Cargando avance…":"0 de 15 actividades"),lessonLink:(c,l)=>"/leccion?course="+c+(l?"&lesson="+l:""),
-  homeCatalog:()=>new Promise(resolve=>{finishCatalog=resolve}),isPublished:()=>true,enrolled:()=>false,mediaGrid:()=>el("div"),originalCollections:()=>el("div"),resumePanel:()=>el("article"),
-  loadStudyResume:()=>new Promise(resolve=>{finishStudy=()=>{box.store.studyResume={assigned:{next:{id:"leccion1"},completed:0,drafts:0,total:15}};resolve();}}),
+ let finishStudy;
+ const box={el,a,ctx:{},store:null,homeData:async()=>({courses:record?[record]:[],enrollments:record?[{course_id:record.id}]:[]}),ownedCourses:()=>record?[record]:[],
+  lessonLink:(c,l)=>"/leccion?course="+c+(l?"&lesson="+l:""),
+  loadStudyResume:()=>new Promise(resolve=>{finishStudy=data=>{box.store.studyResume={assigned:data};resolve();}}),
  };
  const draw=runInNewContext(code+"\npopulateHome",box);
- const [status,actions,study,catalog]=["p","div","div","div"].map(tag=>el(tag));
- const pending=draw(status,actions,study,catalog);
+ const view=Object.fromEntries(["hero","title","state","actions","cover","journey","journeyContent"].map(k=>[k,el("div")]));
+ view.journey.hidden=true;
+ return {view,pending:draw(view),settle:data=>finishStudy(data)};
+}
+test("the redesign offers a course before workbook and shows real session status",async()=>{
+ const {view,pending,settle}=campusFixture({id:"assigned",title:"La Mujer del Faro",slug:"la-mujer-del-faro"});
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(status.textContent,"La Mujer del Faro");
- assert.equal(actions.children[0].href,"/leccion?course=assigned");
- assert.equal(study.children[0].textContent,"Cargando avance…");
- finishStudy();
- await new Promise(resolve=>setImmediate(resolve));
- assert.equal(actions.children[0].href,"/leccion?course=assigned&lesson=leccion1");
- assert.equal(actions.children[0].textContent,"Empezar mi primera clase →");
- finishCatalog([]);
+ assert.equal(view.title.textContent,"La Mujer del Faro");
+ assert.equal(view.actions.children[0].href,"/leccion?course=assigned");
+ assert.equal(view.journeyContent.children[0].textContent,"Cargando avance…");
+ assert.equal(view.journeyContent.attrs["aria-busy"],"true");
+ settle({next:{id:"leccion1",title:"Antes de comenzar: Mi acuerdo personal"},completed:0,drafts:0,total:15,units:[
+  {title:"Volver a mí",total:4,completed:0,inProgress:true},
+  {title:"Sesión siguiente",total:3,completed:0,inProgress:false},
+ ]});
  await pending;
- assert.equal(study.children[0].textContent,"0 de 15 actividades");
- assert.equal(catalog.children.length,1);
+ assert.equal(view.state.textContent,"Antes de comenzar: Mi acuerdo personal");
+ assert.equal(view.actions.children[0].href,"/leccion?course=assigned&lesson=leccion1");
+ assert.equal(view.actions.children[0].textContent,"Empezar mi primera clase →");
+ assert.equal(view.journeyContent.children[0].children[1].textContent,"0 de 15 actividades");
+ assert.equal(view.journeyContent.children[1].children[0].attrs["data-next"],"true");
+ assert.equal(view.journeyContent.children[1].children[0].children[1].children[0].textContent,"Sesión 1");
+ assert.equal(view.journeyContent.attrs["aria-busy"],"false");
 });
-
+test("a student without an enrollment gets the catalog link and no fake progress",async()=>{
+ const {view,pending}=campusFixture(null);
+ await pending;
+ assert.equal(view.actions.children[0].href,"./cursos.html");
+ assert.equal(view.journey.hidden,true);
+ assert.equal(view.journeyContent.children.length,0);
+});
+test("mobile home styling is isolated and the catalog stays in Explore",()=>{
+ const app=read("portal-app.js"),home=app.slice(app.indexOf("const homeCoverImages="),app.indexOf("// Catálogo visual"));
+ assert.match(read("inicio.html"),/href="\.\/campus-home\.css"/);
+ assert.doesNotMatch(read("mi-curso.html"),/campus-home\.css/);
+ assert.match(read("campus-home.css"),/@media \(max-width: 640px\)/);
+ assert.match(home,/\["Explorar","cursos\.html"\]/);
+ assert.doesNotMatch(home,/homeCatalog\(|originalCollections\(/);
+});
 test("only the home bypasses catalog and progress on the initial render",()=>{
  const app=read("portal-app.js");
  assert.ok(app.includes('store=page==="inicio"?{courses:[],enrollments:[]}:await loadData(ctx)'));
