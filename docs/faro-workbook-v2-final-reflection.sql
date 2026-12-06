@@ -1,0 +1,1 @@
+alter table public.ggp_faro_workbook_v2 drop constraint ggp_faro_workbook_v2_chapter_check, add constraint ggp_faro_workbook_v2_chapter_check check (chapter between 1 and 13);
