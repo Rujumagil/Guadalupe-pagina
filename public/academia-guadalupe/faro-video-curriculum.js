@@ -317,5 +317,59 @@ export const faroVideoCurriculum = [
       "adjustment": "Si el horario vuelve a cambiar, revisaré el plan y buscaré apoyo adicional."
     },
     "closing": "Tu resiliencia no se mide por cuánto dolor puedes soportar. También se expresa cuando reconoces tus necesidades, aceptas apoyo y ajustas tu camino. Puedes avanzar a tu propio ritmo, sin exigirte tener todas las respuestas ni demostrar fortaleza permanente."
+  },
+  {
+    "n": 11,
+    "title": "Crear una vida en equilibrio",
+    "module": 4,
+    "duration": 431,
+    "minutes": 50,
+    "objective": "Identificar el nivel de satisfacción percibida en distintas áreas de la vida, reconocer prioridades y formular un ajuste sostenible que favorezca el bienestar personal.",
+    "intro": "El equilibrio no significa distribuir nuestro tiempo de manera idéntica entre todas las responsabilidades ni alcanzar la perfección en cada área de nuestra vida. Es un proceso dinámico de reconocer necesidades, prioridades y recursos disponibles. Algunas etapas requieren mayor atención a determinados aspectos; otras permiten recuperar espacios que hemos dejado de lado. La rueda del equilibrio nos ayuda a observar nuestra situación actual sin compararnos ni juzgarnos y a elegir un cambio pequeño, viable y significativo. Las condiciones económicas, de salud, familiares y laborales también influyen en nuestras posibilidades; no todo depende de nuestra organización personal.",
+    "concepts": [
+      "Equilibrio vital: ajuste dinámico entre necesidades, responsabilidades y recursos.",
+      "Bienestar integral: atención a las distintas dimensiones de nuestra vida según nuestras circunstancias.",
+      "Prioridad: aspecto que elegimos atender por su significado, urgencia o impacto.",
+      "Sostenibilidad personal: capacidad de mantener una acción sin exigir recursos que no tenemos.",
+      "Satisfacción percibida: valoración subjetiva de cómo vivimos una dimensión en este momento, no una medida clínica."
+    ],
+    "activity": "Mi rueda del equilibrio",
+    "dimensions": [
+      "Bienestar físico y descanso",
+      "Bienestar emocional",
+      "Relaciones y vínculos",
+      "Trabajo o proyectos",
+      "Economía y recursos",
+      "Tiempo personal y disfrute",
+      "Aprendizaje y crecimiento",
+      "Sentido y propósito"
+    ],
+    "rating": {
+      "min": 1,
+      "max": 10,
+      "low": "Necesita atención",
+      "high": "Me siento satisfecha",
+      "optional": true,
+      "interpretation": "La rueda es una fotografía subjetiva, no una prueba psicológica. Las áreas no aplicables pueden omitirse y no cuentan en el promedio."
+    },
+    "prompts": [
+      "Valora del 1 al 10 tu satisfacción actual en cada dimensión de la rueda. Omite las que no apliquen o prefieras no valorar.",
+      "¿Qué áreas te ofrecen bienestar y qué recursos te ayudan a sostenerlas?",
+      "¿Qué área necesita atención y por qué es importante para ti en esta etapa?",
+      "¿Qué circunstancias, responsabilidades o barreras externas influyen en esa área?",
+      "¿Qué ajuste pequeño y realista puedes realizar sin descuidar tus necesidades esenciales?",
+      "Define cuándo lo realizarás, qué apoyo necesitas y cómo revisarás el resultado dentro de siete días."
+    ],
+    "commitment": "Elegir una sola dimensión prioritaria y practicar una acción concreta durante siete días. Registrar qué ayudó, qué dificultades aparecieron y qué ajuste sería sostenible. Volver a valorar esa dimensión al finalizar, sin convertir el cambio de puntuación en una obligación.",
+    "facilitator": "Abrir con la pregunta: ¿Qué espacio de tu vida necesita más atención en este momento? Presentar el video y explicar que el equilibrio es flexible y no exige puntuaciones iguales. Guiar la rueda de ocho dimensiones, permitir omitir áreas o mantener resultados en privado, y acompañar la selección de una prioridad. Diferenciar lo que depende de decisiones propias de aquello que requiere apoyo, recursos o cambios externos. No interpretar puntuaciones como diagnósticos, imponer metas o recomendar descuidar necesidades básicas. Evaluar la identificación de una prioridad y un ajuste viable, no el promedio ni la forma de la rueda.",
+    "example": {
+      "dimension": "Tiempo personal y disfrute.",
+      "rating": "4/10, valoración subjetiva.",
+      "context": "Mi horario y responsabilidades familiares dejan poco tiempo disponible.",
+      "resource": "Puedo conversar sobre la distribución de una tarea y reservar un espacio breve.",
+      "action": "El miércoles reservaré veinte minutos para leer, después de acordar el apoyo necesario.",
+      "review": "El domingo revisaré si pude realizarlo, cómo me sentí y qué ajuste necesito."
+    },
+    "closing": "Una vida en equilibrio no es una vida perfecta. Es una vida en la que puedes reconocer tus necesidades, revisar tus prioridades y cuidar tus recursos. No tienes que cambiarlo todo al mismo tiempo. Un pequeño espacio elegido conscientemente puede ayudarte a sostener tu luz."
   }
 ];
