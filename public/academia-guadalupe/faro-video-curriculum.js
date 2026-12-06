@@ -245,5 +245,41 @@ export const faroVideoCurriculum = [
       "action": "El sábado a las 10 dedicaré treinta minutos a una actividad creativa y registraré cómo me sentí."
     },
     "closing": "No necesitas tener todas las respuestas para comenzar a caminar. Tu propósito puede manifestarse en decisiones pequeñas que reflejen lo que valoras. Permítete explorar, ajustar tu rumbo y reconocer que tu bienestar también merece formar parte de la dirección que eliges."
+  },
+  {
+    "n": 9,
+    "title": "El poder de la mujer consciente",
+    "module": 3,
+    "duration": null,
+    "minutes": 50,
+    "objective": "Aplicar el autoconocimiento, los valores y los límites personales a una decisión cotidiana, considerando alternativas, consecuencias y recursos disponibles.",
+    "intro": "Vivir conscientemente significa observar lo que sentimos, pensamos y necesitamos antes de elegir cómo actuar. El poder personal no consiste en controlar todas las circunstancias ni en tener siempre la respuesta correcta: consiste en reconocer el margen de decisión que tenemos, actuar de acuerdo con nuestros valores y revisar nuestras elecciones cuando cambian las circunstancias. La conciencia también incluye reconocer los límites reales, pedir apoyo y aceptar que algunas decisiones requieren tiempo. No existe una única forma correcta de ser mujer ni es necesario demostrar fortaleza permanente.",
+    "concepts": [
+      "Conciencia personal: observar pensamientos, emociones, necesidades y circunstancias sin juzgarse automáticamente.",
+      "Autonomía: elegir dentro de las posibilidades reales, considerando valores y responsabilidades.",
+      "Decisión consciente: valorar alternativas y consecuencias antes de actuar.",
+      "Congruencia: relación entre los valores que reconocemos y las acciones que elegimos.",
+      "Responsabilidad personal: asumir las acciones propias sin atribuirse culpas por circunstancias ajenas al propio control."
+    ],
+    "activity": "El poder de mis decisiones",
+    "prompts": [
+      "Describe una decisión cotidiana y de bajo riesgo que deseas tomar o revisar. ¿Cuáles son los hechos que conoces?",
+      "¿Qué emociones, pensamientos y necesidades identificas en esta situación?",
+      "¿Qué valor personal y qué límite deseas respetar?",
+      "Identifica al menos dos alternativas viables, incluida la posibilidad de pedir apoyo o aplazar la decisión. ¿Qué beneficios, costos y consecuencias previsibles tiene cada una?",
+      "¿Cuál alternativa resulta más congruente con tus valores, seguridad y recursos actuales? ¿Por qué?",
+      "¿Qué primer paso realizarás, cuándo y cómo revisarás si la decisión sigue siendo adecuada?"
+    ],
+    "commitment": "Durante siete días practicar una pausa antes de una decisión cotidiana: observar, reconocer, valorar alternativas, elegir y revisar. Registrar un ejemplo y ajustar el plan si las circunstancias cambian. No es necesario tomar decisiones irreversibles ni confrontar a nadie.",
+    "facilitator": "Abrir con la pregunta: ¿Qué decisión cotidiana te gustaría tomar con mayor claridad? Presentar el video y recuperar los aprendizajes de límites y propósito. Explicar la diferencia entre hechos, interpretaciones, emociones y opciones reales. Guiar una matriz de alternativas mediante cinco pasos: observar, reconocer, valorar, elegir y revisar. No imponer decisiones, no equiparar autonomía con independencia absoluta y no responsabilizar a las participantes por violencia, discriminación o barreras fuera de su control. Ante situaciones de riesgo, favorecer la seguridad y el apoyo especializado. Evaluar si la participante identifica un valor, considera alternativas y formula un paso viable; no evaluar la intimidad ni la elección personal.",
+    "example": {
+      "situation": "Me ofrecen participar en un proyecto adicional y necesito decidir si aceptarlo.",
+      "emotion": "Entusiasmo e inquietud por mi disponibilidad.",
+      "value": "Aprendizaje y respeto por mi tiempo.",
+      "alternatives": "Aceptar con un alcance y horario acordados; pedir más información antes de decidir; rechazar si no es viable.",
+      "decision": "Solicitar el alcance y el tiempo requerido antes de comprometerme.",
+      "action": "Mañana pediré la información y revisaré mi agenda antes de responder."
+    },
+    "closing": "Ser una mujer consciente no significa tener todo bajo control. Significa reconocer lo que sientes, escuchar tus necesidades y elegir, dentro de tus posibilidades, aquello que es congruente contigo. Cada decisión reflexiva puede convertirse en un paso hacia una vida que represente mejor tus valores."
   }
 ];
