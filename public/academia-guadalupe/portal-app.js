@@ -601,6 +601,30 @@ function progress(){
  }
  root.append(grid);
 }
+
+// Provisional video-to-activity correspondence. Existing workbook IDs and prompts remain untouched.
+const FARO_VIDEO_BY_LESSON=Object.freeze({"f06932ba-834f-46ce-8086-93bec063555f":1,"799e6ef9-320f-42cc-9be2-41f83bf463a5":2,"f2ad28c6-1fa6-4012-a157-c08997ab8ad0":3,"e7ea89f6-5e9b-41af-8b8c-2746b64aead1":4,"9f58c5db-8839-4ca7-be34-21917e80cf5e":5,"87e1b229-4574-4057-a2be-bc6724dba804":6,"5a992a22-32fb-4120-b8ef-2744f3c3fd95":7,"0ea7a21a-c9b6-4f40-bb75-422a13324fee":8,"fdae389a-7fc8-47b3-a9ae-7cb2503f08e9":9,"7dead0f3-770f-43a3-b69f-33e602dec6a5":10,"a5453773-7fe8-45dd-ab5c-721b2366d650":11,"20c30b67-2846-47fc-b74b-2a8357058d87":12});
+function faroVideoPanel(chapter,courseId,allowed){
+ const panel=el("section","faro-video-panel"),status=el("p","",allowed?"Reproducción privada disponible con matrícula válida.":"Para reproducir este video necesitas una matrícula válida.");
+ const btn=el("button","btn primary","Reproducir video privado");btn.type="button";btn.disabled=!allowed;
+ const frame=el("div","faro-video-frame");
+ panel.append(el("span","kicker","VIDEO · CAPÍTULO "+String(chapter).padStart(2,"0")),status,btn,frame);
+ btn.onclick=async()=>{
+  btn.disabled=true;status.textContent="Verificando tu acceso…";
+  try{
+   const response=await fetch("https://ylvwfmcbbfaaeyadndhn.supabase.co/functions/v1/nicteha-faro-playback",{method:"POST",headers:{apikey:"sb_publishable_HIHNWZnB_oe2Fgp6qfwzJw_X_uio7sL",Authorization:"Bearer "+await accessToken(),"Content-Type":"application/json"},body:JSON.stringify({courseId,chapter}),cache:"no-store"});
+   const result=await response.json();
+   if(!response.ok)throw Error(response.status===403?"No tienes una matrícula vigente para este video.":"El video no está disponible en este momento.");
+   const url=new URL(result.url);
+   if(url.origin!=="https://player.mux.com"||!url.searchParams.has("playback-token"))throw Error("Reproductor inválido.");
+   const iframe=el("iframe");iframe.title="Video privado del capítulo "+chapter;iframe.referrerPolicy="no-referrer";iframe.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";iframe.allowFullscreen=true;iframe.src=url.href;iframe.style.width="100%";iframe.style.aspectRatio="16 / 9";iframe.style.border="0";frame.replaceChildren(iframe);
+   status.textContent="Video autorizado. Tu avance del cuaderno se guarda por separado.";btn.textContent="Recargar reproductor";
+  }catch(e){frame.replaceChildren();status.textContent=e.message||"No fue posible iniciar el video.";}
+  finally{btn.disabled=false;}
+ };
+ return panel;
+}
+
 async function lesson(){
  const id=new URLSearchParams(location.search).get("course");
  const c=store.courses.find(x=>x.id===id);
@@ -698,8 +722,10 @@ async function lesson(){
   content.append(intro);
  }
  content.append(el("span","kicker","ACTIVIDAD "+(currentIndex+1)+" DE "+d.lessons.length),el("h2","",current.title));
+ const faroChapter=c.slug==="la-mujer-del-faro"?FARO_VIDEO_BY_LESSON[current.id]:null;
+ if(faroChapter)content.append(faroVideoPanel(faroChapter,c.id,enrolled(ctx,store,c)));
  content.append(isMujerManual?renderManualLesson(current.content,manualActivityPrompts(current.content).length>0):el("p","lesson-body",current.content||"Contenido en preparación."));
- if(isMujerManual)content.append(el("div","mujer-media-pending","Los videos y audios de esta sesión se incorporarán cuando estén listos. Puedes comenzar ahora con la lectura y las actividades del manual."));
+ if(isMujerManual&&!faroChapter)content.append(el("div","mujer-media-pending","Los videos y audios de esta sesión se incorporarán cuando estén listos. Puedes comenzar ahora con la lectura y las actividades del manual."));
  if(current.media_path){
   const open=el("button","btn","Abrir material privado ↗");
   open.addEventListener("click",async()=>{
