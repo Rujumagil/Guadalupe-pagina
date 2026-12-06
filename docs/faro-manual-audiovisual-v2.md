@@ -359,3 +359,61 @@ Observa el video y responde a tu ritmo. Para cada alternativa puedes valorar de 
 Abrir con la pregunta: ¿Qué decisión cotidiana te gustaría tomar con mayor claridad? Presentar el video y recuperar los aprendizajes de límites y propósito. Explicar la diferencia entre hechos, interpretaciones, emociones y opciones reales. Guiar una matriz de alternativas mediante cinco pasos: observar, reconocer, valorar, elegir y revisar. No imponer decisiones, no equiparar autonomía con independencia absoluta y no responsabilizar a las participantes por violencia, discriminación o barreras fuera de su control. Ante situaciones de riesgo, favorecer la seguridad y el apoyo especializado. Evaluar si la participante identifica un valor, considera alternativas y formula un paso viable; no evaluar la intimidad ni la elección personal.
 
 **Mensaje de cierre:** Ser una mujer consciente no significa tener todo bajo control. Significa reconocer lo que sientes, escuchar tus necesidades y elegir, dentro de tus posibilidades, aquello que es congruente contigo. Cada decisión reflexiva puede convertirse en un paso hacia una vida que represente mejor tus valores.
+
+---
+
+## Capítulo 10. La resiliencia femenina
+
+Duración audiovisual: 7:23. Trabajo sugerido: 50 minutos.
+
+### Manual de la participante
+
+La resiliencia es un proceso de adaptación ante cambios y dificultades, no una obligación de ser fuerte en todo momento. Podemos sentir tristeza, cansancio o incertidumbre y al mismo tiempo buscar formas de cuidarnos y avanzar. Reconocer las capacidades que hemos desarrollado, las personas que nos acompañan y los recursos que necesitamos nos permite construir respuestas más flexibles. Las condiciones del entorno, la seguridad y el acceso a apoyo también influyen en este proceso. No es necesario encontrar un aprendizaje positivo en toda experiencia dolorosa ni permanecer en situaciones que nos hacen daño.
+
+**Objetivo:** Reconocer recursos personales, sociales y materiales que ayudan a afrontar cambios y dificultades, y formular un plan de apoyo y adaptación viable.
+
+**Conceptos:**
+
+- Resiliencia: proceso de adaptación frente a dificultades o cambios, influido por recursos y circunstancias.
+- Flexibilidad: capacidad de revisar expectativas, planes y estrategias cuando cambian las condiciones.
+- Red de apoyo: personas, comunidades, instituciones o profesionales a quienes podemos acudir.
+- Autocuidado: acciones que protegen o atienden necesidades físicas, emocionales y sociales.
+- Recursos de afrontamiento: capacidades, herramientas y apoyos que podemos utilizar ante una dificultad.
+
+### Actividad: Reconociendo mi resiliencia
+
+Observa el video y responde a tu ritmo. Organiza tu mapa en cuatro pilares: fortalezas personales, estrategias de adaptación, redes de apoyo y recursos del entorno. Puedes identificar perseverancia, creatividad, adaptabilidad, paciencia, aprendizaje, comunicación, organización, capacidad de pedir ayuda, autoconocimiento y resolución de problemas, sin exigirte reunir todas estas capacidades.
+
+1. Elige un cambio o desafío cotidiano que te resulte cómodo analizar. ¿Qué ocurrió y qué necesitabas en ese momento?
+2. ¿Qué emociones o necesidades reconoces hoy al pensar en esa situación? Puedes omitir esta pregunta.
+3. ¿Qué fortalezas, habilidades o estrategias te ayudaron, o podrían ayudarte ahora?
+4. ¿Qué personas, servicios o recursos materiales podrían acompañarte?
+5. ¿Qué aspectos dependen de ti y cuáles requieren apoyo o cambios externos?
+6. Formula un plan: ¿qué acción pequeña realizarás, cuándo, qué apoyo solicitarás si lo necesitas y cómo adaptarás el plan si aparecen obstáculos?
+
+**Ejemplo de aplicación:**
+
+- Situación: Cambió mi horario laboral y me cuesta mantener mi rutina de descanso.
+- Fortaleza: Capacidad de organizarme y pedir ayuda.
+- Estrategia: Ajustar mis prioridades y reservar un horario de descanso.
+- Apoyo: Conversar con una persona de confianza y solicitar claridad sobre los turnos.
+- Acción: El lunes revisaré mi horario, identificaré una tarea que pueda delegar y acordaré un espacio de descanso.
+- Ajuste: Si el horario vuelve a cambiar, revisaré el plan y buscaré apoyo adicional.
+
+**Compromiso:** Durante los próximos siete días practicar una acción viable de cuidado o adaptación: descansar, pedir apoyo, reorganizar una tarea o retomar una actividad significativa. Revisar al final qué ayudó, qué dificultades aparecieron y qué ajuste o apoyo adicional se necesita.
+
+**Semana de práctica opcional:**
+
+1. Reconocer una fortaleza personal.
+2. Identificar una necesidad de autocuidado.
+3. Reconocer una persona de apoyo.
+4. Revisar una responsabilidad que puedo reorganizar.
+5. Practicar una actividad de bienestar.
+6. Identificar una alternativa ante una dificultad.
+7. Reflexionar sobre mis aprendizajes.
+
+### Guía de Guadalupe
+
+Abrir con la pregunta: ¿Qué recurso te ha ayudado a afrontar un cambio? Presentar el video y distinguir resiliencia de resistencia ilimitada, optimismo obligatorio o autosuficiencia. Guiar un mapa de cuatro dimensiones: fortalezas, estrategias, redes de apoyo y recursos del entorno. Trabajar con ejemplos cotidianos y permitir omitir recuerdos o respuestas. No romantizar el sufrimiento ni atribuir a las participantes la responsabilidad por circunstancias fuera de su control. Ante violencia o malestar intenso, priorizar seguridad y apoyo profesional. Evaluar que la participante reconozca al menos un recurso y proponga una acción de cuidado viable, no la gravedad de sus experiencias ni su capacidad de soportarlas.
+
+**Mensaje de cierre:** Tu resiliencia no se mide por cuánto dolor puedes soportar. También se expresa cuando reconoces tus necesidades, aceptas apoyo y ajustas tu camino. Puedes avanzar a tu propio ritmo, sin exigirte tener todas las respuestas ni demostrar fortaleza permanente.
