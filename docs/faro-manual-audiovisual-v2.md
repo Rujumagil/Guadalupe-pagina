@@ -316,7 +316,7 @@ Abrir con la pregunta: ¿Qué te gustaría que tuviera más sentido en tu vida a
 
 ## Capítulo 9. El poder de la mujer consciente
 
-Duración audiovisual: pendiente de verificar. Trabajo sugerido: 50 minutos.
+Duración audiovisual: 7:15. Trabajo sugerido: 50 minutos.
 
 ### Manual de la participante
 
