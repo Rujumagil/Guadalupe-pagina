@@ -137,7 +137,7 @@ test("a new account sees truthful empty states without a lesson link",async()=>{
 });
 test("catalog, community and library actions use separate destinations",()=>{
  const app=read("portal-app.js");
- assert.match(read("inicio.html"),/href="\.\/campus-home\.css"/);
+ assert.match(read("inicio.html"),/href="\.\/campus-home\.css(?:\?[^"]+)?"/);
  assert.doesNotMatch(read("mi-curso.html"),/campus-home\.css/);
  assert.match(read("campus-home.css"),/@media\s*\(max-width:\s*640px\)/);
  assert.match(app,/Bienvenida a Nicté Ha/);
@@ -169,4 +169,55 @@ test("Faro opens its own welcome and counts the new chapter workbook",()=>{
  assert.equal(data.next.id,3);
  assert.equal(draft(faro,data),"./faro-preview.html?chapter=3");
  assert.equal(summary(null,chapters),null);
+});
+
+test("the private academy and the Faro workshop share the same chrome",()=>{
+ const app=read("portal-app.js"),faro=read("faro-preview.js"),css=read("portal.css"),shared=read("portal-chrome.js");
+ for(const s of [app,faro]){
+  assert.match(s,/import \{installPortalChrome\} from "\.\/portal-chrome\.js"/);
+  assert.ok(s.indexOf("installPortalChrome({")<s.indexOf('getElementById("privatePortal").hidden=false'));
+ }
+ for(const page of [...pages,"cuaderno","faro-preview"]){
+  const html=read(page+".html");
+  assert.match(html,/class="topbar"/);
+  assert.match(html,/class="mobile-nav"/);
+  assert.match(html,/href="\.\/portal\.css\?v=20261206"/);
+ }
+ assert.match(shared,/logo.src="\.\.\/images\/academia-nicte-ha-logo\.webp"/);
+ assert.match(css,/\.nh-campus-header-logo\{/);
+ assert.match(css,/\.nh-nav-icon\{/);
+ assert.match(faro,/installPortalChrome\(\{name:ctx\.name,page:"leccion"\}\)/);
+});
+test("Faro shows the approved SVGs and marks Mis cursos as the current area",()=>{
+ const names=["inicio","cursos","mi-curso","libros","comunidad","progreso","perfil"];
+ function el(tag,cls,text){
+  return {tag,cls,textContent:text,dataset:{},attrs:{},children:[],classList:{toggle(k,value){this[k]=value;}},
+   append(...items){this.children.push(...items);},prepend(item){this.children.unshift(item);},
+   replaceChildren(...items){this.children=items;},setAttribute(k,v){this.attrs[k]=v;},
+   removeAttribute(k){delete this.attrs[k];},
+   querySelector(s){
+    if(s===":scope > svg.nh-nav-icon")return this.children.find(x=>x.tag==="svg");
+    if(s===":scope > span[aria-hidden='true']")return null;
+    return this.children.find(x=>x.tag===s||"."+x.cls===s);
+   }};
+ }
+ const links=names.map(n=>Object.assign(el("a",null,n),{href:"./"+n+".html"}));
+ const header=el("header","topbar"),left=el("div","topbar-left"),right=el("div","topbar-right");
+ const greeting=el("small"),avatar=el("span","avatar"),exit=el("button"),brand=el("strong",null,"Academia Nicté Ha");
+ left.append(brand);right.append(avatar);header.append(left,right);
+ const script=read("portal-chrome.js").replace(/^import .*;\n/,"").replace("export function","function");
+ const run=runInNewContext(script+"\ninstallPortalChrome",{
+  el,URL,location:{href:"https://example.com/academia-guadalupe/faro-preview?chapter=1"},
+  document:{createElementNS:(_ns,name)=>el(name),getElementById:key=>({topGreeting:greeting,initialAvatar:avatar,logoutSide:exit})[key],
+   querySelector:()=>header,querySelectorAll:()=>links}
+ });
+ run({name:"Alumna",page:"leccion"});
+ run({name:"Alumna",page:"leccion"});
+ assert.equal(links.filter(x=>x.classList.active).length,1);
+ assert.equal(links[2].attrs["aria-current"],"location");
+ assert.ok(links.every(x=>x.children.length===1&&x.children[0].tag==="svg"&&x.children[0].children.length>0));
+ assert.equal(left.children[0].children[0].src,"../images/academia-nicte-ha-logo.webp");
+ assert.equal(right.children[0].href,"./cursos.html");
+ assert.equal(right.children[1].href,"./perfil.html");
+ assert.equal(avatar.textContent,"A");
 });
