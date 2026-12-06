@@ -487,7 +487,8 @@ input::placeholder,textarea::placeholder{color:#8b9a95}
 @media screen {
 .topbar{background:#faf8f3;border-bottom:1px solid #dfdcd2;padding:14px clamp(18px,3vw,42px);min-height:76px;gap:16px}
 .topbar-left{min-width:0;flex:1}
-.nh-header-brand{display:flex;align-items:center;gap:16px;min-width:0;color:#20382d;text-decoration:none}
+.nh-campus-header-logo{width:40px;height:38px;object-fit:contain;flex:none}
+.nh-header-brand{display:flex;align-items:center;gap:9px;min-width:0;color:#20382d;text-decoration:none}
 .topbar .nh-header-brand strong{font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,1.9vw,28px);font-weight:500;line-height:1.12;white-space:nowrap;letter-spacing:-.035em}
 .nh-header-byline{border-left:1px solid #c8b995;padding-left:16px;font:italic 15px/1.4 Georgia,serif;color:#77664b}
 .topbar-right{gap:18px;flex:none}
@@ -502,7 +503,7 @@ input::placeholder,textarea::placeholder{color:#8b9a95}
 .nh-header-account{font-size:10px;color:#746d60}
 .nh-header-brand:focus-visible,.nh-header-action:focus-visible,.nh-header-profile:focus-visible{outline:2px solid #8c7547;outline-offset:3px}
 @media(max-width:1100px){.nh-header-byline{display:none}.nh-header-action span{display:none}}
-@media(max-width:540px){.topbar{padding:10px 16px;min-height:64px;gap:6px}.topbar-right{gap:5px}.nh-header-profile{padding-left:8px}.nh-header-identity,.nh-header-profile>.nh-nav-icon{display:none}.topbar .nh-header-brand strong{font-size:18px;white-space:normal}.nh-header-profile .avatar{width:34px;height:34px}}
+@media(max-width:540px){.topbar{padding:10px 16px;min-height:64px;gap:6px}.topbar-right{gap:5px}.nh-header-profile{padding-left:8px}.nh-header-identity,.nh-header-profile>.nh-nav-icon{display:none}.nh-header-brand{gap:7px}.nh-campus-header-logo{width:30px;height:31px}.topbar .nh-header-brand strong{font-size:18px;white-space:normal}.nh-header-profile .avatar{width:34px;height:34px}}
 }
 
 /* Nicté Ha Experience — cinematic welcome */

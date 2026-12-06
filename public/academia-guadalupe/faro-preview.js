@@ -1,3 +1,4 @@
+import {installPortalChrome} from "./portal-chrome.js";
 import {make as el, note, accessToken, hasSession, captureLink, identity, logOut, data as loadData, enrolled} from "./portal-core.js";
 import {API_URL,PUBLISHABLE_KEY} from "./config.js";
 import {faroVideoCurriculum} from "./faro-video-curriculum.js";
@@ -189,8 +190,7 @@ async function start(){
  if(chapter)faroChapterPage(chapter,allowed);
  else if(n===13)faroFinalPage(allowed);
  else void renderWelcome(detail,allowed);
- document.getElementById("topGreeting").textContent="Hola, "+ctx.name;
- document.getElementById("initialAvatar").textContent=ctx.name?.[0]?.toUpperCase()||"G";
+ installPortalChrome({name:ctx.name,page:"leccion"});
  document.getElementById("logoutSide").onclick=async()=>{await logOut();location.replace("./")};
  document.getElementById("loading").hidden=true;document.getElementById("privatePortal").hidden=false;
  }catch(e){const loading=document.getElementById("loading");loading.textContent=e.message;loading.append(a("Volver a la academia","./inicio.html"))}

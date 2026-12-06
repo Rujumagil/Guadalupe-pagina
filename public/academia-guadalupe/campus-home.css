@@ -9,8 +9,6 @@ body[data-page="inicio"] .workarea {
   background: var(--campus-paper); color: var(--campus-ink);
 }
 body[data-page="inicio"] .main-content { max-width: 1240px; margin-inline: auto; gap: clamp(15px, 2.5vw, 27px); }
-body[data-page="inicio"] .nh-header-brand { gap: 9px; }
-.nh-campus-header-logo { width: 40px; height: 38px; object-fit: contain; flex: none; }
 .nh-campus-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; overflow: hidden; border-radius: 19px; background: #173f39; color: #fffdf7; }
 .nh-campus-hero-copy { padding: clamp(22px, 4vw, 42px); position: relative; z-index: 1; min-width: 0; }
 .nh-campus-hero .nh-campus-kicker { color: #edcf91; font-weight: 750; font-size: .72rem; letter-spacing: .12em; margin: 0 0 8px; }
@@ -51,8 +49,6 @@ body[data-page="inicio"] .nh-header-brand { gap: 9px; }
 .nh-campus-book-list li { font-size: .87rem; color: var(--campus-ink); font-weight: 650; }
 @media(max-width:640px) {
   body[data-page="inicio"] .main-content { gap: 13px; padding-top: 14px; }
-  body[data-page="inicio"] .nh-header-brand { gap: 7px; }
-  .nh-campus-header-logo { width: 30px; height: 31px; }
   .nh-campus-hero { grid-template-columns: minmax(0, 1fr) 24%; border-radius: 14px; }
   .nh-campus-hero-copy { padding: 17px 0 17px 16px; }
   .nh-campus-hero h1 { font-size: clamp(1.74rem, 7.15vw, 2.52rem); }
