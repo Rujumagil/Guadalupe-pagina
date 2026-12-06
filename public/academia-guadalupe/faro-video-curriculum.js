@@ -139,5 +139,40 @@ export const faroVideoCurriculum = [
       "response": "Pedir que acordemos qué tarea es prioritaria antes de aceptar otra."
     },
     "closing": "Tus emociones merecen ser escuchadas. No tienes que actuar impulsivamente ni juzgarte por sentir. Puedes reconocer lo que está ocurriendo, cuidar tus necesidades y elegir el siguiente paso a tu ritmo."
+  },
+  {
+    "n": 6,
+    "title": "Sanando la historia personal",
+    "module": 2,
+    "duration": 510,
+    "minutes": 50,
+    "objective": "Reconocer aprendizajes, recursos y necesidades presentes a partir de la propia trayectoria, y formular una acción de cuidado o crecimiento.",
+    "intro": "Nuestra historia reúne experiencias, vínculos, decisiones y circunstancias que han influido en nuestra identidad. No podemos cambiar lo ocurrido, pero podemos explorar el significado que tiene hoy, reconocer los recursos que hemos desarrollado y decidir qué queremos construir. Sanar no implica olvidar, justificar daños ni reconciliarse obligatoriamente con alguien. Tampoco es un resultado garantizado de este taller. Puedes trabajar con recuerdos cotidianos o agradables, omitir cualquier pregunta y elegir el ritmo que te resulte adecuado.",
+    "concepts": [
+      "Historia personal: conjunto de experiencias y circunstancias que forman nuestra trayectoria.",
+      "Narrativa personal: manera de interpretar y contar nuestra historia, que puede cambiar con nuevas perspectivas.",
+      "Recursos personales: capacidades, vínculos y apoyos que nos ayudan a afrontar situaciones.",
+      "Autocompasión: tratarse con comprensión y respeto ante dificultades.",
+      "Agencia personal: capacidad de elegir acciones posibles dentro de nuestras circunstancias."
+    ],
+    "activity": "Mi línea de vida consciente",
+    "prompts": [
+      "Elige hasta tres momentos de tu vida que te resulte cómodo recordar. ¿Qué etapa o acontecimiento representa cada uno?",
+      "¿Qué aprendizaje, valor o interés reconoces en cada momento?",
+      "¿Qué fortalezas, apoyos o recursos estuvieron presentes o te habría gustado tener?",
+      "¿Qué aspectos de tu historia deseas conservar como parte de tu identidad?",
+      "¿Qué necesidad actual puedes atender sin tener que resolver todo tu pasado?",
+      "¿Qué acción pequeña, concreta y viable deseas realizar durante los próximos siete días?"
+    ],
+    "commitment": "Elegir una acción de autocuidado o crecimiento para los próximos siete días, definir cuándo realizarla y reconocer qué apoyo podría facilitarla. Revisar al final de la semana qué funcionó, sin juzgarse si necesita ajustar el plan.",
+    "facilitator": "Abrir con una pregunta centrada en recursos: ¿Qué aprendizaje de tu trayectoria te acompaña hoy? Presentar el video y explicar que la línea de vida es una herramienta de reflexión, no de tratamiento ni exploración traumática. Guiar cuatro pasos: seleccionar momentos seguros, reconocer aprendizajes, identificar recursos y elegir una acción presente. No exigir fechas exactas, detalles íntimos, perdón, reconciliación ni exposición grupal. Ofrecer la opción de trabajar únicamente con el presente, pausar u omitir preguntas. Ante malestar intenso, detener el ejercicio y orientar hacia apoyo profesional. Evaluar que se identifique un recurso y una acción posible, sin calificar vivencias personales.",
+    "example": {
+      "situation": "Una etapa de cambio laboral en la que aprendí una nueva habilidad.",
+      "learning": "Puedo aprender y adaptarme cuando dispongo de tiempo y apoyo.",
+      "resource": "Mi perseverancia y una persona que me orientó.",
+      "need": "Retomar un interés personal y reservar tiempo para aprender.",
+      "response": "Dedicar veinte minutos el miércoles a explorar una actividad que me interesa."
+    },
+    "closing": "Tu historia merece respeto. No tienes que justificar lo que te hizo daño ni resolver todo en este momento. Puedes reconocer lo que has aprendido, cuidar tus necesidades presentes y elegir un paso posible hacia la vida que deseas construir."
   }
 ];
