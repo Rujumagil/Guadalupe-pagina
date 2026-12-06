@@ -8,7 +8,7 @@ const catalog = Object.freeze({
  faro_welcome:["Bienvenida a La Mujer del Faro","Reconoce tu propia luz","Explora los 12 capítulos y realiza tus actividades a tu propio ritmo.","Explorar mi taller","mi-curso.html"],
  legado_welcome:["Bienvenida al Programa Legado","Comienza a construir tu legado","Consulta los materiales y actividades correspondientes a tu inscripción.","Explorar mi programa","mi-curso.html"],
  coaching_welcome:["Bienvenida a la Certificación en Coaching","Comienza tu formación profesional","Consulta la información de tu generación y los materiales correspondientes a tu inscripción.","Consultar mi formación","mi-curso.html"],
- book_acquired:["Tu nuevo libro te espera","Una nueva historia te espera","Tu adquisición ya está disponible en tu biblioteca digital.","Ir a mi biblioteca","libros.html"],
+ book_acquired:["Tu nuevo libro te espera","Una nueva historia te espera","Ya tienes acceso a un nuevo libro en tu biblioteca digital.","Ir a mi biblioteca","libros.html"],
  learning_reminder:["Tu camino de aprendizaje te espera","Cada pequeño paso cuenta","Puedes retomar tu aprendizaje desde donde lo dejaste.","Continuar mi aprendizaje","mi-curso.html"],
  course_completed:["¡Felicidades por completar tu curso!","¡Lo has logrado!","Celebramos tu dedicación y el tiempo que has invertido en tu crecimiento.","Explorar mi academia","inicio.html"],
  ixchel_invite:["Descubre Comunidad IXCHEL","Un espacio para encontrarnos","Te invitamos a conocer un espacio de conexión, reflexión y crecimiento personal.","Conocer la comunidad","comunidad.html"]
