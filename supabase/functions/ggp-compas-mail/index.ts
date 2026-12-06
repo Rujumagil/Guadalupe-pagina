@@ -30,22 +30,34 @@ Deno.serve(async(req)=>{
   if(!user.id||!user.email||!user.email_confirmed_at)return reply(403,{error:"unconfirmed"});
   const rows=await db("ggp_academy_students?select=user_id,display_name,created_at&workspace_id=eq."+workspace+"&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
   const student=rows?.[0];
-  if(!student||!Number.isFinite(Date.parse(user.created_at))||Date.parse(user.created_at)<cutoff||!Number.isFinite(Date.parse(student.created_at))||Date.parse(student.created_at)<cutoff)return reply(200,{status:"not_eligible"});
-  const eventKey="academy_welcome:"+user.id;
+  if(!student)return reply(200,{status:"not_eligible"});
+  const candidates:{type:string,key:string}[]=[];
+  if(Date.parse(user.created_at)>=cutoff&&Date.parse(student.created_at)>=cutoff)candidates.push({type:"academy_welcome",key:"academy_welcome:"+user.id});
+  const enrollments=await db("ggp_academy_enrollments?select=id,enrolled_at,expires_at&workspace_id=eq."+workspace+"&student_id=eq."+encodeURIComponent(user.id)+"&course_id=eq.d65ab407-60dd-48ec-a372-8f953a7a5181&status=eq.active&limit=100");
+  for(const e of enrollments||[]){
+   if(Date.parse(e.enrolled_at)>=cutoff&&Date.parse(e.enrolled_at)<=Date.now()&&(!e.expires_at||Date.parse(e.expires_at)>Date.now()))candidates.push({type:"faro_welcome",key:"faro_welcome:"+e.id});
+  }
+  if(!candidates.length)return reply(200,{status:"not_eligible"});
+  const outcomes:{event:string,status:string}[]=[];
+  for(const candidate of candidates){
+  claimed=undefined;
+  const eventKey=candidate.key;
   const filter="workspace_id=eq."+workspace+"&event_key=eq."+encodeURIComponent(eventKey);
-  const message=renderMail("academy_welcome",{firstName:String(student.display_name||"").trim().split(/\s+/)[0]});
-  await db("ggp_mail_outbox?on_conflict=workspace_id,event_key","POST",{workspace_id:workspace,event_key:eventKey,event_type:"academy_welcome",recipient_user_id:user.id},"resolution=ignore-duplicates,return=minimal");
+  const message=renderMail(candidate.type,{firstName:String(student.display_name||"").trim().split(/\s+/)[0]});
+  await db("ggp_mail_outbox?on_conflict=workspace_id,event_key","POST",{workspace_id:workspace,event_key:eventKey,event_type:candidate.type,recipient_user_id:user.id},"resolution=ignore-duplicates,return=minimal");
   const claim=await db("ggp_mail_outbox?"+filter+"&status=eq.pending&select=id","PATCH",{status:"processing",updated_at:new Date().toISOString()},"return=representation");
-  if(!claim?.length)return reply(200,{status:"already_registered"});
+  if(!claim?.length){outcomes.push({event:candidate.type,status:"already_registered"});continue;}
   claimed=claim[0].id;
   const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"ggp/"+claimed},body:JSON.stringify({from:"Guadalupe Gómez Pezuela | Academia Nicté Ha <notificaciones@mail.proyectocompas.app>",to:[user.email],...message}),signal:AbortSignal.timeout(15000)});
   const result=await response.json().catch(()=>null);
   if(!response.ok||!result?.id){
    // Uncertain outcomes remain processing; no blind retry.
    if(response.status>=400&&response.status<500&&response.status!==429&&response.status!==409)await db("ggp_mail_outbox?id=eq."+claimed+"&workspace_id=eq."+workspace,"PATCH",{status:"failed",updated_at:new Date().toISOString()},"return=minimal");
-   return reply(502,{status:"provider_error"});
+   outcomes.push({event:candidate.type,status:"provider_error"});continue;
   }
   await db("ggp_mail_outbox?id=eq."+claimed+"&workspace_id=eq."+workspace,"PATCH",{status:"accepted",provider_message_id:result.id,updated_at:new Date().toISOString()},"return=minimal");
-  return reply(200,{status:"accepted"});
+  outcomes.push({event:candidate.type,status:"accepted"});
+  }
+  return reply(200,{status:"processed",outcomes});
  }catch{return reply(502,{status:claimed?"review_required":"unavailable"});}
 });
