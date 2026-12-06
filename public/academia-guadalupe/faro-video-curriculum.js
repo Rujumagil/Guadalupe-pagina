@@ -250,7 +250,7 @@ export const faroVideoCurriculum = [
     "n": 9,
     "title": "El poder de la mujer consciente",
     "module": 3,
-    "duration": null,
+    "duration": 435,
     "minutes": 50,
     "objective": "Aplicar el autoconocimiento, los valores y los límites personales a una decisión cotidiana, considerando alternativas, consecuencias y recursos disponibles.",
     "intro": "Vivir conscientemente significa observar lo que sentimos, pensamos y necesitamos antes de elegir cómo actuar. El poder personal no consiste en controlar todas las circunstancias ni en tener siempre la respuesta correcta: consiste en reconocer el margen de decisión que tenemos, actuar de acuerdo con nuestros valores y revisar nuestras elecciones cuando cambian las circunstancias. La conciencia también incluye reconocer los límites reales, pedir apoyo y aceptar que algunas decisiones requieren tiempo. No existe una única forma correcta de ser mujer ni es necesario demostrar fortaleza permanente.",
