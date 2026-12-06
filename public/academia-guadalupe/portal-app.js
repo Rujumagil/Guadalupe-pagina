@@ -605,7 +605,40 @@ function progress(){
 
 // Provisional video-to-activity correspondence. Existing workbook IDs and prompts remain untouched.
 const FARO_VIDEO_BY_LESSON=Object.freeze({"f06932ba-834f-46ce-8086-93bec063555f":1,"799e6ef9-320f-42cc-9be2-41f83bf463a5":2,"f2ad28c6-1fa6-4012-a157-c08997ab8ad0":3,"e7ea89f6-5e9b-41af-8b8c-2746b64aead1":4,"9f58c5db-8839-4ca7-be34-21917e80cf5e":5,"87e1b229-4574-4057-a2be-bc6724dba804":6,"5a992a22-32fb-4120-b8ef-2744f3c3fd95":7,"0ea7a21a-c9b6-4f40-bb75-422a13324fee":8,"fdae389a-7fc8-47b3-a9ae-7cb2503f08e9":9,"7dead0f3-770f-43a3-b69f-33e602dec6a5":10,"a5453773-7fe8-45dd-ab5c-721b2366d650":11,"20c30b67-2846-47fc-b74b-2a8357058d87":12});
-function faroWorkbookStorage(chapter,studentId){
+async function faroProgressRows(studentId){
+ const q=new URLSearchParams({select:"chapter,status,response,updated_at",student_id:"eq."+studentId,order:"chapter.asc"});
+ const res=await fetch(API_URL+"/rest/v1/ggp_faro_workbook_v2?"+q,{headers:{apikey:PUBLISHABLE_KEY,Authorization:"Bearer "+await accessToken()},cache:"no-store"});
+ if(!res.ok)throw Error("No se pudo consultar el progreso.");
+ const rows=await res.json();if(!Array.isArray(rows))throw Error("Progreso no disponible.");return rows;
+}
+function faroProgressPanel(detail,courseId,studentId){
+ const panel=el("section","academic-tracking glass");let revision=0;
+ async function refresh(){
+ const version=++revision;
+ try{
+ const rows=await faroProgressRows(studentId);if(version!==revision)return;
+ const byChapter=new Map(rows.map(r=>[r.chapter,r]));
+ const chapters=detail.lessons.filter(l=>l.faroChapter);
+ const completed=chapters.filter(l=>byChapter.get(l.faroChapter.n)?.status==="completed").length;
+ const drafts=chapters.filter(l=>byChapter.get(l.faroChapter.n)?.status==="draft").length;
+ panel.replaceChildren(el("span","kicker","SEGUIMIENTO ACADÉMICO · NUEVO TEMARIO"),el("h2","","Mi avance en La Mujer del Faro"),el("p","", "Avance de actividades, no de reproducción de videos ni de constancia."));
+ const metrics=el("div","academic-tracking-metrics");
+ for(const [value,label] of [[Math.round(completed/12*100)+"%","Avance"],[completed,"Terminadas"],[drafts,"Borradores"],[12-completed-drafts,"Pendientes"]]){const m=el("div","academic-tracking-metric");m.append(el("strong","",value),el("span","",label));metrics.append(m)}
+ panel.append(metrics);
+ const groups=el("div","academic-tracking-modules");
+ for(const m of detail.modules){const ls=chapters.filter(l=>l.module_id===m.id),done=ls.filter(l=>byChapter.get(l.faroChapter.n)?.status==="completed").length;const wrap=el("div","academic-tracking-module"),top=el("div","academic-tracking-module-title"),bar=el("div","progress-track"),fill=el("div","progress-fill");top.append(el("strong","",m.title),el("span","",done+" de "+ls.length+" terminadas"));fill.style.width=(ls.length?Math.round(done/ls.length*100):0)+"%";bar.append(fill);wrap.append(top,bar);for(const l of ls){const state=byChapter.get(l.faroChapter.n)?.status;wrap.append(a((state==="completed"?"✓ ":state==="draft"?"Borrador · ":"Pendiente · ")+l.title,lessonLink(courseId,l.id),"academic-tracking-link"))}groups.append(wrap)}
+ panel.append(groups);
+ const fields=byChapter.get(12)?.response?.fields;
+ const days=new Set(Array.isArray(fields)?fields.filter(f=>/^Práctica día ([1-9]|[12][0-9]|30)$/.test(f.label)&&f.value===true).map(f=>f.label):[]);
+ panel.append(el("h3","","Mi plan de 30 días"),el("p","",days.size+" de 30 días de práctica registrados. Seguimiento voluntario, independiente del avance académico."));
+ const next=chapters.find(l=>byChapter.get(l.faroChapter.n)?.status!=="completed");
+ if(next)panel.append(a("Continuar mi taller →",lessonLink(courseId,next.id),"btn primary"));
+ panel.append(el("p","","La constancia del nuevo temario está pendiente de aprobación. Los criterios anteriores permanecen intactos."));
+ }catch{if(version===revision)panel.replaceChildren(el("p","","No se pudo consultar el avance. Recarga la página para intentar nuevamente."))}
+ }
+ panel.append(el("p","","Consultando tu avance…"));refresh();return {panel,refresh};
+}
+function faroWorkbookStorage(chapter,studentId,onSaved){
  const base=API_URL+"/rest/v1/ggp_faro_workbook_v2";
  async function request(url,options={}){
   const response=await fetch(url,{...options,headers:{apikey:PUBLISHABLE_KEY,Authorization:"Bearer "+await accessToken(),"Content-Type":"application/json",...(options.headers||{})},cache:"no-store"});
@@ -614,7 +647,7 @@ function faroWorkbookStorage(chapter,studentId){
  }
  return {
   async load(){const q=new URLSearchParams({select:"response,status,updated_at",student_id:"eq."+studentId,chapter:"eq."+chapter});const rows=await request(base+"?"+q);return rows[0]||null},
-  async save(response,status){const rows=await request(base+"?on_conflict=student_id,chapter",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({student_id:studentId,chapter,response,status,updated_at:new Date().toISOString()})});if(!Array.isArray(rows)||rows.length!==1)throw Error("No se confirmó el guardado");return rows[0]}
+  async save(response,status){const rows=await request(base+"?on_conflict=student_id,chapter",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({student_id:studentId,chapter,response,status,updated_at:new Date().toISOString()})});if(!Array.isArray(rows)||rows.length!==1)throw Error("No se confirmó el guardado");if(onSaved)onSaved();return rows[0]}
  };
 }
 function faroVideoPanel(chapter,courseId,allowed){
@@ -751,7 +784,9 @@ async function lesson(){
   });
   content.append(open);
  }
- if(d.faroPreview&&current.faroChapter)content.append(renderFaroWorkbook(current.faroChapter,enrolled(ctx,store,c)?faroWorkbookStorage(current.faroChapter.n,ctx.user.id):null));
+ const faroTracking=d.faroPreview&&enrolled(ctx,store,c)?faroProgressPanel(d,c.id,ctx.user.id):null;
+ if(faroTracking)root.append(faroTracking.panel);
+ if(d.faroPreview&&current.faroChapter)content.append(renderFaroWorkbook(current.faroChapter,faroTracking?faroWorkbookStorage(current.faroChapter.n,ctx.user.id,faroTracking.refresh):null));
  const done=store.progress.some(p=>p.lesson_id===current.id&&p.student_id===ctx.user.id);
  if(canUseWorkbook){
   const workbook=el("section","workbook-panel"),header=el("div","workbook-heading"),field=el("textarea","workbook-answer"),status=el("p","workbook-status","Cargando tu cuaderno privado…"),controls=el("div","workbook-actions");
