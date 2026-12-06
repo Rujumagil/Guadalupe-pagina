@@ -1,3 +1,4 @@
+import { FARO_FINAL_PROMPTS, faroCertificateRequirements } from "./faro-certificate-v2.js";
 import { renderFaroWorkbook } from "./faro-workbook-preview.js";
 import {applyWelcomeImage,applyCatalogCover,visualManager} from "./portal-visual.js";
 import {
@@ -633,7 +634,24 @@ function faroProgressPanel(detail,courseId,studentId){
  panel.append(el("h3","","Mi plan de 30 días"),el("p","",days.size+" de 30 días de práctica registrados. Seguimiento voluntario, independiente del avance académico."));
  const next=chapters.find(l=>byChapter.get(l.faroChapter.n)?.status!=="completed");
  if(next)panel.append(a("Continuar mi taller →",lessonLink(courseId,next.id),"btn primary"));
- panel.append(el("p","","La constancia del nuevo temario está pendiente de aprobación. Los criterios anteriores permanecen intactos."));
+ const eligibility=faroCertificateRequirements(rows);
+ const closing=el("section","mujer-certificate-panel");
+ closing.append(el("span","kicker","CIERRE DEL TALLER · VISTA PREVIA"),el("h3","","Mi constancia de participación"));
+ for(const [ok,label] of [[eligibility.completed===12,"12 capítulos terminados"],[eligibility.evaluation,"Evaluación final registrada (100 caracteres de reflexión)"],[eligibility.commitment,"Carta de compromiso"],[eligibility.plan,"Al menos una acción del plan con frecuencia o momento"]])closing.append(el("p","",(ok?"✓ ":"Pendiente · ")+label));
+ closing.append(a("Ir a la evaluación final →",lessonLink(courseId,"64ad5d9d-930d-4f61-b297-dd0670a4eaaa"),"btn"));
+ const print=el("button","btn primary",eligibility.eligible?"Imprimir muestra de constancia":"Constancia pendiente");print.type="button";print.disabled=!eligibility.eligible;
+ print.onclick=async()=>{
+ print.disabled=true;
+ try{
+ const latest=faroCertificateRequirements(await faroProgressRows(studentId));
+ if(!latest.eligible){await refresh();return}
+ const page=el("div","mujer-print-certificate"),inner=el("div","mujer-print-inner");
+ inner.append(el("span","mujer-print-label","ACADEMIA NICTÉ HA · MUESTRA SIN VALIDEZ"),el("h1","","Constancia de participación"),el("p","","Se hace constar que"),el("h2","",ctx.name||ctx.user.email),el("p","","Completó las actividades del taller"),el("h3","","La Mujer del Faro"),el("p","","4 módulos · 12 capítulos · 10 horas de trabajo sugerido"),el("p","","Facilitado por Guadalupe Gómez Pezuela"),el("span","mujer-print-date","Fecha de vista previa: "+new Intl.DateTimeFormat("es-MX",{dateStyle:"long",timeZone:"America/Mexico_City"}).format(new Date())),el("small","","Muestra para revisión. No constituye una constancia oficial ni certificación profesional."));
+ page.append(inner);document.body.append(page);document.body.classList.add("printing-mujer-certificate");
+ window.addEventListener("afterprint",()=>{page.remove();document.body.classList.remove("printing-mujer-certificate")},{once:true});window.print();
+ }catch{note("No fue posible verificar los requisitos.","error")}finally{print.disabled=false}
+ };
+ closing.append(print,el("p","","La emisión oficial queda pendiente de aprobación y pruebas. El seguimiento de 30 días es voluntario."));panel.append(closing);
  }catch{if(version===revision)panel.replaceChildren(el("p","","No se pudo consultar el avance. Recarga la página para intentar nuevamente."))}
  }
  panel.append(el("p","","Consultando tu avance…"));refresh();return {panel,refresh};
@@ -787,6 +805,7 @@ async function lesson(){
  const faroTracking=d.faroPreview&&enrolled(ctx,store,c)?faroProgressPanel(d,c.id,ctx.user.id):null;
  if(faroTracking)root.append(faroTracking.panel);
  if(d.faroPreview&&current.faroChapter)content.append(renderFaroWorkbook(current.faroChapter,faroTracking?faroWorkbookStorage(current.faroChapter.n,ctx.user.id,faroTracking.refresh):null));
+ if(d.faroPreview&&current.id==="64ad5d9d-930d-4f61-b297-dd0670a4eaaa")content.append(renderFaroWorkbook({n:13,title:"Evaluación final",activity:"Mi reflexión de cierre",prompts:FARO_FINAL_PROMPTS},faroTracking?faroWorkbookStorage(13,ctx.user.id,faroTracking.refresh):null));
  const done=store.progress.some(p=>p.lesson_id===current.id&&p.student_id===ctx.user.id);
  if(canUseWorkbook){
   const workbook=el("section","workbook-panel"),header=el("div","workbook-heading"),field=el("textarea","workbook-answer"),status=el("p","workbook-status","Cargando tu cuaderno privado…"),controls=el("div","workbook-actions");
