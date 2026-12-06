@@ -311,3 +311,51 @@ Observa el video y responde a tu ritmo:
 Abrir con la pregunta: ¿Qué te gustaría que tuviera más sentido en tu vida actual? Presentar el video y diferenciar propósito, valores y metas. Guiar la brújula en cuatro dimensiones: valores, aspiraciones, recursos y contribución. Invitar a redactar una dirección provisional y una acción concreta de siete días. Evitar imponer roles de género, exigencias de productividad, espiritualidad o sacrificio. Reconocer barreras materiales y responsabilidades reales; ofrecer la opción de no compartir respuestas. Evaluar la congruencia entre un valor, la dirección elegida y una acción viable, no la magnitud de la aspiración.
 
 **Mensaje de cierre:** No necesitas tener todas las respuestas para comenzar a caminar. Tu propósito puede manifestarse en decisiones pequeñas que reflejen lo que valoras. Permítete explorar, ajustar tu rumbo y reconocer que tu bienestar también merece formar parte de la dirección que eliges.
+
+---
+
+## Capítulo 9. El poder de la mujer consciente
+
+Duración audiovisual: pendiente de verificar. Trabajo sugerido: 50 minutos.
+
+### Manual de la participante
+
+Vivir conscientemente significa observar lo que sentimos, pensamos y necesitamos antes de elegir cómo actuar. El poder personal no consiste en controlar todas las circunstancias ni en tener siempre la respuesta correcta: consiste en reconocer el margen de decisión que tenemos, actuar de acuerdo con nuestros valores y revisar nuestras elecciones cuando cambian las circunstancias. La conciencia también incluye reconocer los límites reales, pedir apoyo y aceptar que algunas decisiones requieren tiempo. No existe una única forma correcta de ser mujer ni es necesario demostrar fortaleza permanente.
+
+**Objetivo:** Aplicar el autoconocimiento, los valores y los límites personales a una decisión cotidiana, considerando alternativas, consecuencias y recursos disponibles.
+
+**Conceptos:**
+
+- Conciencia personal: observar pensamientos, emociones, necesidades y circunstancias sin juzgarse automáticamente.
+- Autonomía: elegir dentro de las posibilidades reales, considerando valores y responsabilidades.
+- Decisión consciente: valorar alternativas y consecuencias antes de actuar.
+- Congruencia: relación entre los valores que reconocemos y las acciones que elegimos.
+- Responsabilidad personal: asumir las acciones propias sin atribuirse culpas por circunstancias ajenas al propio control.
+
+### Actividad: El poder de mis decisiones
+
+Observa el video y responde a tu ritmo. Para cada alternativa puedes valorar de 1 a 10 su congruencia con tus valores y su viabilidad. Las puntuaciones son orientativas y no sustituyen tu criterio ni las consideraciones de seguridad.
+
+1. Describe una decisión cotidiana y de bajo riesgo que deseas tomar o revisar. ¿Cuáles son los hechos que conoces?
+2. ¿Qué emociones, pensamientos y necesidades identificas en esta situación?
+3. ¿Qué valor personal y qué límite deseas respetar?
+4. Identifica al menos dos alternativas viables, incluida la posibilidad de pedir apoyo o aplazar la decisión. ¿Qué beneficios, costos y consecuencias previsibles tiene cada una?
+5. ¿Cuál alternativa resulta más congruente con tus valores, seguridad y recursos actuales? ¿Por qué?
+6. ¿Qué primer paso realizarás, cuándo y cómo revisarás si la decisión sigue siendo adecuada?
+
+**Ejemplo de aplicación:**
+
+- Situación: Me ofrecen participar en un proyecto adicional y necesito decidir si aceptarlo.
+- Emoción: Entusiasmo e inquietud por mi disponibilidad.
+- Valor: Aprendizaje y respeto por mi tiempo.
+- Alternativas: Aceptar con un alcance y horario acordados; pedir más información antes de decidir; rechazar si no es viable.
+- Decisión: Solicitar el alcance y el tiempo requerido antes de comprometerme.
+- Acción: Mañana pediré la información y revisaré mi agenda antes de responder.
+
+**Compromiso:** Durante siete días practicar una pausa antes de una decisión cotidiana: observar, reconocer, valorar alternativas, elegir y revisar. Registrar un ejemplo y ajustar el plan si las circunstancias cambian. No es necesario tomar decisiones irreversibles ni confrontar a nadie.
+
+### Guía de Guadalupe
+
+Abrir con la pregunta: ¿Qué decisión cotidiana te gustaría tomar con mayor claridad? Presentar el video y recuperar los aprendizajes de límites y propósito. Explicar la diferencia entre hechos, interpretaciones, emociones y opciones reales. Guiar una matriz de alternativas mediante cinco pasos: observar, reconocer, valorar, elegir y revisar. No imponer decisiones, no equiparar autonomía con independencia absoluta y no responsabilizar a las participantes por violencia, discriminación o barreras fuera de su control. Ante situaciones de riesgo, favorecer la seguridad y el apoyo especializado. Evaluar si la participante identifica un valor, considera alternativas y formula un paso viable; no evaluar la intimidad ni la elección personal.
+
+**Mensaje de cierre:** Ser una mujer consciente no significa tener todo bajo control. Significa reconocer lo que sientes, escuchar tus necesidades y elegir, dentro de tus posibilidades, aquello que es congruente contigo. Cada decisión reflexiva puede convertirse en un paso hacia una vida que represente mejor tus valores.
