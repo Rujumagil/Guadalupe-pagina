@@ -114,7 +114,7 @@ function faroClosing(rows,available){
  const section=el("section","faro-close"),actions=el("div","faro-actions");
  section.id="faro-cierre";
  section.append(el("h2","","Cierre del taller"),el("p","faro-note","Aquí puedes hacer tu evaluación final, consultar el plan de 30 días y revisar tu constancia."));
- actions.append(a("Evaluación final →",lessonLink(courseId,13),"btn"),a("Mi plan de 30 días →",lessonLink(courseId,12),"btn"));
+ actions.append(a("Evaluación final",lessonLink(courseId,13),"btn"),a("Mi plan de 30 días",lessonLink(courseId,12),"btn"));
  section.append(actions);
  if(available)section.append(renderFaroCertificate(rows,ctx.user.id));
  return section;
@@ -124,13 +124,14 @@ async function renderWelcome(detail,allowed){
  const page=el("section","faro-welcome");root.append(page);
  const hero=el("section","faro-hero"),copy=el("div","faro-hero-copy"),cover=el("img","faro-hero-art");
  cover.src="../images/nicteha-mujer-del-faro.png";cover.alt="";
- const primary=a("Ver mi recorrido →","#faro-modulos","btn primary");
- copy.append(el("span","kicker","TU TALLER EN NICTÉ HA"),el("h1","","La Mujer del Faro"),
+ const primary=a("Ver mi recorrido","#faro-modulos","btn primary");
+ copy.append(el("h1","","La Mujer del Faro"),
   el("p","","Explora tu historia, fortalece tu voz y elige cómo avanzar."),el("p","faro-hero-facts","4 módulos · 12 capítulos"),primary);
  hero.append(copy,cover);page.append(hero);
  const section=el("section","faro-course-index");section.id="faro-modulos";
  const sectionHead=el("div","faro-section-head"),progress=el("p","faro-note",allowed?"Consultando tu avance…":"El avance está disponible con matrícula activa.");
- progress.setAttribute("role","status");sectionHead.append(el("h2","","Tu recorrido"),progress);
+ const meter=el("progress","faro-progress-meter");meter.max=100;meter.hidden=true;meter.setAttribute("aria-hidden","true");
+ progress.setAttribute("role","status");sectionHead.append(el("h2","","Tu recorrido"),progress,meter);
  const indexSlot=el("div");indexSlot.append(faroIndex(detail,null));section.append(sectionHead,indexSlot);page.append(section);
  const ending=el("div");ending.append(faroClosing([],false));page.append(ending);
  if(!allowed)return;
@@ -140,9 +141,11 @@ async function renderWelcome(detail,allowed){
  const done=chapters.filter(ch=>by.get(ch.n)?.status==="completed").length;
  const drafts=chapters.filter(ch=>by.get(ch.n)?.status==="draft").sort((a,b)=>Date.parse(by.get(b.n)?.updated_at||0)-Date.parse(by.get(a.n)?.updated_at||0));
  const next=drafts[0]||chapters.find(ch=>by.get(ch.n)?.status!=="completed");
- progress.textContent=done+" de "+chapters.length+" capítulos con actividad terminada"+(drafts.length?" · "+drafts.length+" en borrador":"");
- if(done===chapters.length){primary.textContent="Ver el cierre →";primary.href="#faro-cierre";}
- else if(next&&(done>0||drafts.length>0)){primary.textContent="Retomar capítulo →";primary.href=lessonLink(courseId,next.n);}
+ const percent=Math.round(100*done/chapters.length);
+ progress.classList.add("faro-progress-label");progress.textContent=percent+"% completado";
+ meter.value=percent;meter.hidden=false;
+ if(done===chapters.length){primary.textContent="Ver el cierre";primary.href="#faro-cierre";}
+ else if(next&&(done>0||drafts.length>0)){primary.textContent="Retomar capítulo";primary.href=lessonLink(courseId,next.n);}
  indexSlot.replaceChildren(faroIndex(detail,null,by,next?.n));
  ending.replaceChildren(faroClosing(rows,true));
 }
@@ -150,7 +153,7 @@ function faroChapterPage(detail,chapter,allowed){
  document.title=chapter.title+" | La Mujer del Faro";
  const layout=el("div","faro-class-layout"),main=el("article","faro-class-main"),sidebar=el("aside","faro-class-aside");
  const back=el("nav","faro-class-links");back.setAttribute("aria-label","Navegación del taller");
- back.append(a("← La Mujer del Faro","./faro-preview.html","faro-text-link"),a("Ver capítulos","#faro-class-index","faro-text-link"));
+ back.append(a("La Mujer del Faro","./faro-preview.html","faro-text-link"),a("Ver capítulos","#faro-class-index","faro-text-link"));
  const header=el("header","faro-class-heading");
  header.append(back,el("p","kicker","CAPÍTULO "+String(chapter.n).padStart(2,"0")+" DE "+faroVideoCurriculum.length),el("h1","",chapter.title));
  main.append(header,faroVideoPanel(chapter.n,courseId,allowed));
@@ -162,8 +165,8 @@ function faroChapterPage(detail,chapter,allowed){
  manual.append(manualCopy);
  main.append(manual,renderFaroWorkbook(chapter,allowed?faroWorkbookStorage(chapter.n,ctx.user.id):null));
  const nav=el("nav","faro-class-pagination");nav.setAttribute("aria-label","Capítulos anterior y siguiente");
- if(chapter.n>1)nav.append(a("← Capítulo anterior",lessonLink(courseId,chapter.n-1),"btn"));
- nav.append(chapter.n<faroVideoCurriculum.length?a("Capítulo siguiente →",lessonLink(courseId,chapter.n+1),"btn primary"):a("Ir al cierre →","./faro-preview.html#faro-cierre","btn primary"));
+ if(chapter.n>1)nav.append(a("Capítulo anterior",lessonLink(courseId,chapter.n-1),"btn"));
+ nav.append(chapter.n<faroVideoCurriculum.length?a("Capítulo siguiente",lessonLink(courseId,chapter.n+1),"btn primary"):a("Ir al cierre","./faro-preview.html#faro-cierre","btn primary"));
  main.append(nav);sidebar.id="faro-class-index";
  sidebar.append(el("h2","","Capítulos"),faroIndex(detail,chapter.n));
  layout.append(main,sidebar);root.append(layout);
@@ -171,7 +174,7 @@ function faroChapterPage(detail,chapter,allowed){
 function faroFinalPage(allowed){
  document.title="Evaluación final | La Mujer del Faro";
  const article=el("article","faro-class-main faro-final");
- article.append(a("← Cierre del taller","./faro-preview.html#faro-cierre","faro-text-link"),el("h1","","Evaluación final"),
+ article.append(a("Cierre del taller","./faro-preview.html#faro-cierre","faro-text-link"),el("h1","","Evaluación final"),
   renderFaroWorkbook({n:13,title:"Evaluación final",activity:"Mi reflexión de cierre",prompts:FARO_FINAL_PROMPTS},allowed?faroWorkbookStorage(13,ctx.user.id):null));
  root.append(article);
 }
