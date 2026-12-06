@@ -417,3 +417,64 @@ Observa el video y responde a tu ritmo. Organiza tu mapa en cuatro pilares: fort
 Abrir con la pregunta: ¿Qué recurso te ha ayudado a afrontar un cambio? Presentar el video y distinguir resiliencia de resistencia ilimitada, optimismo obligatorio o autosuficiencia. Guiar un mapa de cuatro dimensiones: fortalezas, estrategias, redes de apoyo y recursos del entorno. Trabajar con ejemplos cotidianos y permitir omitir recuerdos o respuestas. No romantizar el sufrimiento ni atribuir a las participantes la responsabilidad por circunstancias fuera de su control. Ante violencia o malestar intenso, priorizar seguridad y apoyo profesional. Evaluar que la participante reconozca al menos un recurso y proponga una acción de cuidado viable, no la gravedad de sus experiencias ni su capacidad de soportarlas.
 
 **Mensaje de cierre:** Tu resiliencia no se mide por cuánto dolor puedes soportar. También se expresa cuando reconoces tus necesidades, aceptas apoyo y ajustas tu camino. Puedes avanzar a tu propio ritmo, sin exigirte tener todas las respuestas ni demostrar fortaleza permanente.
+
+---
+
+## Capítulo 11. Crear una vida en equilibrio
+
+Duración audiovisual: 7:11. Trabajo sugerido: 50 minutos.
+
+### Manual de la participante
+
+El equilibrio no significa distribuir nuestro tiempo de manera idéntica entre todas las responsabilidades ni alcanzar la perfección en cada área de nuestra vida. Es un proceso dinámico de reconocer necesidades, prioridades y recursos disponibles. Algunas etapas requieren mayor atención a determinados aspectos; otras permiten recuperar espacios que hemos dejado de lado. La rueda del equilibrio nos ayuda a observar nuestra situación actual sin compararnos ni juzgarnos y a elegir un cambio pequeño, viable y significativo. Las condiciones económicas, de salud, familiares y laborales también influyen en nuestras posibilidades; no todo depende de nuestra organización personal.
+
+**Objetivo:** Identificar el nivel de satisfacción percibida en distintas áreas de la vida, reconocer prioridades y formular un ajuste sostenible que favorezca el bienestar personal.
+
+**Conceptos:**
+
+- Equilibrio vital: ajuste dinámico entre necesidades, responsabilidades y recursos.
+- Bienestar integral: atención a las distintas dimensiones de nuestra vida según nuestras circunstancias.
+- Prioridad: aspecto que elegimos atender por su significado, urgencia o impacto.
+- Sostenibilidad personal: capacidad de mantener una acción sin exigir recursos que no tenemos.
+- Satisfacción percibida: valoración subjetiva de cómo vivimos una dimensión en este momento, no una medida clínica.
+
+### Actividad: Mi rueda del equilibrio
+
+Observa el video y responde a tu ritmo. Valora cada dimensión del 1 (Necesita atención) al 10 (Me siento satisfecha). Puedes omitir cualquier dimensión.
+
+| Dimensión | Valoración (1–10 o sin valorar) |
+|---|---|
+| Bienestar físico y descanso | |
+| Bienestar emocional | |
+| Relaciones y vínculos | |
+| Trabajo o proyectos | |
+| Economía y recursos | |
+| Tiempo personal y disfrute | |
+| Aprendizaje y crecimiento | |
+| Sentido y propósito | |
+
+La rueda es una fotografía subjetiva, no una prueba psicológica. Las áreas no aplicables pueden omitirse y no cuentan en el promedio.
+
+1. Valora del 1 al 10 tu satisfacción actual en cada dimensión de la rueda. Omite las que no apliquen o prefieras no valorar.
+2. ¿Qué áreas te ofrecen bienestar y qué recursos te ayudan a sostenerlas?
+3. ¿Qué área necesita atención y por qué es importante para ti en esta etapa?
+4. ¿Qué circunstancias, responsabilidades o barreras externas influyen en esa área?
+5. ¿Qué ajuste pequeño y realista puedes realizar sin descuidar tus necesidades esenciales?
+6. Define cuándo lo realizarás, qué apoyo necesitas y cómo revisarás el resultado dentro de siete días.
+
+**Ejemplo de aplicación:**
+
+- Dimensión: Tiempo personal y disfrute.
+- Valoración: 4/10, valoración subjetiva.
+- Circunstancias: Mi horario y responsabilidades familiares dejan poco tiempo disponible.
+- Recurso: Puedo conversar sobre la distribución de una tarea y reservar un espacio breve.
+- Acción: El miércoles reservaré veinte minutos para leer, después de acordar el apoyo necesario.
+- Revisión: El domingo revisaré si pude realizarlo, cómo me sentí y qué ajuste necesito.
+
+**Compromiso:** Elegir una sola dimensión prioritaria y practicar una acción concreta durante siete días. Registrar qué ayudó, qué dificultades aparecieron y qué ajuste sería sostenible. Volver a valorar esa dimensión al finalizar, sin convertir el cambio de puntuación en una obligación.
+
+### Guía de Guadalupe
+
+Abrir con la pregunta: ¿Qué espacio de tu vida necesita más atención en este momento? Presentar el video y explicar que el equilibrio es flexible y no exige puntuaciones iguales. Guiar la rueda de ocho dimensiones, permitir omitir áreas o mantener resultados en privado, y acompañar la selección de una prioridad. Diferenciar lo que depende de decisiones propias de aquello que requiere apoyo, recursos o cambios externos. No interpretar puntuaciones como diagnósticos, imponer metas o recomendar descuidar necesidades básicas. Evaluar la identificación de una prioridad y un ajuste viable, no el promedio ni la forma de la rueda.
+
+**Mensaje de cierre:** Una vida en equilibrio no es una vida perfecta. Es una vida en la que puedes reconocer tus necesidades, revisar tus prioridades y cuidar tus recursos. No tienes que cambiarlo todo al mismo tiempo. Un pequeño espacio elegido conscientemente puede ayudarte a sostener tu luz.
