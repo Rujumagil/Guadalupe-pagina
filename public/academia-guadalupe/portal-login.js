@@ -5,7 +5,7 @@ function setMode(next){
  $("#registerTab").setAttribute("aria-selected",String(next==="register"));
  $("#nameLabel").hidden=next!=="register";$("#fullName").required=next==="register";
  $("#authTitle").textContent=next==="register"?"Crea tu cuenta":"Inicia sesión";
- $("#authSubtitle").textContent=next==="register"?"Comienza tu experiencia con una cuenta nueva.":"Accede al contenido que tienes disponible en tu academia.";
+ $("#authSubtitle").textContent=next==="register"?"Usa el correo con el que te inscribiste o solicitarás tu inscripción.":"Usa el correo de tu inscripción.";
  $("#authSubmit").textContent=next==="register"?"Crear mi cuenta →":"Entrar a mi academia →";
  $("#password").autocomplete=next==="register"?"new-password":"current-password";
  $("#authForm").hidden=false;$("#resetForm").hidden=true;note("");
