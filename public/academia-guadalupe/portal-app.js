@@ -1,3 +1,4 @@
+import { renderFaroWorkbook } from "./faro-workbook-preview.js";
 import {applyWelcomeImage,applyCatalogCover,visualManager} from "./portal-visual.js";
 import {
  make as el, note, shortDate, accessToken, hasSession, captureLink, identity, logOut,
@@ -634,7 +635,7 @@ async function lesson(){
  }
  title(c.title,c.summary,a("Revisar mi libro →","./cuaderno.html","btn"));
  const d=await courseDetail(c.id);
- if(d.faroPreview)root.append(el("p","message","Vista previa del nuevo temario. El cuaderno y las constancias están deshabilitados aquí para proteger tus registros anteriores."));
+ if(d.faroPreview)root.append(el("p","message","Vista previa del nuevo temario y cuaderno interactivo. No guarda respuestas ni modifica constancias; puedes copiar tus reflexiones."));
  if(!d.lessons.length){root.append(empty("Curso en preparación","Todavía no hay lecciones para consultar."));return}
  const qs=new URLSearchParams(location.search),lessonId=qs.get("lesson");
  const current=d.lessons.find(l=>l.id===lessonId)||d.lessons[0];
@@ -738,6 +739,7 @@ async function lesson(){
   });
   content.append(open);
  }
+ if(d.faroPreview&&current.faroChapter)content.append(renderFaroWorkbook(current.faroChapter));
  const done=store.progress.some(p=>p.lesson_id===current.id&&p.student_id===ctx.user.id);
  if(canUseWorkbook){
   const workbook=el("section","workbook-panel"),header=el("div","workbook-heading"),field=el("textarea","workbook-answer"),status=el("p","workbook-status","Cargando tu cuaderno privado…"),controls=el("div","workbook-actions");
