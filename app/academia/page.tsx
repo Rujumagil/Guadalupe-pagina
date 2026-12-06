@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buildWhatsAppUrl } from "@/config/site";
 import { academyDrafts } from "@/content/nicte-ha-courses";
 import "./academia.css";
+import AcademyNavigation from "./academy-navigation";
 
 export const metadata: Metadata = {
   title: "Academia Nicté Ha | Formación en coaching y desarrollo humano",
@@ -14,7 +15,7 @@ const questions = [
   {q:"¿Puedo conocer los programas antes de registrarme?",a:"Sí. Puedes consultar las líneas de formación y solicitar información sin crear una cuenta. El acceso al campus corresponde a alumnos con programas autorizados."},
   {q:"¿La creación de una cuenta incluye un curso?",a:"No. Las matrículas y materiales se habilitan únicamente cuando Guadalupe confirma la inscripción o asigna el acceso correspondiente."},
   {q:"¿Cómo puedo inscribirme en un curso?",a:"Puedes consultar los temarios de los programas destacados. Solicita información para confirmar fechas, disponibilidad, modalidad y condiciones de inscripción."},
-  {q:"¿Puedo entrar si ya soy alumno?",a:"Sí. Utiliza el botón «Entrar a mi academia» para acceder a tus cursos y revisar tu progreso."},
+  {q:"¿Puedo entrar si ya soy alumno?",a:"Sí. Abre el menú lateral y selecciona «Entrar a mi academia» para acceder a tus cursos y revisar tu progreso."},
 ];
 
 const inquiry = buildWhatsAppUrl("Hola, me interesa estudiar en Academia Nicté Ha. ¿Podrían orientarme sobre los programas y el proceso de inscripción?");
@@ -44,14 +45,14 @@ export default function AcademiaPage() {
           <a href="#guadalupe">Guadalupe</a>
           
         </nav>
-        <a className="nh-header-campus" href="/academia-guadalupe/">Entrar a mi academia →</a>
+        <AcademyNavigation />
       </div>
     </header>
     <section className="nh-hero">
       <div className="shell nh-hero-grid">
         <div className="nh-hero-copy">
           <span className="nh-kicker">Un espacio para aprender, crecer y transformar</span>
-          <h1>Tu transformación <em>comienza aquí.</em></h1>
+          <h1>Aprende hoy. <em>Transforma tu futuro.</em></h1>
           <p className="nh-lead">En <strong>Academia Nicté Ha</strong> encontrarás experiencias de formación en coaching y desarrollo humano pensadas para acompañarte en cada nueva etapa.</p>
           <p>Aprende a tu ritmo, fortalece tus habilidades y convierte lo que descubres en acciones para tu vida y tu trabajo.</p>
           <div className="nh-actions">
@@ -86,7 +87,7 @@ export default function AcademiaPage() {
           <div><span className="nh-kicker">Nuestros caminos de aprendizaje</span><h2>Encuentra el programa para tu siguiente etapa.</h2></div>
           <p>Explora los objetivos, temas y actividades de La Mujer del Faro y El Legado que Trasciende. También puedes conocer nuestras líneas de formación en desarrollo.</p>
         </div>
-        <article className="nh-legado-feature">
+        <article className="nh-legado-feature" data-academy-course="legado">
           <img src="/images/nicteha-legado-trasciende.webp" alt="Portada de El Legado que Trasciende" loading="lazy" />
           <div><span className="nh-kicker">Escritura y legado · Programa formativo</span><h3>El Legado que Trasciende</h3>
             <p>Escribe tu historia. Deja tu legado. Un recorrido por la memoria, la escritura y la creación de tu libro personal.</p>
@@ -102,14 +103,14 @@ export default function AcademiaPage() {
             <div className="nh-actions nh-course-cta"><Link className="btn nh-btn-outline" href="/academia/programas/la-mujer-del-faro/">Ver temario</Link><a className="btn btn-primary" href={programInquiry("La Mujer del Faro")} target="_blank" rel="noopener noreferrer">Solicitar inscripción ↗</a></div>
           </div>
         </article>
-        <details className="nh-upcoming"><summary>Conoce también los programas en preparación</summary><div className="nh-program-grid">{academyDrafts.map((item,i)=><article className="nh-program" key={item.slug}>
+        <details className="nh-upcoming"><summary>Conoce también los programas en preparación</summary><div className="nh-program-grid">{academyDrafts.map((item,i)=><article className="nh-program" key={item.slug} data-academy-course={item.slug==="autoconocimiento-decisiones"?"personal":item.slug==="liderazgo-personal-ejecutivo"?"liderazgo":item.slug==="coaching-equipos"?"coaching":"comunicacion"}>
           <div className="nh-program-top"><span>{String(i+1).padStart(2,"0")}</span><small>{item.category}</small></div>
           <div className="nh-program-status">Programa en preparación</div>
           <h3>{item.title}</h3><p>{item.summary}</p>
           <div className="nh-topics"><span>{item.level}</span><span>Duración por confirmar</span></div>
           <Link className="nh-program-link" href={`/academia/programas/${item.slug}/`}>Conocer el programa <span aria-hidden="true">↗</span></Link>
         </article>)}</div></details>
-        <p className="nh-catalog-note">Puedes consultar públicamente el contenido y los objetivos de los dos programas destacados. Los videos, cuadernos de actividades y espacios de alumnos requieren acceso autorizado. No se anuncian precios ni fechas de inscripción sin confirmar.</p>
+        <p id="nh-search-empty" role="status" hidden>No encontramos programas con estos criterios. Prueba otra búsqueda o selecciona Todos.</p><p className="nh-catalog-note">Puedes consultar públicamente el contenido y los objetivos de los dos programas destacados. Los videos, cuadernos de actividades y espacios de alumnos requieren acceso autorizado. No se anuncian precios ni fechas de inscripción sin confirmar.</p>
       </div>
     </section>
 
@@ -135,7 +136,7 @@ export default function AcademiaPage() {
     <section className="nh-campus">
       <div className="shell nh-campus-grid">
         <div><span className="nh-kicker">¿Ya eres alumno?</span><h2>Tu espacio de aprendizaje está aquí.</h2><p>Ingresa a tus cursos autorizados, consulta tus recursos y continúa tu progreso en el campus privado.</p></div>
-        <div className="nh-campus-actions"><a href="/academia-guadalupe/" className="btn btn-primary">Entrar a mi academia →</a><small>El registro de cuenta por sí solo no habilita cursos.</small></div>
+        <div className="nh-campus-actions"><strong>Abre el menú lateral y selecciona «Entrar a mi academia».</strong><small>El registro de cuenta por sí solo no habilita cursos.</small></div>
       </div>
     </section>
 
