@@ -14,49 +14,32 @@ async function faroProgressRows(studentId){
  if(!res.ok)throw Error("No se pudo consultar el progreso.");
  const rows=await res.json();if(!Array.isArray(rows))throw Error("Progreso no disponible.");return rows;
 }
-function faroProgressPanel(detail,courseId,studentId){
- const panel=el("section","academic-tracking glass");let revision=0;
- async function refresh(){
- const version=++revision;
- try{
- const rows=await faroProgressRows(studentId);if(version!==revision)return;
- const byChapter=new Map(rows.map(r=>[r.chapter,r]));
- const chapters=detail.lessons.filter(l=>l.faroChapter);
- const completed=chapters.filter(l=>byChapter.get(l.faroChapter.n)?.status==="completed").length;
- const drafts=chapters.filter(l=>byChapter.get(l.faroChapter.n)?.status==="draft").length;
- panel.replaceChildren(el("span","kicker","SEGUIMIENTO ACADÉMICO · NUEVO TEMARIO"),el("h2","","Mi avance en La Mujer del Faro"),el("p","", "Avance de actividades, no de reproducción de videos ni de constancia."));
- const metrics=el("div","academic-tracking-metrics");
- for(const [value,label] of [[Math.round(completed/12*100)+"%","Avance"],[completed,"Terminadas"],[drafts,"Borradores"],[12-completed-drafts,"Pendientes"]]){const m=el("div","academic-tracking-metric");m.append(el("strong","",value),el("span","",label));metrics.append(m)}
- panel.append(metrics);
- const groups=el("div","academic-tracking-modules");
- for(const m of detail.modules){const ls=chapters.filter(l=>l.module_id===m.id),done=ls.filter(l=>byChapter.get(l.faroChapter.n)?.status==="completed").length;const wrap=el("div","academic-tracking-module"),top=el("div","academic-tracking-module-title"),bar=el("div","progress-track"),fill=el("div","progress-fill");top.append(el("strong","",m.title),el("span","",done+" de "+ls.length+" terminadas"));fill.style.width=(ls.length?Math.round(done/ls.length*100):0)+"%";bar.append(fill);wrap.append(top,bar);for(const l of ls){const state=byChapter.get(l.faroChapter.n)?.status;wrap.append(a((state==="completed"?"✓ ":state==="draft"?"Borrador · ":"Pendiente · ")+l.title,lessonLink(courseId,l.id),"academic-tracking-link"))}groups.append(wrap)}
- panel.append(groups);
- const fields=byChapter.get(12)?.response?.fields;
- const days=new Set(Array.isArray(fields)?fields.filter(f=>/^Práctica día ([1-9]|[12][0-9]|30)$/.test(f.label)&&f.value===true).map(f=>f.label):[]);
- panel.append(el("h3","","Mi plan de 30 días"),el("p","",days.size+" de 30 días de práctica registrados. Seguimiento voluntario, independiente del avance académico."));
- const next=chapters.find(l=>byChapter.get(l.faroChapter.n)?.status!=="completed");
- if(next)panel.append(a("Continuar mi taller →",lessonLink(courseId,next.id),"btn primary"));
- const eligibility=faroCertificateRequirements(rows);
- const closing=el("section","mujer-certificate-panel");
- closing.append(el("span","kicker","CIERRE DEL TALLER · VISTA PREVIA"),el("h3","","Mi constancia de participación"));
- for(const [ok,label] of [[eligibility.completed===12,"12 capítulos terminados"],[eligibility.evaluation,"Evaluación final registrada (100 caracteres de reflexión)"],[eligibility.commitment,"Carta de compromiso"],[eligibility.plan,"Al menos una acción del plan con frecuencia o momento"]])closing.append(el("p","",(ok?"✓ ":"Pendiente · ")+label));
- closing.append(a("Ir a la evaluación final →",lessonLink(courseId,"64ad5d9d-930d-4f61-b297-dd0670a4eaaa"),"btn"));
- const print=el("button","btn primary",eligibility.eligible?"Imprimir muestra de constancia":"Constancia pendiente");print.type="button";print.disabled=!eligibility.eligible;
+function renderFaroCertificate(rows,studentId){
+ const eligibility=faroCertificateRequirements(rows),closing=el("section","mujer-certificate-panel faro-certificate");
+ closing.append(el("h3","","Mi constancia de participación"));
+ const requirements=el("ul","faro-requirements");
+ for(const [ok,label] of [[eligibility.completed===12,"12 capítulos terminados"],[eligibility.evaluation,"Evaluación final registrada (100 caracteres de reflexión)"],[eligibility.commitment,"Carta de compromiso"],[eligibility.plan,"Al menos una acción del plan con frecuencia o momento"]]){
+  requirements.append(el("li","",(ok?"✓ ":"Pendiente · ")+label));
+ }
+ closing.append(requirements);
+ const print=el("button","btn primary",eligibility.eligible?"Imprimir muestra de constancia":"Constancia pendiente");
+ print.type="button";print.disabled=!eligibility.eligible;
+ const status=el("p","faro-note","Muestra de participación. No es una constancia oficial.");
+ status.setAttribute("role","status");
  print.onclick=async()=>{
- print.disabled=true;
- try{
- const latest=faroCertificateRequirements(await faroProgressRows(studentId));
- if(!latest.eligible){await refresh();return}
+  print.disabled=true;
+  try{
+   const latest=faroCertificateRequirements(await faroProgressRows(studentId));
+   if(!latest.eligible){status.textContent="Aún no cumples todos los requisitos de la constancia.";return;}
  const page=el("div","mujer-print-certificate"),inner=el("div","mujer-print-inner");
  inner.append(el("span","mujer-print-label","ACADEMIA NICTÉ HA · MUESTRA SIN VALIDEZ"),el("h1","","Constancia de participación"),el("p","","Se hace constar que"),el("h2","",ctx.name||ctx.user.email),el("p","","Completó las actividades del taller"),el("h3","","La Mujer del Faro"),el("p","","4 módulos · 12 capítulos · 10 horas de trabajo sugerido"),el("p","","Facilitado por Guadalupe Gómez Pezuela"),el("span","mujer-print-date","Fecha de vista previa: "+new Intl.DateTimeFormat("es-MX",{dateStyle:"long",timeZone:"America/Mexico_City"}).format(new Date())),el("small","","Muestra para revisión. No constituye una constancia oficial ni certificación profesional."));
  page.append(inner);document.body.append(page);document.body.classList.add("printing-mujer-certificate");
  window.addEventListener("afterprint",()=>{page.remove();document.body.classList.remove("printing-mujer-certificate")},{once:true});window.print();
- }catch{note("No fue posible verificar los requisitos.","error")}finally{print.disabled=false}
+
+  }catch{note("No fue posible verificar los requisitos.","error");}
+  finally{print.disabled=!eligibility.eligible;}
  };
- closing.append(print,el("p","","La emisión oficial queda pendiente de aprobación y pruebas. El seguimiento de 30 días es voluntario."));panel.append(closing);
- }catch{if(version===revision)panel.replaceChildren(el("p","","No se pudo consultar el avance. Recarga la página para intentar nuevamente."))}
- }
- panel.append(el("p","","Consultando tu avance…"));refresh();return {panel,refresh};
+ closing.append(print,status);return closing;
 }
 function faroWorkbookStorage(chapter,studentId,onSaved){
  const base=API_URL+"/rest/v1/ggp_faro_workbook_v2";
@@ -71,74 +54,141 @@ function faroWorkbookStorage(chapter,studentId,onSaved){
  };
 }
 function faroVideoPanel(chapter,courseId,allowed){
- const panel=el("section","faro-video-panel"),status=el("p","",allowed?"Reproducción privada disponible con matrícula válida.":"Para reproducir este video necesitas una matrícula válida.");
- const btn=el("button","btn primary","Reproducir video privado");btn.type="button";btn.disabled=!allowed;
- const frame=el("div","faro-video-frame");
- panel.append(el("span","kicker","VIDEO · CAPÍTULO "+String(chapter).padStart(2,"0")),status,btn,frame);
- btn.onclick=async()=>{
-  btn.disabled=true;status.textContent="Verificando tu acceso…";
+ const panel=el("section","faro-screen");
+ panel.setAttribute("aria-label","Video del capítulo "+chapter);
+ const stage=el("div","faro-screen-stage"),overlay=el("div","faro-screen-overlay");
+ const status=el("p","faro-screen-status",allowed?"Preparando reproductor…":"El video está disponible con una matrícula activa.");
+ status.setAttribute("role","status");
+ const retry=el("button","btn","Volver a cargar el video");retry.type="button";retry.hidden=true;
+ overlay.append(status,retry);stage.append(overlay);panel.append(stage);
+ async function loadPlayer(){
+  if(!allowed)return;
+  retry.hidden=true;overlay.hidden=false;status.textContent="Preparando reproductor…";
+  stage.setAttribute("aria-busy","true");
   try{
    const response=await fetch("https://ylvwfmcbbfaaeyadndhn.supabase.co/functions/v1/nicteha-faro-playback",{method:"POST",headers:{apikey:"sb_publishable_HIHNWZnB_oe2Fgp6qfwzJw_X_uio7sL",Authorization:"Bearer "+await accessToken(),"Content-Type":"application/json"},body:JSON.stringify({courseId,chapter}),cache:"no-store"});
    const result=await response.json();
    if(!response.ok)throw Error(response.status===403?"No tienes una matrícula vigente para este video.":"El video no está disponible en este momento.");
    const url=new URL(result.url);
-   if(url.origin!=="https://player.mux.com"||!url.searchParams.has("playback-token"))throw Error("Reproductor inválido.");
-   const iframe=el("iframe");iframe.title="Video privado del capítulo "+chapter;iframe.referrerPolicy="no-referrer";iframe.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";iframe.allowFullscreen=true;iframe.src=url.href;iframe.style.width="100%";iframe.style.aspectRatio="16 / 9";iframe.style.border="0";frame.replaceChildren(iframe);
-   status.textContent="Video autorizado. Tu avance del cuaderno se guarda por separado.";btn.textContent="Recargar reproductor";
-  }catch(e){frame.replaceChildren();status.textContent=e.message||"No fue posible iniciar el video.";}
-  finally{btn.disabled=false;}
- };
+   if(url.origin!=="https://player.mux.com"||!url.searchParams.has("playback-token"))throw Error("El reproductor no está disponible.");
+   url.searchParams.delete("autoplay");
+   url.searchParams.delete("controls");
+   const iframe=el("iframe","faro-screen-player");
+   iframe.title="Video del capítulo "+chapter;
+   iframe.referrerPolicy="no-referrer";iframe.allow="encrypted-media; picture-in-picture; fullscreen";iframe.allowFullscreen=true;
+   iframe.addEventListener("load",()=>{overlay.hidden=true;stage.setAttribute("aria-busy","false");},{once:true});
+   iframe.src=url.href;stage.append(iframe);
+  }catch(error){
+   stage.setAttribute("aria-busy","false");status.textContent=error.message||"No se pudo abrir el video.";
+   retry.hidden=false;
+  }
+ }
+ retry.onclick=loadPlayer;
+ if(allowed)requestAnimationFrame(()=>{void loadPlayer();});
  return panel;
 }
-
-
-
-const moduleDescriptions=["Reconoce tus roles, tu identidad y las necesidades que merecen un espacio en tu vida.","Explora tus creencias, emociones e historia con respeto y comprensión.","Fortalece tus límites y orienta tus decisiones hacia lo que valoras.","Integra tus aprendizajes y elige prácticas de bienestar sostenibles."];
-function progressBar(pct){const bar=el("div","progress-track"),fill=el("div","progress-fill");bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(pct));fill.style.width=pct+"%";bar.append(fill);return bar}
-async function renderWelcome(detail,allowed){
- const page=el("section","faro-welcome");root.append(page);
- let rows=[],available=allowed;
- if(allowed){try{rows=await faroProgressRows(ctx.user.id)}catch{available=false}}
- const by=new Map(rows.map(r=>[r.chapter,r])),chapters=faroVideoCurriculum,done=chapters.filter(c=>by.get(c.n)?.status==="completed").length,drafts=chapters.filter(c=>by.get(c.n)?.status==="draft"),pct=Math.round(done/12*100);
- const latestDraft=[...drafts].sort((a,b)=>Date.parse(by.get(b.n)?.updated_at||0)-Date.parse(by.get(a.n)?.updated_at||0))[0];
- const next=latestDraft||chapters.find(c=>by.get(c.n)?.status!=="completed");
- const target=next?.n||13,eligibility=faroCertificateRequirements(rows);
- const hero=el("section","faro-hero"),copy=el("div","faro-hero-copy"),cover=el("img","faro-hero-art");cover.src="../images/nicteha-mujer-del-faro.png";cover.alt="Portada de La Mujer del Faro";copy.append(el("span","kicker","LA MUJER DEL FARO"),el("h1","","Tu camino de transformación personal"),el("p","","Bienvenida a este espacio creado para reconectar contigo, comprender tu historia, fortalecer tu voz interior y avanzar con mayor conciencia hacia la vida que deseas construir."));const actions=el("div","faro-actions");actions.append(a(done===12&&available?"Ir al cierre":available&&rows.length?"Continuar mi proceso":"Explorar el taller",lessonLink(courseId,target),"btn primary"),a("Ver contenido","#faro-modulos","btn faro-secondary"));copy.append(actions);hero.append(copy,cover);page.append(hero);
- if(!available)page.append(el("p","faro-note",allowed?"No se pudo recuperar tu avance. Puedes explorar el contenido; recarga para consultar tus datos.":"Vista administrativa. La reproducción y el guardado requieren matrícula vigente."));
- const kpis=el("div","faro-kpis");
- const tile=(name,value,description,href,label)=>{const x=el("article","faro-tile");x.append(el("span","kicker",name),el("strong","faro-value",value),el("p","",description));if(href)x.append(a(label,href,"btn"));return x};
- const advance=tile("MI AVANCE",available?pct+"%":"—",available?done+" de 12 capítulos terminados":"Avance no disponible");if(available)advance.append(progressBar(pct));
- kpis.append(advance,tile("SIGUIENTE PASO",next?"Cap. "+String(next.n).padStart(2,"0"):"Cierre",next?.title||"Evaluación final",lessonLink(courseId,target),"Continuar"),tile("MI CUADERNO",available?String(drafts.length):"—","Borradores de actividades",lessonLink(courseId,latestDraft?.n||target),"Abrir actividad"),tile("MI CONSTANCIA",available&&eligibility.eligible?"Lista para revisión":"Por completar","Constancia de participación · muestra", "#faro-cierre","Ver requisitos"));page.append(kpis);
- const section=el("section");section.id="faro-modulos";section.append(el("h2","","Tu contenido de aprendizaje"));const grid=el("div","faro-modules");
- for(const m of detail.modules){const cs=chapters.filter(c=>c.module===m.id),count=cs.filter(c=>by.get(c.n)?.status==="completed").length,card=el("article","faro-module");card.append(el("span","kicker","MÓDULO "+String(m.id).padStart(2,"0")),el("h3","",m.title),el("p","",moduleDescriptions[m.id-1]),el("p","",available?count+" de 3 capítulos terminados":"3 capítulos"));if(available)card.append(progressBar(Math.round(count/3*100)));const list=el("ul");for(const ch of cs){const li=el("li");const state=by.get(ch.n)?.status;li.append(a((state==="completed"?"✓ ":state==="draft"?"Borrador · ":"")+ch.title,lessonLink(courseId,ch.n),""));list.append(li)}card.append(list,a("Entrar al módulo",lessonLink(courseId,cs.find(c=>by.get(c.n)?.status!=="completed")?.n||cs[0].n),"btn"));grid.append(card)}section.append(grid);page.append(section);
- const journey=el("section","faro-journey");for(const [i,label] of ["Reconocerme","Comprenderme","Elegirme","Renacer"].entries()){const step=el("div");step.append(el("span","kicker","0"+(i+1)),el("div","faro-step",label));journey.append(step)}page.append(el("h2","","Tu recorrido"),journey);
- const fields=by.get(12)?.response?.fields,days=new Set(Array.isArray(fields)?fields.filter(f=>/^Práctica día ([1-9]|[12][0-9]|30)$/.test(f.label)&&f.value===true).map(f=>f.label):[]);const bottom=el("div","faro-bottom");const plan=tile("MI PLAN DE TRANSFORMACIÓN",available?days.size+" / 30":"30 días","Prácticas voluntarias para continuar tu proceso.",lessonLink(courseId,12),"Continuar mi plan");if(available)plan.append(progressBar(Math.round(days.size/30*100)));const closing=tile("CIERRE DEL TALLER","Evaluación final","Integra tus aprendizajes y revisa los requisitos de participación.",lessonLink(courseId,13),"Ir a evaluación");bottom.append(plan,closing);page.append(bottom);
- const end=el("section");end.id="faro-cierre";if(allowed)end.append(faroProgressPanel(detail,courseId,ctx.user.id).panel);else end.append(el("p","faro-note","La constancia requiere matrícula y actividades terminadas."));page.append(end);
+function faroIndex(detail,current,byChapter=new Map(),nextNumber=null){
+ const index=el("div","faro-index");
+ for(const mod of detail.modules){
+  const chapters=faroVideoCurriculum.filter(ch=>ch.module===mod.id);
+  const done=chapters.filter(ch=>byChapter.get(ch.n)?.status==="completed").length;
+  const group=el("details","faro-index-group"),summary=el("summary","faro-index-summary");
+  group.open=current?chapters.some(ch=>ch.n===current):nextNumber?chapters.some(ch=>ch.n===nextNumber):mod.id===1;
+  summary.append(el("span","faro-index-number",String(mod.id).padStart(2,"0")),el("strong","",mod.title));
+  if(current===null&&byChapter.size)summary.append(el("span","faro-index-count",done+"/"+chapters.length));
+  group.append(summary);
+  const list=el("ol","faro-index-list");
+  for(const ch of chapters){
+   const li=el("li"),link=a(String(ch.n).padStart(2,"0")+" · "+ch.title,lessonLink(courseId,ch.n),"faro-index-link");
+   if(ch.n===current)link.setAttribute("aria-current","page");
+   const state=byChapter.get(ch.n)?.status;
+   if(ch.n===nextNumber)link.setAttribute("data-next","true");
+   if(state==="completed"||state==="draft")link.append(el("small","faro-chapter-state",state==="completed"?"Terminada":"Borrador"));
+   li.append(link);list.append(li);
+  }
+  group.append(list);index.append(group);
+ }
+ return index;
 }
-
+function faroClosing(rows,available){
+ const section=el("section","faro-close"),actions=el("div","faro-actions");
+ section.id="faro-cierre";
+ section.append(el("h2","","Cierre del taller"),el("p","faro-note","Aquí puedes hacer tu evaluación final, consultar el plan de 30 días y revisar tu constancia."));
+ actions.append(a("Evaluación final →",lessonLink(courseId,13),"btn"),a("Mi plan de 30 días →",lessonLink(courseId,12),"btn"));
+ section.append(actions);
+ if(available)section.append(renderFaroCertificate(rows,ctx.user.id));
+ return section;
+}
+async function renderWelcome(detail,allowed){
+ document.title="La Mujer del Faro | Academia Nicté Ha";
+ const page=el("section","faro-welcome");root.append(page);
+ const hero=el("section","faro-hero"),copy=el("div","faro-hero-copy"),cover=el("img","faro-hero-art");
+ cover.src="../images/nicteha-mujer-del-faro.png";cover.alt="";
+ const primary=a("Ver mi recorrido →","#faro-modulos","btn primary");
+ copy.append(el("span","kicker","TU TALLER EN NICTÉ HA"),el("h1","","La Mujer del Faro"),
+  el("p","","Explora tu historia, fortalece tu voz y elige cómo avanzar."),el("p","faro-hero-facts","4 módulos · 12 capítulos"),primary);
+ hero.append(copy,cover);page.append(hero);
+ const section=el("section","faro-course-index");section.id="faro-modulos";
+ const sectionHead=el("div","faro-section-head"),progress=el("p","faro-note",allowed?"Consultando tu avance…":"El avance está disponible con matrícula activa.");
+ progress.setAttribute("role","status");sectionHead.append(el("h2","","Tu recorrido"),progress);
+ const indexSlot=el("div");indexSlot.append(faroIndex(detail,null));section.append(sectionHead,indexSlot);page.append(section);
+ const ending=el("div");ending.append(faroClosing([],false));page.append(ending);
+ if(!allowed)return;
+ let rows;
+ try{rows=await faroProgressRows(ctx.user.id);}catch{progress.textContent="No se pudo consultar tu avance.";return;}
+ const by=new Map(rows.map(row=>[row.chapter,row])),chapters=faroVideoCurriculum;
+ const done=chapters.filter(ch=>by.get(ch.n)?.status==="completed").length;
+ const drafts=chapters.filter(ch=>by.get(ch.n)?.status==="draft").sort((a,b)=>Date.parse(by.get(b.n)?.updated_at||0)-Date.parse(by.get(a.n)?.updated_at||0));
+ const next=drafts[0]||chapters.find(ch=>by.get(ch.n)?.status!=="completed");
+ progress.textContent=done+" de "+chapters.length+" capítulos con actividad terminada"+(drafts.length?" · "+drafts.length+" en borrador":"");
+ if(done===chapters.length){primary.textContent="Ver el cierre →";primary.href="#faro-cierre";}
+ else if(next&&(done>0||drafts.length>0)){primary.textContent="Retomar capítulo →";primary.href=lessonLink(courseId,next.n);}
+ indexSlot.replaceChildren(faroIndex(detail,null,by,next?.n));
+ ending.replaceChildren(faroClosing(rows,true));
+}
+function faroChapterPage(detail,chapter,allowed){
+ document.title=chapter.title+" | La Mujer del Faro";
+ const layout=el("div","faro-class-layout"),main=el("article","faro-class-main"),sidebar=el("aside","faro-class-aside");
+ const back=el("nav","faro-class-links");back.setAttribute("aria-label","Navegación del taller");
+ back.append(a("← La Mujer del Faro","./faro-preview.html","faro-text-link"),a("Ver capítulos","#faro-class-index","faro-text-link"));
+ const header=el("header","faro-class-heading");
+ header.append(back,el("p","kicker","CAPÍTULO "+String(chapter.n).padStart(2,"0")+" DE "+faroVideoCurriculum.length),el("h1","",chapter.title));
+ main.append(header,faroVideoPanel(chapter.n,courseId,allowed));
+ const manual=el("details","faro-class-manual"),manualCopy=el("div","faro-class-reading");
+ manual.append(el("summary","","Objetivo y manual del capítulo"));
+ manualCopy.append(el("h2","","Objetivo"),el("p","",chapter.objective),el("h2","","Manual de aprendizaje"),el("p","",chapter.intro));
+ for(const concept of chapter.concepts)manualCopy.append(el("p","",concept));
+ manualCopy.append(el("h2","","Compromiso personal"),el("p","",chapter.commitment));
+ manual.append(manualCopy);
+ main.append(manual,renderFaroWorkbook(chapter,allowed?faroWorkbookStorage(chapter.n,ctx.user.id):null));
+ const nav=el("nav","faro-class-pagination");nav.setAttribute("aria-label","Capítulos anterior y siguiente");
+ if(chapter.n>1)nav.append(a("← Capítulo anterior",lessonLink(courseId,chapter.n-1),"btn"));
+ nav.append(chapter.n<faroVideoCurriculum.length?a("Capítulo siguiente →",lessonLink(courseId,chapter.n+1),"btn primary"):a("Ir al cierre →","./faro-preview.html#faro-cierre","btn primary"));
+ main.append(nav);sidebar.id="faro-class-index";
+ sidebar.append(el("h2","","Capítulos"),faroIndex(detail,chapter.n));
+ layout.append(main,sidebar);root.append(layout);
+}
+function faroFinalPage(allowed){
+ document.title="Evaluación final | La Mujer del Faro";
+ const article=el("article","faro-class-main faro-final");
+ article.append(a("← Cierre del taller","./faro-preview.html#faro-cierre","faro-text-link"),el("h1","","Evaluación final"),
+  renderFaroWorkbook({n:13,title:"Evaluación final",activity:"Mi reflexión de cierre",prompts:FARO_FINAL_PROMPTS},allowed?faroWorkbookStorage(13,ctx.user.id):null));
+ root.append(article);
+}
 async function start(){
  try{
- await captureLink();if(!hasSession()){location.replace("./");return}
+ await captureLink();if(!hasSession()){location.replace("./");return;}
  ctx=await identity();const store=await loadData(ctx);const course=store.courses.find(c=>c.id===courseId);const allowed=!!course&&enrolled(ctx,store,course);
  if(!course||(!allowed&&!ctx.isAdmin))throw Error("Necesitas una matrícula vigente en La Mujer del Faro.");
  const rawChapter=new URLSearchParams(location.search).get("chapter");
  const n=rawChapter===null?0:Number(rawChapter);
  const chapter=Number.isInteger(n)&&n>=1&&n<=12?faroVideoCurriculum[n-1]:null;
  const modules=["Volver a mí","Mirar y sanar mi historia","Elegirme con amor y propósito","Renacer y sostener mi luz"].map((title,i)=>({id:i+1,title}));
- const detail={modules,lessons:faroVideoCurriculum.map(ch=>({id:ch.n,title:ch.title,module_id:ch.module,faroChapter:ch}))};
- root.replaceChildren();const notice=el("p","message");notice.id="notice";root.append(notice);
- if(n===0){await renderWelcome(detail,allowed)}else{
- root.append(el("h1","","La Mujer del Faro"),a("← Bienvenida del taller","./faro-preview.html","btn"),el("p","","4 módulos · 12 capítulos"));
- const tracking=allowed?faroProgressPanel(detail,courseId,ctx.user.id):null;
- if(tracking)root.append(tracking.panel);else root.append(el("p","","Vista administrativa: para probar videos y guardar respuestas necesitas una matrícula vigente."));
- const columns=el("div","lesson-layout"),sidebar=el("aside","lesson-outline glass"),content=el("section","lesson-content glass");sidebar.append(el("h3","","Contenido del taller"));
- for(const m of modules){sidebar.append(el("div","kicker",m.title));for(const ch of faroVideoCurriculum.filter(x=>x.module===m.id))sidebar.append(a(String(ch.n).padStart(2,"0")+" · "+ch.title,lessonLink(courseId,ch.n),ch.n===n?"btn primary":"btn"))}
- sidebar.append(a("Evaluación final",lessonLink(courseId,13),"btn"));
- if(chapter){content.append(el("h2","",chapter.title),faroVideoPanel(chapter.n,courseId,allowed),el("h3","","Objetivo"),el("p","",chapter.objective),el("h3","","Manual de aprendizaje"),el("p","",chapter.intro));for(const c of chapter.concepts)content.append(el("p","",c));content.append(renderFaroWorkbook(chapter,tracking?faroWorkbookStorage(chapter.n,ctx.user.id,tracking.refresh):null),el("h3","","Compromiso personal"),el("p","",chapter.commitment),a("Siguiente actividad →",lessonLink(courseId,chapter.n+1),"btn primary"))}
- else if(n===13)content.append(el("h2","","Evaluación final"),renderFaroWorkbook({n:13,title:"Evaluación final",activity:"Mi reflexión de cierre",prompts:FARO_FINAL_PROMPTS},tracking?faroWorkbookStorage(13,ctx.user.id,tracking.refresh):null));
- else content.append(a("Comenzar taller",lessonLink(courseId,1),"btn primary"));
- columns.append(sidebar,content);root.append(columns);
- }
+ const detail={modules};
+ root.replaceChildren();const notice=el("p","message");notice.id="notice";notice.setAttribute("role","status");root.append(notice);
+ if(chapter)faroChapterPage(detail,chapter,allowed);
+ else if(n===13)faroFinalPage(allowed);
+ else void renderWelcome(detail,allowed);
  document.getElementById("topGreeting").textContent="Hola, "+ctx.name;
  document.getElementById("initialAvatar").textContent=ctx.name?.[0]?.toUpperCase()||"G";
  document.getElementById("logoutSide").onclick=async()=>{await logOut();location.replace("./")};

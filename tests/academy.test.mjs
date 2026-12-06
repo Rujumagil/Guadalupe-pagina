@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {runInNewContext} from "node:vm";
 import {readFileSync} from "node:fs";
 
 const root="public/academia-guadalupe/";
@@ -50,4 +51,57 @@ test("Public Faro syllabus matches the four official sessions",()=>{
  assert.match(detail,/href="#temario"/);
  assert.match(detail,/id="temario"/);
  assert.match(detail,/href="\/academia-guadalupe\/"/);
+});
+
+function faroElement(tag,cls,text){
+ return {tag,cls,textContent:text,children:[],attrs:{},handlers:{},append(...items){this.children.push(...items);},
+  addEventListener(name,fn){this.handlers[name]=fn;},setAttribute(name,value){this.attrs[name]=value;}};
+}
+test("Faro displays the private player inside the chapter without autoplay",async()=>{
+ const s=file("faro-preview.js"),body=s.slice(s.indexOf("function faroVideoPanel("),s.indexOf("function faroIndex("));
+ const frames=[],calls=[];
+ const input="https://player.mux.com/preview?playback-token=mock-test-value&autoplay=true&controls=false";
+ const get=runInNewContext(body+"\nfaroVideoPanel",{el:faroElement,URL,JSON,requestAnimationFrame:fn=>frames.push(fn),
+  fetch:async(url,opts)=>{calls.push([url,opts.body]);return {ok:true,json:async()=>({url:input})}},accessToken:async()=>"mock-session"});
+ const locked=get(1,"curso",false);
+ assert.equal(frames.length,0);
+ assert.match(locked.children[0].children[0].children[0].textContent,/matrícula activa/);
+ const open=get(1,"curso",true),stage=open.children[0];
+ assert.equal(frames.length,1);
+ frames[0]();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls.length,1);
+ assert.deepEqual(JSON.parse(calls[0][1]),{courseId:"curso",chapter:1});
+ const iframe=stage.children[1],url=new URL(iframe.src);
+ assert.equal(iframe.tag,"iframe");
+ assert.equal(url.searchParams.get("playback-token"),"mock-test-value");
+ assert.equal(url.searchParams.has("autoplay"),false);
+ assert.equal(url.searchParams.has("controls"),false);
+ assert.equal(iframe.allow.includes("autoplay"),false);
+ iframe.handlers.load();
+ assert.equal(stage.children[0].hidden,true);
+});
+test("the chapter prioritizes video and keeps the manual, notebook and navigation",()=>{
+ const s=file("faro-preview.js"),body=s.slice(s.indexOf("function faroChapterPage("),s.indexOf("function faroFinalPage("));
+ const root=faroElement("main"),a=(text,href,cls)=>Object.assign(faroElement("a",cls,text),{href});
+ const draw=runInNewContext(body+"\nfaroChapterPage",{el:faroElement,a,root,document:{},courseId:"faro",ctx:{user:{id:"test"}},
+  faroVideoCurriculum:Array(12),lessonLink:(_course,n)=>"?chapter="+n,
+  faroVideoPanel:()=>faroElement("div","fake-player"),faroIndex:()=>faroElement("div","fake-index"),
+  renderFaroWorkbook:(chapter,storage)=>faroElement("div",storage?"fake-notebook":"read-only",chapter.title),
+  faroWorkbookStorage:()=>({load(){}})});
+ draw({modules:[]},{title:"Capítulo",n:1,objective:"Objetivo editorial",intro:"Texto del manual",concepts:["Concepto"],commitment:"Compromiso"},true);
+ const main=root.children[0].children[0];
+ assert.deepEqual(main.children.map(x=>x.tag),["header","div","details","div","nav"]);
+ assert.equal(main.children[1].cls,"fake-player");
+ assert.equal(main.children[2].children[1].children[3].textContent,"Texto del manual");
+ assert.equal(main.children[3].cls,"fake-notebook");
+ assert.equal(main.children[4].children[0].href,"?chapter=2");
+ assert.doesNotMatch(body,/faroCertificateRequirements|faroProgressPanel/);
+});
+test("Faro welcome directs a new learner to the index without opening chapter one",()=>{
+ const s=file("faro-preview.js"),body=s.slice(s.indexOf("async function renderWelcome("),s.indexOf("function faroChapterPage("));
+ assert.match(body,/a\("Ver mi recorrido →","#faro-modulos"/);
+ assert.match(body,/done>0\|\|drafts\.length>0/);
+ assert.doesNotMatch(file("faro-preview.html"),/<title>[^<]*Vista previa/);
+ assert.match(file("faro-welcome.css"),/aspect-ratio:16\/9/);
+ assert.match(s,/MUESTRA SIN VALIDEZ/);
 });
