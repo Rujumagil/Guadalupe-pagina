@@ -48,7 +48,7 @@ function learnerProgress(course){
  const done=lessons.filter(id=>store.progress.some(p=>p.lesson_id===id&&p.student_id===ctx.user.id)).length;
  return {all:lessons.length,done,pct:lessons.length?Math.round(done*100/lessons.length):0};
 }
-function lessonLink(courseId,lessonId){if(courseId==="d65ab407-60dd-48ec-a372-8f953a7a5181")return "./faro-preview.html?chapter=1";return "./leccion.html?course="+encodeURIComponent(courseId)+(lessonId?"&lesson="+encodeURIComponent(lessonId):"")}
+function lessonLink(courseId,lessonId){if(courseId==="d65ab407-60dd-48ec-a372-8f953a7a5181")return "./faro-preview.html";return "./leccion.html?course="+encodeURIComponent(courseId)+(lessonId?"&lesson="+encodeURIComponent(lessonId):"")}
 function lessonSection(content,heading){
  const lines=String(content||"").split(/\r?\n/).map(x=>x.trim());
  const start=lines.indexOf(heading);
@@ -667,7 +667,7 @@ function progress(){
 }
 async function lesson(){
  const id=new URLSearchParams(location.search).get("course");
- if(id==="d65ab407-60dd-48ec-a372-8f953a7a5181"&&new URLSearchParams(location.search).get("legacy")!=="1"){location.replace("./faro-preview.html?chapter=1");return;}
+ if(id==="d65ab407-60dd-48ec-a372-8f953a7a5181"&&new URLSearchParams(location.search).get("legacy")!=="1"){location.replace("./faro-preview.html");return;}
  const c=store.courses.find(x=>x.id===id);
  if(!c||!ctx.isAdmin&&!enrolled(ctx,store,c)){
   title("No tienes acceso a este curso","Solicita una matrícula válida para consultar sus lecciones.");
