@@ -206,10 +206,11 @@ async function home(){
  if(mine.length){const panels=el("div","resume-grid");for(const c of mine.slice(0,3))panels.append(resumePanel(c));block("Continúa tu aprendizaje",panels,"./mi-curso.html","Ver mis cursos →")}
  else block("Continúa tu aprendizaje",empty("Tu camino comienza aquí","Todavía no tienes cursos asignados. Puedes revisar el catálogo y consultar cómo inscribirte.",a("Explorar catálogo →","./cursos.html","btn primary")));
  const recommended=published.filter(c=>!enrolled(ctx,store,c)).slice(0,3);
- block("Descubre otros programas",recommended.length?mediaGrid(recommended):
-  empty("Nuevas experiencias en preparación","Por ahora no hay otros programas publicados para explorar."),
-  "./cursos.html","Explorar catálogo →");
- block("Explora el universo de Guadalupe",originalCollections());
+ const discovery=el("div","nh-discovery-section");
+ discovery.append(el("p","nh-discovery-intro","Experiencias diseñadas para acompañar tu crecimiento. Explora los programas y las colecciones de la academia."));
+ if(recommended.length)discovery.append(mediaGrid(recommended));
+ discovery.append(originalCollections());
+ block("Descubre tu próximo camino",discovery,"./cursos.html","Explorar catálogo →");
  const panels=el("div","split"),b=el("div","panel glass"),community=el("div","panel glass");
  b.append(el("span","kicker","MI BIBLIOTECA"),el("h2","","Historias para acompañar tu proceso"),
   el("p","","Accede a los libros digitales que Guadalupe te haya asignado."),
@@ -221,20 +222,20 @@ async function home(){
 }
 // Catálogo visual Nicté Ha. No expone materiales privados ni modifica permisos.
 function originalCollections(){
- const wrapper=el("div","media-row nh-collection-grid");
+ const wrapper=el("div","media-row nh-collection-grid nh-discovery-grid");
  const sections=[
-  {name:"El Legado que Trasciende",description:"Escribe tu historia y prepara tu libro de legado. Plan oficial de 6 módulos y 36 clases.",url:"/academia/programas/el-legado-que-trasciende/",image:"../images/nicteha-legado-trasciende.webp",fallback:"../images/guadalupe-trayectoria.webp",alt:"Portada oficial de El Legado que Trasciende",cta:"Conocer el temario →",state:"Inscripciones por confirmar"},
-  {name:"La Mujer del Faro",description:"Cuatro sesiones para explorar tu esencia, tu historia y tu propio camino.",url:"/academia/programas/la-mujer-del-faro/",image:"../images/nicteha-mujer-del-faro.png",fallback:"../images/servicio-coaching-ejecutivo.webp",alt:"Acompañamiento y transformación personal",cta:"Ver objetivos y temario →",state:"Temario público"},
-  {name:"Libros de Guadalupe",description:"Cuentos para Sanar y La Mujer del Faro: lecturas para acompañarte.",url:"./libros.html",image:"../images/nicteha-libros-guadalupe.webp",fallback:"../images/guadalupe-hero.webp",alt:"Guadalupe Gómez Pezuela, autora",cta:"Descubrir libros →",state:"Acceso según asignación"},
-  {name:"Comunidad IXCHEL",description:"Encuentros y conversaciones para compartir aprendizajes y crecer juntas.",url:"./comunidad.html",image:"../images/nicteha-comunidad-ixchel.webp",fallback:"../images/servicio-capacitacion-equipos.webp",alt:"Personas compartiendo una sesión de formación",cta:"Explorar comunidad →",state:"Acceso según membresía"}
+  {category:"ESCRITURA Y LEGADO",name:"El Legado que Trasciende",description:"Escribe tu historia y prepara tu libro de legado. Plan oficial de 6 módulos y 36 clases.",url:"/academia/programas/el-legado-que-trasciende/",image:"../images/nicteha-legado-trasciende.webp",fallback:"../images/guadalupe-trayectoria.webp",alt:"Portada oficial de El Legado que Trasciende",cta:"Conocer el temario →",state:"Inscripciones por confirmar"},
+  {category:"DESARROLLO PERSONAL",name:"La Mujer del Faro",description:"Cuatro sesiones para explorar tu esencia, tu historia y tu propio camino.",url:"/academia/programas/la-mujer-del-faro/",image:"../images/nicteha-mujer-del-faro.png",fallback:"../images/servicio-coaching-ejecutivo.webp",alt:"Acompañamiento y transformación personal",cta:"Ver objetivos y temario →",state:"Temario público"},
+  {category:"BIBLIOTECA DIGITAL",name:"Libros de Guadalupe",description:"Cuentos para Sanar y La Mujer del Faro: lecturas para acompañarte.",url:"./libros.html",image:"../images/nicteha-libros-guadalupe.webp",fallback:"../images/guadalupe-hero.webp",alt:"Guadalupe Gómez Pezuela, autora",cta:"Descubrir libros →",state:"Acceso según asignación"},
+  {category:"COMUNIDAD",name:"Comunidad IXCHEL",description:"Encuentros y conversaciones para compartir aprendizajes y crecer juntas.",url:"./comunidad.html",image:"../images/nicteha-comunidad-ixchel.webp",fallback:"../images/servicio-capacitacion-equipos.webp",alt:"Personas compartiendo una sesión de formación",cta:"Explorar comunidad →",state:"Acceso según membresía"}
  ];
  for(const section of sections){
   const panel=el("article","media-card glass nh-collection-card"),body=el("div","media-copy nh-collection-copy");
   const image=el("img","nh-collection-image");
-  image.src=section.image;image.alt=section.alt;image.loading="lazy";image.decoding="async";
-  image.addEventListener("error",()=>{if(image.dataset.backupLoaded)return;image.dataset.backupLoaded="1";image.src=section.fallback;},{once:true});
+  image.src=section.image.replace(/^\.\.\//,"/");image.alt=section.alt;image.loading="lazy";image.decoding="async";
+  image.addEventListener("error",()=>{if(image.dataset.backupLoaded)return;image.dataset.backupLoaded="1";image.src=section.fallback.replace(/^\.\.\//,"/");},{once:true});
   const media=el("div","nh-collection-media");
-  media.append(image);body.append(el("span","kicker","COLECCIÓN NICTÉ HA"),
+  media.append(image);body.append(el("span","kicker",section.category),
    el("strong","",section.name),el("p","",section.description));
   const actions=el("div","media-actions");
   const link=a(section.cta,section.url,"btn small");
