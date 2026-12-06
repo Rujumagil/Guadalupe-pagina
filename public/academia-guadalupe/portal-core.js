@@ -110,6 +110,18 @@ const enrollmentFields="id,course_id,student_id,status,expires_at,enrolled_at";
 export function homeCatalog(){
  return get("ggp_academy_courses",courseFields,{status:"eq.published",order:"created_at.desc",limit:"100"});
 }
+export async function homeLibrary(ctx){
+ const [books,bookGrants]=await Promise.all([
+  get("ggp_academy_books","id,title,status",{status:"eq.published",order:"title.asc",limit:"50"}),
+  get("ggp_academy_book_grants","book_id,student_id,expires_at",{student_id:"eq."+ctx.user.id,limit:"100"}),
+ ]);
+ const mine=books.filter(book=>hasBook(ctx,{bookGrants},book));
+ return {mine,discover:books.some(book=>!hasBook(ctx,{bookGrants},book))};
+}
+export async function homeCommunity(ctx){
+ const memberships=await get("ggp_academy_community_members","user_id,status",{user_id:"eq."+ctx.user.id,status:"eq.active",limit:"1"});
+ return hasCommunity(ctx,{memberships});
+}
 export async function homeData(ctx){
  const enrollments=await get("ggp_academy_enrollments",enrollmentFields,{student_id:"eq."+ctx.user.id,limit:"100"});
  const ids=[...new Set(enrollments.map(e=>e.course_id))].filter(id=>typeof id==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)&&enrolled(ctx,{enrollments},{id}));

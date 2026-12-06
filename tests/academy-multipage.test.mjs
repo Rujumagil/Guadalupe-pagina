@@ -84,58 +84,69 @@ test("home access lists only the signed-in student's valid enrollments",async()=
  assert.equal(result.courses[0].id,owned);
 });
 
-function campusFixture(record){
+function campusFixture({owned=[],catalog=[],books=[],membership=false}={}){
  const source=read("portal-app.js");
  const code=source.slice(source.indexOf("const homeCoverImages="),source.indexOf("function home(){"));
- const el=(tag,cls,text)=>({tag,cls,textContent:text,hidden:false,attrs:{},children:[],classList:{add(){}},
-  get childElementCount(){return this.children.length;},
-  append(...xs){this.children.push(...xs);},replaceChildren(...xs){this.children=xs;},
-  setAttribute(name,value){this.attrs[name]=value;}});
+ const el=(tag,cls,text)=>({tag,cls,textContent:text,attrs:{},children:[],
+  append(...xs){this.children.push(...xs);},replaceChildren(...xs){this.children=xs;},setAttribute(k,v){this.attrs[k]=v;}});
  const a=(text,href,cls)=>Object.assign(el("a",cls,text),{href});
  let finishStudy;
- const box={el,a,ctx:{},store:null,homeData:async()=>({courses:record?[record]:[],enrollments:record?[{course_id:record.id}]:[]}),ownedCourses:()=>record?[record]:[],
+ const box={el,a,ctx:{},store:null,homeData:async()=>({courses:owned,enrollments:[]}),ownedCourses:()=>owned,
+  homeCatalog:async()=>catalog,enrolled:(_ctx,_store,c)=>owned.some(course=>course.id===c.id),
+  homeLibrary:async()=>({mine:books,discover:true}),homeCommunity:async()=>membership,
   lessonLink:(c,l)=>"/leccion?course="+c+(l?"&lesson="+l:""),
-  loadStudyResume:()=>new Promise(resolve=>{finishStudy=data=>{box.store.studyResume={assigned:data};resolve();}}),
+  loadStudyResume:()=>new Promise(resolve=>{finishStudy=data=>{box.store.studyResume=data;resolve();}}),
  };
- const draw=runInNewContext(code+"\npopulateHome",box);
- const view=Object.fromEntries(["hero","title","state","actions","cover","journey","journeyContent"].map(k=>[k,el("div")]));
- view.journey.hidden=true;
- return {view,pending:draw(view),settle:data=>finishStudy(data)};
+ const [draw,extras]=runInNewContext(code+"\n[populateHome,populateCampusExtras]",box);
+ const render=(...fields)=>Object.fromEntries(fields.map(k=>[k,el("div")]));
+ const view=render("courses","activities","discover","ownedBooks","bookHint","communityText","communityLink");
+ return {view,pending:draw(view,()=>extras(view)),settle:data=>finishStudy(data)};
 }
-test("the redesign offers a course before workbook and shows real session status",async()=>{
- const {view,pending,settle}=campusFixture({id:"assigned",title:"La Mujer del Faro",slug:"la-mujer-del-faro"});
+test("the campus welcomes the learner without opening a first lesson",async()=>{
+ const course={id:"assigned",title:"La Mujer del Faro",slug:"la-mujer-del-faro",status:"published"};
+ const {view,pending,settle}=campusFixture({owned:[course],catalog:[course,{id:"public",title:"Curso publicado",status:"published"},{id:"draft",title:"No anunciado",status:"draft"}]});
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(view.title.textContent,"La Mujer del Faro");
- assert.equal(view.actions.children[0].href,"/leccion?course=assigned");
- assert.equal(view.journeyContent.children[0].textContent,"Cargando avance…");
- assert.equal(view.journeyContent.attrs["aria-busy"],"true");
- settle({next:{id:"leccion1",title:"Antes de comenzar: Mi acuerdo personal"},completed:0,drafts:0,total:15,units:[
-  {title:"Volver a mí",total:4,completed:0,inProgress:true},
-  {title:"Sesión siguiente",total:3,completed:0,inProgress:false},
- ]});
+ const assignedLink=view.courses.children[0].children[1].children.at(-1);
+ assert.equal(assignedLink.textContent,"Continuar mi curso →");
+ assert.equal(assignedLink.href,"./mi-curso.html?curso=assigned");
+ assert.equal(view.discover.children.length,1);
+ assert.equal(view.discover.children[0].children[1].children[1].textContent,"Curso publicado");
+ settle({assigned:{next:{id:"first",title:"Mi acuerdo personal"},completed:0,drafts:0,total:15}});
  await pending;
- assert.equal(view.state.textContent,"Antes de comenzar: Mi acuerdo personal");
- assert.equal(view.actions.children[0].href,"/leccion?course=assigned&lesson=leccion1");
- assert.equal(view.actions.children[0].textContent,"Empezar mi primera clase →");
- assert.equal(view.journeyContent.children[0].children[1].textContent,"0 de 15 actividades");
- assert.equal(view.journeyContent.children[1].children[0].attrs["data-next"],"true");
- assert.equal(view.journeyContent.children[1].children[0].children[1].children[0].textContent,"Sesión 1");
- assert.equal(view.journeyContent.attrs["aria-busy"],"false");
+ const activity=view.activities.children[0].children[0];
+ assert.equal(activity.children[1].href,"./mi-curso.html?curso=assigned");
+ assert.equal(activity.children[0].children[1].textContent,"0 de 15 actividades terminadas");
 });
-test("a student without an enrollment gets the catalog link and no fake progress",async()=>{
- const {view,pending}=campusFixture(null);
+test("existing drafts can be resumed from activities and community/library stay separate",async()=>{
+ const course={id:"assigned",title:"La Mujer del Faro",slug:"la-mujer-del-faro"};
+ const {view,pending,settle}=campusFixture({owned:[course],books:[{title:"Cuentos para Sanar"}],membership:true});
+ await new Promise(resolve=>setImmediate(resolve));
+ settle({assigned:{next:{id:"actual-draft",title:"Mi reflexión"},completed:3,drafts:1,total:15}});
  await pending;
- assert.equal(view.actions.children[0].href,"./cursos.html");
- assert.equal(view.journey.hidden,true);
- assert.equal(view.journeyContent.children.length,0);
+ assert.equal(view.activities.children[0].children[0].children[1].href,"/leccion?course=assigned&lesson=actual-draft");
+ assert.equal(view.ownedBooks.children[0].children[0].textContent,"Cuentos para Sanar");
+ assert.equal(view.communityLink.textContent,"Entrar a Comunidad IXCHEL →");
 });
-test("mobile home styling is isolated and the catalog stays in Explore",()=>{
- const app=read("portal-app.js"),home=app.slice(app.indexOf("const homeCoverImages="),app.indexOf("// Catálogo visual"));
+test("a new account sees truthful empty states without a lesson link",async()=>{
+ const {view,pending}=campusFixture();
+ await pending;
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(view.courses.children[0].textContent,"Todavía no tienes cursos asignados.");
+ assert.equal(view.activities.children[0].textContent,"Aquí verás tus actividades cuando tengas un curso.");
+ assert.equal(view.ownedBooks.children[0].textContent,"Todavía no tienes libros asignados.");
+});
+test("catalog, community and library actions use separate destinations",()=>{
+ const app=read("portal-app.js");
  assert.match(read("inicio.html"),/href="\.\/campus-home\.css"/);
  assert.doesNotMatch(read("mi-curso.html"),/campus-home\.css/);
- assert.match(read("campus-home.css"),/@media \(max-width: 640px\)/);
- assert.match(home,/\["Explorar","cursos\.html"\]/);
- assert.doesNotMatch(home,/homeCatalog\(|originalCollections\(/);
+ assert.match(read("campus-home.css"),/@media\s*\(max-width:\s*640px\)/);
+ assert.match(app,/Bienvenida a Nicté Ha/);
+ assert.match(app,/libros\.html\?coleccion=mine/);
+ assert.match(app,/libros\.html\?coleccion=discover/);
+ assert.match(app,/Consultar cómo adquirir/);
+ assert.match(app,/const selected=mine\.find\(course=>course\.id===requestedId\)/);
+ assert.match(app,/coleccion"\);[\s\S]*?filter\.value=collection/);
+ assert.match(app,/Conocer la comunidad →","\.\/comunidad\.html"/);
 });
 test("only the home bypasses catalog and progress on the initial render",()=>{
  const app=read("portal-app.js");
