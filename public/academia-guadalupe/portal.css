@@ -473,3 +473,12 @@ input::placeholder,textarea::placeholder{color:#8b9a95}
 .mobile-nav a span{color:#d8c49c}
 }
 }
+
+/* Nicté Ha Minimal Outline */
+@media screen {
+.sidebar .nav-link .nh-nav-icon{width:24px;height:24px;flex:0 0 24px;color:#f3efe5;stroke-width:1.7}
+.sidebar .nav-link.active .nh-nav-icon{color:#e8d2a6}
+.sidebar-bottom .btn .nh-nav-icon{width:19px;height:19px;flex:none;color:#f3efe5}
+.mobile-nav a .nh-nav-icon{display:block;width:22px;height:22px;margin:0 auto 5px;color:#f3efe5}
+.mobile-nav a.active .nh-nav-icon{color:#e8d2a6}
+}
