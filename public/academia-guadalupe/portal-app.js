@@ -48,7 +48,7 @@ function learnerProgress(course){
  const done=lessons.filter(id=>store.progress.some(p=>p.lesson_id===id&&p.student_id===ctx.user.id)).length;
  return {all:lessons.length,done,pct:lessons.length?Math.round(done*100/lessons.length):0};
 }
-function lessonLink(courseId,lessonId){return "./leccion.html?course="+encodeURIComponent(courseId)+(lessonId?"&lesson="+encodeURIComponent(lessonId):"")}
+function lessonLink(courseId,lessonId){if(courseId==="d65ab407-60dd-48ec-a372-8f953a7a5181")return "./faro-preview.html?chapter=1";return "./leccion.html?course="+encodeURIComponent(courseId)+(lessonId?"&lesson="+encodeURIComponent(lessonId):"")}
 function lessonSection(content,heading){
  const lines=String(content||"").split(/\r?\n/).map(x=>x.trim());
  const start=lines.indexOf(heading);
@@ -122,7 +122,9 @@ function card(c,own=false){
  const body=el("div","media-copy");
  body.append(el("strong","",c.title),el("p","",c.summary||"Un programa de aprendizaje y desarrollo."));
  const actions=el("div","media-actions");
- if(own){
+ if(c.slug==="la-mujer-del-faro"&&(own||ctx.isAdmin)){
+  actions.append(pill("12 capítulos · Nuevo taller","active"),a("Entrar a La Mujer del Faro →",lessonLink(c.id),"btn primary"));
+ }else if(own){
   const p=learnerProgress(c);
   const resume=store.studyResume?.[c.id];
   actions.append(pill(p.all?p.pct+"% completado":"Por comenzar","active"),a(resume?.next?"Retomar actividad →":"Abrir curso →",lessonLink(c.id,resume?.next?.id),""));
@@ -133,7 +135,7 @@ function card(c,own=false){
   actions.append(pill("Acceso bloqueado","locked"),ask);
  }
  body.append(actions);
- if(own){
+ if(own&&c.slug!=="la-mujer-del-faro"){
   const bar=el("div","progress-track"),inner=el("div","progress-fill");inner.style.width=learnerProgress(c).pct+"%";bar.append(inner);body.append(bar);
  }
  box.append(art,body);return box;
