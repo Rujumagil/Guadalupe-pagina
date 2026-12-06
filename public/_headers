@@ -63,4 +63,4 @@
   Cache-Control: no-store, private
   X-Robots-Tag: noindex, nofollow, noarchive
   Referrer-Policy: no-referrer
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://qwxydjotwhniahaovrff.supabase.co https://ylvwfmcbbfaaeyadndhn.supabase.co https://storage.googleapis.com https://*.storage.googleapis.com https://*.mux.com; img-src 'self' data:; media-src 'self' blob: https://qwxydjotwhniahaovrff.supabase.co; frame-src https://player.mux.com; frame-ancestors 'none'; base-uri 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://qwxydjotwhniahaovrff.supabase.co https://ylvwfmcbbfaaeyadndhn.supabase.co https://storage.googleapis.com https://*.storage.googleapis.com https://*.mux.com; img-src 'self' data: blob: https://qwxydjotwhniahaovrff.supabase.co; media-src 'self' blob: https://qwxydjotwhniahaovrff.supabase.co; frame-src https://player.mux.com; frame-ancestors 'none'; base-uri 'none'
