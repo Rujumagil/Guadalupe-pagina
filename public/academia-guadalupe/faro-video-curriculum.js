@@ -281,5 +281,41 @@ export const faroVideoCurriculum = [
       "action": "Mañana pediré la información y revisaré mi agenda antes de responder."
     },
     "closing": "Ser una mujer consciente no significa tener todo bajo control. Significa reconocer lo que sientes, escuchar tus necesidades y elegir, dentro de tus posibilidades, aquello que es congruente contigo. Cada decisión reflexiva puede convertirse en un paso hacia una vida que represente mejor tus valores."
+  },
+  {
+    "n": 10,
+    "title": "La resiliencia femenina",
+    "module": 4,
+    "duration": 443,
+    "minutes": 50,
+    "objective": "Reconocer recursos personales, sociales y materiales que ayudan a afrontar cambios y dificultades, y formular un plan de apoyo y adaptación viable.",
+    "intro": "La resiliencia es un proceso de adaptación ante cambios y dificultades, no una obligación de ser fuerte en todo momento. Podemos sentir tristeza, cansancio o incertidumbre y al mismo tiempo buscar formas de cuidarnos y avanzar. Reconocer las capacidades que hemos desarrollado, las personas que nos acompañan y los recursos que necesitamos nos permite construir respuestas más flexibles. Las condiciones del entorno, la seguridad y el acceso a apoyo también influyen en este proceso. No es necesario encontrar un aprendizaje positivo en toda experiencia dolorosa ni permanecer en situaciones que nos hacen daño.",
+    "concepts": [
+      "Resiliencia: proceso de adaptación frente a dificultades o cambios, influido por recursos y circunstancias.",
+      "Flexibilidad: capacidad de revisar expectativas, planes y estrategias cuando cambian las condiciones.",
+      "Red de apoyo: personas, comunidades, instituciones o profesionales a quienes podemos acudir.",
+      "Autocuidado: acciones que protegen o atienden necesidades físicas, emocionales y sociales.",
+      "Recursos de afrontamiento: capacidades, herramientas y apoyos que podemos utilizar ante una dificultad."
+    ],
+    "activity": "Reconociendo mi resiliencia",
+    "prompts": [
+      "Elige un cambio o desafío cotidiano que te resulte cómodo analizar. ¿Qué ocurrió y qué necesitabas en ese momento?",
+      "¿Qué emociones o necesidades reconoces hoy al pensar en esa situación? Puedes omitir esta pregunta.",
+      "¿Qué fortalezas, habilidades o estrategias te ayudaron, o podrían ayudarte ahora?",
+      "¿Qué personas, servicios o recursos materiales podrían acompañarte?",
+      "¿Qué aspectos dependen de ti y cuáles requieren apoyo o cambios externos?",
+      "Formula un plan: ¿qué acción pequeña realizarás, cuándo, qué apoyo solicitarás si lo necesitas y cómo adaptarás el plan si aparecen obstáculos?"
+    ],
+    "commitment": "Durante los próximos siete días practicar una acción viable de cuidado o adaptación: descansar, pedir apoyo, reorganizar una tarea o retomar una actividad significativa. Revisar al final qué ayudó, qué dificultades aparecieron y qué ajuste o apoyo adicional se necesita.",
+    "facilitator": "Abrir con la pregunta: ¿Qué recurso te ha ayudado a afrontar un cambio? Presentar el video y distinguir resiliencia de resistencia ilimitada, optimismo obligatorio o autosuficiencia. Guiar un mapa de cuatro dimensiones: fortalezas, estrategias, redes de apoyo y recursos del entorno. Trabajar con ejemplos cotidianos y permitir omitir recuerdos o respuestas. No romantizar el sufrimiento ni atribuir a las participantes la responsabilidad por circunstancias fuera de su control. Ante violencia o malestar intenso, priorizar seguridad y apoyo profesional. Evaluar que la participante reconozca al menos un recurso y proponga una acción de cuidado viable, no la gravedad de sus experiencias ni su capacidad de soportarlas.",
+    "example": {
+      "situation": "Cambió mi horario laboral y me cuesta mantener mi rutina de descanso.",
+      "strength": "Capacidad de organizarme y pedir ayuda.",
+      "strategy": "Ajustar mis prioridades y reservar un horario de descanso.",
+      "support": "Conversar con una persona de confianza y solicitar claridad sobre los turnos.",
+      "action": "El lunes revisaré mi horario, identificaré una tarea que pueda delegar y acordaré un espacio de descanso.",
+      "adjustment": "Si el horario vuelve a cambiar, revisaré el plan y buscaré apoyo adicional."
+    },
+    "closing": "Tu resiliencia no se mide por cuánto dolor puedes soportar. También se expresa cuando reconoces tus necesidades, aceptas apoyo y ajustas tu camino. Puedes avanzar a tu propio ritmo, sin exigirte tener todas las respuestas ni demostrar fortaleza permanente."
   }
 ];
