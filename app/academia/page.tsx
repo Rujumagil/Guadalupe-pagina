@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buildWhatsAppUrl } from "@/config/site";
 import { academyDrafts } from "@/content/nicte-ha-courses";
 import "./academia.css";
-import AcademyNavigation from "./academy-navigation";
+import AcademyNavigation, { AcademyCatalogTools } from "./academy-navigation";
 
 export const metadata: Metadata = {
   title: "Academia Nicté Ha | Formación en coaching y desarrollo humano",
@@ -38,10 +38,8 @@ export default function AcademiaPage() {
           <span><strong>Academia Nicté Ha</strong><small>Por Guadalupe Gómez Pezuela</small></span>
         </Link>
         <nav className="nh-nav" aria-label="Navegación de Academia Nicté Ha">
-          <a href="#nosotros">Nuestra esencia</a>
-          <a href="#programas">Cursos</a>
-          <a href="#beneficios">Beneficios</a>
-          <a href="#comunidad">Comunidad</a>
+          <a href="#programas">Programas</a>
+          <a href="#equipos">Para empresas</a>
           <a href="#guadalupe">Guadalupe</a>
           
         </nav>
@@ -51,19 +49,19 @@ export default function AcademiaPage() {
     <section className="nh-hero nh-commercial-hero" aria-labelledby="nh-hero-title">
       <div className="shell nh-hero-grid">
         <div className="nh-hero-copy">
-          <span className="nh-kicker">Formación para la vida y el trabajo</span>
-          <h1 id="nh-hero-title">Aprende hoy.<br/><em>Transforma tu futuro.</em></h1>
-          <p className="nh-lead">Descubre cursos de desarrollo personal, coaching y escritura que te ayudan a convertir el aprendizaje en nuevas posibilidades.</p>
+          <span className="nh-kicker">Academia Nicté Ha</span>
+          <h1 id="nh-hero-title">Coaching y <em>desarrollo humano</em></h1>
+          <p className="nh-lead">Explora talleres de autoconocimiento, programas de escritura y formación en coaching para llevar lo aprendido a tu vida y al trabajo.</p>
           <div className="nh-actions">
-            <a className="btn btn-primary" href="#programas">Explorar cursos <span aria-hidden="true">→</span></a>
-            <a className="btn nh-btn-outline" href={inquiry} target="_blank" rel="noopener noreferrer">Solicitar información</a>
+            <a className="btn btn-primary" href="#programas">Explorar programas <span aria-hidden="true">→</span></a>
+
           </div>
           <div className="nh-hero-note"><span className="nh-dot"/> Una academia creada por Guadalupe Gómez Pezuela</div>
         </div>
         <div className="nh-hero-aside">
           <div className="nh-commercial-art">
             <img src="/images/nicteha-mujer-del-faro.png" alt="Paisaje inspirador del programa La Mujer del Faro" fetchPriority="high" />
-            <div className="nh-commercial-art-caption"><span>ENCUENTRA TU CAMINO</span><strong>Aprender es abrir nuevas posibilidades.</strong></div>
+
           </div>
         </div>
       </div>
@@ -71,6 +69,40 @@ export default function AcademiaPage() {
         <div><span aria-hidden="true">01</span><strong>Programas con propósito</strong><small>Formación personal y profesional</small></div>
         <div><span aria-hidden="true">02</span><strong>Aprendizaje práctico</strong><small>Actividades según tu programa</small></div>
         <div><span aria-hidden="true">03</span><strong>Tu campus digital</strong><small>Recursos y avance con acceso autorizado</small></div>
+      </div>
+    </section>
+
+    <section id="programas" className="nh-programs">
+      <div className="shell">
+        <div className="nh-section-head">
+          <div><span className="nh-kicker">Nuestros caminos de aprendizaje</span><h2>Encuentra el programa para tu siguiente etapa.</h2></div>
+          <p>Explora los objetivos, temas y actividades de La Mujer del Faro y El Legado que Trasciende. También puedes conocer nuestras líneas de formación en desarrollo.</p>
+        </div>
+        <AcademyCatalogTools />
+        <article className="nh-legado-feature" data-academy-course="legado">
+          <img src="/images/nicteha-legado-trasciende.webp" alt="Portada de El Legado que Trasciende" loading="lazy" />
+          <div><span className="nh-kicker">Escritura y legado · Programa formativo</span><h3>El Legado que Trasciende</h3>
+            <p>Escribe tu historia. Deja tu legado. Un recorrido por la memoria, la escritura y la creación de tu libro personal.</p>
+            <div className="nh-topics"><span>6 módulos</span><span>36 clases planificadas</span><span>Inscripciones por confirmar</span></div>
+            <div className="nh-actions nh-course-cta"><Link className="btn nh-btn-outline" href="/academia/programas/el-legado-que-trasciende/">Ver temario</Link><a className="btn btn-primary" href={programInquiry("El Legado que Trasciende")} target="_blank" rel="noopener noreferrer">Consultar disponibilidad ↗</a></div>
+          </div>
+        </article>
+        <article className="nh-legado-feature" data-academy-course="personal">
+          <img src="/images/nicteha-mujer-del-faro.png" alt="Portada de La Mujer del Faro" loading="lazy" />
+          <div><span className="nh-kicker">Taller de desarrollo personal</span><h3>La Mujer del Faro</h3>
+            <p>Un recorrido para reconocer tu esencia, explorar tu historia y encontrar una dirección propia para seguir creciendo.</p>
+            <div className="nh-topics"><span>4 sesiones</span><span>Autoconocimiento</span><span>Ejercicios guiados</span></div>
+            <div className="nh-actions nh-course-cta"><Link className="btn nh-btn-outline" href="/academia/programas/la-mujer-del-faro/">Ver temario</Link><a className="btn btn-primary" href={programInquiry("La Mujer del Faro")} target="_blank" rel="noopener noreferrer">Consultar disponibilidad ↗</a></div>
+          </div>
+        </article>
+        <details className="nh-upcoming"><summary>Conoce también los programas en preparación</summary><div className="nh-program-grid">{academyDrafts.map((item,i)=><article className="nh-program" key={item.slug} data-academy-course={item.slug==="autoconocimiento-decisiones"?"personal":item.slug==="liderazgo-personal-ejecutivo"?"liderazgo":item.slug==="coaching-equipos"?"coaching":"comunicacion"}>
+          <div className="nh-program-top"><span>{String(i+1).padStart(2,"0")}</span><small>{item.category}</small></div>
+          <div className="nh-program-status">Programa en preparación</div>
+          <h3>{item.title}</h3><p>{item.summary}</p>
+          <div className="nh-topics"><span>{item.level}</span><span>Duración por confirmar</span></div>
+          <Link className="nh-program-link" href={`/academia/programas/${item.slug}/`}>Conocer el programa <span aria-hidden="true">↗</span></Link>
+        </article>)}</div></details>
+        <p id="nh-search-empty" role="status" hidden>No encontramos programas con estos criterios. Prueba otra búsqueda o selecciona Todos.</p><p className="nh-catalog-note">Puedes consultar públicamente el contenido y los objetivos de los dos programas destacados. Los videos, cuadernos de actividades y espacios de alumnos requieren acceso autorizado. No se anuncian precios ni fechas de inscripción sin confirmar.</p>
       </div>
     </section>
 
@@ -85,42 +117,14 @@ export default function AcademiaPage() {
       </div>
     </section>
 
-    <section id="programas" className="nh-programs">
-      <div className="shell">
-        <div className="nh-section-head">
-          <div><span className="nh-kicker">Nuestros caminos de aprendizaje</span><h2>Encuentra el programa para tu siguiente etapa.</h2></div>
-          <p>Explora los objetivos, temas y actividades de La Mujer del Faro y El Legado que Trasciende. También puedes conocer nuestras líneas de formación en desarrollo.</p>
-        </div>
-        <article className="nh-legado-feature" data-academy-course="legado">
-          <img src="/images/nicteha-legado-trasciende.webp" alt="Portada de El Legado que Trasciende" loading="lazy" />
-          <div><span className="nh-kicker">Escritura y legado · Programa formativo</span><h3>El Legado que Trasciende</h3>
-            <p>Escribe tu historia. Deja tu legado. Un recorrido por la memoria, la escritura y la creación de tu libro personal.</p>
-            <div className="nh-topics"><span>6 módulos</span><span>36 clases planificadas</span><span>Inscripciones por confirmar</span></div>
-            <div className="nh-actions nh-course-cta"><Link className="btn nh-btn-outline" href="/academia/programas/el-legado-que-trasciende/">Ver temario</Link><a className="btn btn-primary" href={programInquiry("El Legado que Trasciende")} target="_blank" rel="noopener noreferrer">Solicitar inscripción ↗</a></div>
-          </div>
-        </article>
-        <article className="nh-legado-feature" data-academy-course="personal">
-          <img src="/images/nicteha-mujer-del-faro.png" alt="Portada de La Mujer del Faro" loading="lazy" />
-          <div><span className="nh-kicker">Taller de desarrollo personal</span><h3>La Mujer del Faro</h3>
-            <p>Un recorrido para reconocer tu esencia, explorar tu historia y encontrar una dirección propia para seguir creciendo.</p>
-            <div className="nh-topics"><span>4 sesiones</span><span>Autoconocimiento</span><span>Ejercicios guiados</span></div>
-            <div className="nh-actions nh-course-cta"><Link className="btn nh-btn-outline" href="/academia/programas/la-mujer-del-faro/">Ver temario</Link><a className="btn btn-primary" href={programInquiry("La Mujer del Faro")} target="_blank" rel="noopener noreferrer">Solicitar inscripción ↗</a></div>
-          </div>
-        </article>
-        <details className="nh-upcoming"><summary>Conoce también los programas en preparación</summary><div className="nh-program-grid">{academyDrafts.map((item,i)=><article className="nh-program" key={item.slug} data-academy-course={item.slug==="autoconocimiento-decisiones"?"personal":item.slug==="liderazgo-personal-ejecutivo"?"liderazgo":item.slug==="coaching-equipos"?"coaching":"comunicacion"}>
-          <div className="nh-program-top"><span>{String(i+1).padStart(2,"0")}</span><small>{item.category}</small></div>
-          <div className="nh-program-status">Programa en preparación</div>
-          <h3>{item.title}</h3><p>{item.summary}</p>
-          <div className="nh-topics"><span>{item.level}</span><span>Duración por confirmar</span></div>
-          <Link className="nh-program-link" href={`/academia/programas/${item.slug}/`}>Conocer el programa <span aria-hidden="true">↗</span></Link>
-        </article>)}</div></details>
-        <p id="nh-search-empty" role="status" hidden>No encontramos programas con estos criterios. Prueba otra búsqueda o selecciona Todos.</p><p className="nh-catalog-note">Puedes consultar públicamente el contenido y los objetivos de los dos programas destacados. Los videos, cuadernos de actividades y espacios de alumnos requieren acceso autorizado. No se anuncian precios ni fechas de inscripción sin confirmar.</p>
-      </div>
-    </section>
-
     <section className="nh-benefits shell" id="beneficios">
       <span className="nh-kicker">La experiencia Nicté Ha</span><h2>Mucho más que un curso.</h2>
       <div className="nh-benefits-grid">{benefits.map(([n,title,copy])=><article key={n}><span>{n}</span><h3>{title}</h3><p>{copy}</p></article>)}</div>
+    </section>
+    <section className="nh-team shell" id="equipos" aria-labelledby="nh-team-title">
+      <div><span className="nh-kicker">Para empresas</span><h2 id="nh-team-title">Coaching para líderes y equipos</h2>
+        <p>Conoce el acompañamiento de Guadalupe para organizaciones que quieren fortalecer su liderazgo y comunicación.</p></div>
+      <Link href="/empresas/" className="btn nh-btn-outline">Ver coaching empresarial <span aria-hidden="true">→</span></Link>
     </section>
     <section className="nh-community-public" id="comunidad"><div className="shell nh-community-grid">
       <img src="/images/nicteha-comunidad-ixchel.webp" alt="Comunidad IXCHEL" loading="lazy"/>
@@ -140,7 +144,7 @@ export default function AcademiaPage() {
     <section className="nh-campus">
       <div className="shell nh-campus-grid">
         <div><span className="nh-kicker">¿Ya eres alumno?</span><h2>Tu espacio de aprendizaje está aquí.</h2><p>Ingresa a tus cursos autorizados, consulta tus recursos y continúa tu progreso en el campus privado.</p></div>
-        <div className="nh-campus-actions"><strong>Abre el menú lateral y selecciona «Entrar a mi academia».</strong><small>El registro de cuenta por sí solo no habilita cursos.</small></div>
+        <div className="nh-campus-actions"><Link href="/academia-guadalupe/" className="btn btn-primary">Entrar a mi academia <span aria-hidden="true">→</span></Link><small>El registro de cuenta por sí solo no habilita cursos.</small></div>
       </div>
     </section>
 

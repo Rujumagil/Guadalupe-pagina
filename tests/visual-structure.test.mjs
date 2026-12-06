@@ -46,3 +46,19 @@ test("service imagery uses responsive cover behavior", () => {
   assert.match(css, /@media\(max-width:\s*900px\)/);
   assert.match(css, /@media\(max-width:\s*600px\)/);
 });
+
+
+test("Nicté Ha mantiene el acceso lateral y el buscador dentro del catálogo", () => {
+  const page = file("app/academia/page.tsx");
+  const nav = file("app/academia/academy-navigation.tsx");
+  const login = file("public/academia-guadalupe/index.html");
+  assert.match(nav, /aria-haspopup="dialog"/);
+  assert.match(nav, /aria-controls="nh-public-drawer"/);
+  assert.ok(nav.indexOf('href="/academia-guadalupe/"') < nav.indexOf('aria-label="Menú lateral"'));
+  assert.match(page, /id="programas"[\s\S]*<AcademyCatalogTools \/>/);
+  assert.ok(page.indexOf('id="programas"') < page.indexOf('id="nosotros"'));
+  assert.match(login, /Usa el correo de tu inscripción/);
+  assert.match(login, /id="forgotButton"/);
+  assert.match(login, /href="\.\.\/academia\/"/);
+  assert.match(login, /<meta name="robots" content="noindex,nofollow">/);
+});

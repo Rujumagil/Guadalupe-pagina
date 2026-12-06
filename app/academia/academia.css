@@ -147,3 +147,20 @@ body:has(.nh-page) .site-header {display:none}
 .nh-hero-benefit-strip small{color:#526c62;font-size:.8rem}
 @media(max-width:900px){.nh-commercial-art{aspect-ratio:16/9;min-height:0}.nh-enrollment-page .nh-commercial-hero .nh-hero-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.nh-enrollment-page .nh-commercial-hero{padding:40px 0 25px}.nh-commercial-hero h1{font-size:clamp(2.6rem,10vw,3.6rem)}.nh-hero-benefit-strip{grid-template-columns:1fr;gap:16px;margin-top:24px}.nh-commercial-art-caption{padding:40px 18px 18px}.nh-commercial-hero .nh-hero-note{margin-top:20px}}
+
+/* Academia: entrada clara y catálogo antes de los bloques institucionales. */
+.nh-enrollment-page .nh-commercial-hero{padding-top:clamp(38px,6vw,72px)}
+.nh-enrollment-page .nh-commercial-hero h1{color:#244840;font-size:clamp(2.65rem,5.7vw,5.65rem)}
+.nh-enrollment-page .nh-commercial-hero h1 em{color:#315e52}
+.nh-catalog-tools{display:grid;gap:10px;margin:0 0 22px}
+.nh-catalog-tools .nh-public-search{width:min(100%,34rem);max-width:none}
+.nh-catalog-tools .nh-category-strip{justify-content:flex-start;padding:0}
+.nh-catalog-tools button,.nh-side-trigger{min-height:44px}
+.nh-public-drawer .nh-drawer-access{margin:0 0 18px}
+.nh-team{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:24px;padding-bottom:40px;scroll-margin-top:90px}
+.nh-team h2{margin:7px 0 8px;font-size:clamp(2rem,4vw,3.05rem)}
+.nh-team p{max-width:58ch;margin:0}
+.nh-team .btn{flex:none}
+.nh-page :is(a,button,input,summary):focus-visible{outline:2px solid #245346;outline-offset:3px}
+@media(max-width:720px){.nh-enrollment-page .nh-header-inner{flex-wrap:nowrap}.nh-side-trigger{padding:8px 9px;font-size:.75rem}.nh-side-trigger svg{flex:none;width:18px}.nh-header-brand img{flex:none}.nh-catalog-tools .nh-category-strip{padding-bottom:3px}.nh-team{align-items:flex-start;flex-direction:column}}
+@media(max-width:360px){.nh-enrollment-page .nh-header-brand small{display:none}.nh-enrollment-page .nh-header-brand strong{font-size:.98rem}}
