@@ -1,2 +1,65 @@
-/* Faro welcome only: existing lesson UI remains unchanged. */
-.faro-welcome{display:grid;gap:24px;color:#24483f}.faro-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(220px,.7fr);border-radius:24px;overflow:hidden;background:#173f36;color:#fff;min-height:320px}.faro-hero-copy{padding:clamp(24px,4vw,52px);align-self:center}.faro-hero .kicker{color:#e1c88e}.faro-hero h1{font:600 clamp(32px,4vw,52px)/1.08 Georgia,serif;color:#fff;margin:14px 0}.faro-hero p{color:#e3e9df;line-height:1.7;max-width:52ch}.faro-hero-art{width:100%;height:100%;min-height:220px;object-fit:cover}.faro-hero .btn{background:#f5edda;color:#173f36;border-color:#f5edda}.faro-hero .faro-secondary{color:white;background:transparent;border:1px solid #b7c9bd}.faro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.faro-kpis,.faro-modules,.faro-bottom{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.faro-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.faro-tile,.faro-module{background:#fffdf8;border:1px solid #e1e5db;border-radius:20px;padding:22px;min-width:0}.faro-tile h3,.faro-module h3{margin:8px 0;color:#24483f}.faro-value{font:600 32px/1.1 Georgia,serif;color:#24483f;display:block;margin:10px 0}.faro-tile p,.faro-module p{font-size:14px;color:#56685e;line-height:1.6}.faro-module ul{padding-left:18px;line-height:1.6}.faro-module li{margin:8px 0}.faro-welcome h2{font:600 30px Georgia,serif;color:#24483f;margin:0}.faro-journey{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#e9eee6;border-radius:20px;padding:22px}.faro-step{font:600 19px Georgia,serif;color:#24483f}.faro-welcome .progress-track{margin:12px 0}.faro-welcome .progress-fill{background:#739784}.faro-welcome .btn{white-space:normal}.faro-welcome .faro-module a:not(.btn){color:#28584b;text-decoration:underline}.faro-welcome .faro-module .btn{margin-top:10px}.faro-welcome .faro-note{color:#586b60;font-size:13px}.faro-welcome .mujer-certificate-panel{margin:0}.faro-welcome .academic-tracking{display:none}.faro-welcome .academic-tracking:has(.mujer-certificate-panel){display:block}.faro-welcome .academic-tracking>*:not(.mujer-certificate-panel){display:none}@media(max-width:1000px){.faro-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.faro-hero,.faro-modules,.faro-bottom{grid-template-columns:1fr}.faro-hero-art{max-height:240px}.faro-journey{grid-template-columns:repeat(2,1fr)}.faro-tile,.faro-module{padding:16px}.faro-hero-copy{padding:24px}.faro-welcome{gap:16px}}
+/* Faro: bienvenida, capítulos y cierre. */
+body[data-faro-studio] .main-content { gap: 14px; }
+body[data-faro-studio] #notice:empty { display: none; }
+.faro-welcome,.faro-class-layout,.faro-final { --faro-ink:#173f36; --faro-muted:#4a6256; --faro-line:#dedfd4; --faro-paper:#fffdf8; --faro-gold:#e5cb92; color:var(--faro-ink); }
+.faro-welcome { display:grid; gap:clamp(17px,3vw,29px); }
+.faro-hero { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); background:#173f36; color:#fff; border-radius:19px; overflow:hidden; }
+.faro-hero-copy { align-self:center; padding:clamp(20px,4vw,44px); z-index:1; }
+.faro-hero .kicker { color:#f0d59c; }
+.faro-hero h1 { color:#fff; font:500 clamp(2rem,5vw,3.65rem)/1.02 Georgia,serif; letter-spacing:-.04em; margin:10px 0; }
+.faro-hero p { color:#f0f0e8; margin:8px 0; line-height:1.5; max-width:46ch; }
+.faro-hero .faro-hero-facts { color:#dec897; font-size:.82rem; font-weight:650; margin:11px 0 16px; }
+.faro-hero-art { width:100%; height:100%; min-height:175px; object-fit:cover; object-position:center; }
+.faro-hero .btn.primary,.faro-class-pagination .btn.primary { background:#e5cb92; color:#15392f; border-color:transparent; min-height:44px; }
+.faro-section-head,.faro-class-links,.faro-actions,.faro-class-pagination { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 18px; align-items:center; }
+.faro-course-index,.faro-close,.faro-class-manual { background:var(--faro-paper); border:1px solid var(--faro-line); border-radius:14px; padding:clamp(15px,2.5vw,23px); }
+.faro-welcome h2,.faro-class-aside h2 { color:var(--faro-ink); font:500 clamp(1.36rem,2.6vw,1.93rem)/1.1 Georgia,serif; margin:0; }
+.faro-note { color:var(--faro-muted); font-size:.87rem; line-height:1.45; margin:8px 0; }
+.faro-course-index,.faro-close,.faro-class-aside { scroll-margin-top:86px; }
+.faro-index { display:grid; gap:7px; margin-top:10px; }
+.faro-index-group { border:1px solid var(--faro-line); border-radius:9px; background:#f5f4eb; min-width:0; }
+.faro-index-summary { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; min-height:44px; padding:5px 10px; gap:8px; list-style:none; cursor:pointer; font-size:.88rem; }
+.faro-index-summary::-webkit-details-marker { display:none; }
+.faro-index-summary::after { content:"+"; color:#38594d; font-weight:800; }
+.faro-index-group[open] .faro-index-summary::after { content:"−"; }
+.faro-index-summary:has(.faro-index-count) { grid-template-columns:28px minmax(0,1fr) auto auto; }
+.faro-index-number,.faro-index-count { color:#705527; font-size:.74rem; font-weight:750; font-variant-numeric:tabular-nums; }
+.faro-index-list { list-style:none; padding:0 8px 8px; margin:0; display:grid; gap:3px; }
+.faro-index-link { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:3px 9px; padding:7px 8px; min-height:41px; border-radius:6px; color:#245146; text-decoration:none; font-size:.83rem; }
+.faro-index-link:hover,.faro-index-link[data-next="true"],.faro-index-link[aria-current="page"] { background:#dfece4; text-decoration:underline; }
+.faro-chapter-state { color:#405b4d; font-size:.72rem; }
+.faro-text-link { color:#265448; font-size:.84rem; font-weight:700; padding-block:9px; text-underline-offset:3px; }
+.faro-index-link:focus-visible,.faro-index-summary:focus-visible,.faro-text-link:focus-visible,.faro-class-manual summary:focus-visible { outline:2px solid #28584b; outline-offset:2px; }
+.faro-class-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(215px,270px); gap:clamp(14px,2.5vw,27px); align-items:start; }
+.faro-class-main { display:grid; gap:14px; min-width:0; }
+.faro-class-main h1 { color:#173f36; font:500 clamp(1.85rem,4.8vw,3.25rem)/1.07 Georgia,serif; letter-spacing:-.036em; margin:4px 0 0; }
+.faro-class-heading .kicker { color:#705527; margin:7px 0 0; font-size:.75rem; }
+.faro-class-aside { position:sticky; top:16px; min-width:0; background:var(--faro-paper); border:1px solid var(--faro-line); border-radius:12px; padding:13px; }
+.faro-screen-stage { position:relative; aspect-ratio:16/9; width:100%; overflow:hidden; background:#0c1916; border-radius:13px; box-shadow:0 12px 24px #1743391c; }
+.faro-screen-player { position:absolute; inset:0; display:block; width:100%; height:100%; border:0; }
+.faro-screen-overlay { position:absolute; z-index:1; inset:0; display:grid; align-content:center; justify-items:center; gap:9px; background:#0c1916; color:#f7f2e5; text-align:center; padding:12px; }
+.faro-screen-overlay[hidden],.faro-screen-overlay button[hidden] { display:none; }
+.faro-screen-status { margin:0; color:#f7f2e5; font-size:.9rem; }
+.faro-screen-overlay .btn { min-height:44px; color:#fffdf7; background:#29483f; border:1px solid #6b8278; }
+.faro-class-manual { padding-block:0; }
+.faro-class-manual summary { cursor:pointer; color:#254f43; font-weight:700; padding:13px 0; min-height:44px; }
+.faro-class-reading h2 { color:#173f36; font:600 1.28rem Georgia,serif; margin:12px 0 6px; }
+.faro-class-reading p { color:#405949; line-height:1.6; margin:5px 0 12px; }
+.faro-class-pagination { justify-content:flex-end; }
+.faro-close .faro-actions { justify-content:flex-start; }
+.faro-close .faro-certificate { margin:14px 0 0; }
+.faro-requirements { color:#405949; line-height:1.5; padding-left:19px; }
+.faro-final { max-width:860px; }
+@media(max-width:960px) {
+ .faro-class-layout { grid-template-columns:minmax(0,1fr); }
+ .faro-class-aside { position:static; }
+}
+@media(max-width:600px) {
+ .faro-hero { grid-template-columns:minmax(0,1fr) 29%; border-radius:14px; }
+ .faro-hero-copy { padding:17px 0 17px 16px; }
+ .faro-hero h1 { font-size:clamp(1.78rem,7.6vw,2.35rem); }
+ .faro-hero-art { min-height:100%; object-position:54% center; }
+ .faro-class-main { gap:11px; }
+ .faro-screen-stage { border-radius:9px; }
+ .faro-class-links { gap:4px 9px; }
+}
