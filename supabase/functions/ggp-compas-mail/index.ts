@@ -1,0 +1,51 @@
+import { renderMail } from "./academic-templates.mjs";
+const workspace="b4d3f140-3f81-4a75-a5ac-263333a58730";
+const origin="https://guadalupegomezpezuela.com";
+const headers={"Content-Type":"application/json","Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
+const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers});
+Deno.serve(async(req)=>{
+ if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
+ if(req.method!=="POST")return reply(405,{error:"method"});
+ if(Deno.env.get("GGP_MAIL_ENABLED")!=="true")return reply(503,{status:"disabled"});
+ const cutoff=Date.parse(Deno.env.get("GGP_MAIL_START_AT")||"");
+ const key=Deno.env.get("GGP_COMPAS_MAIL_API_KEY");
+ const base=Deno.env.get("SUPABASE_URL");
+ const service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+ const anon=Deno.env.get("SUPABASE_ANON_KEY");
+ if(!key||!base||!service||!anon||!Number.isFinite(cutoff))return reply(503,{error:"configuration"});
+ const bearer=req.headers.get("Authorization")||"";
+ if(!bearer.startsWith("Bearer "))return reply(401,{error:"unauthorized"});
+ const db=async(path:string,method="GET",body?:unknown,prefer?:string)=>{
+  const h:Record<string,string>={apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json"};
+  if(prefer)h.Prefer=prefer;
+  const r=await fetch(base+"/rest/v1/"+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw Error("database");
+  return r.status===204?null:await r.json();
+ };
+ let claimed:string|undefined;
+ try{
+  const check=await fetch(base+"/auth/v1/user",{headers:{apikey:anon,Authorization:bearer},signal:AbortSignal.timeout(10000)});
+  if(!check.ok)return reply(401,{error:"unauthorized"});
+  const user=await check.json();
+  if(!user.id||!user.email||!user.email_confirmed_at)return reply(403,{error:"unconfirmed"});
+  const rows=await db("ggp_academy_students?select=user_id,display_name,created_at&workspace_id=eq."+workspace+"&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
+  const student=rows?.[0];
+  if(!student||!Number.isFinite(Date.parse(student.created_at))||Date.parse(student.created_at)<cutoff)return reply(200,{status:"not_eligible"});
+  const eventKey="academy_welcome:"+user.id;
+  const filter="workspace_id=eq."+workspace+"&event_key=eq."+encodeURIComponent(eventKey);
+  const message=renderMail("academy_welcome",{firstName:String(student.display_name||"").trim().split(/\s+/)[0]});
+  await db("ggp_mail_outbox?on_conflict=workspace_id,event_key","POST",{workspace_id:workspace,event_key:eventKey,event_type:"academy_welcome",recipient_user_id:user.id},"resolution=ignore-duplicates,return=minimal");
+  const claim=await db("ggp_mail_outbox?"+filter+"&status=eq.pending&select=id","PATCH",{status:"processing",updated_at:new Date().toISOString()},"return=representation");
+  if(!claim?.length)return reply(200,{status:"already_registered"});
+  claimed=claim[0].id;
+  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"ggp/"+claimed},body:JSON.stringify({from:"Guadalupe Gómez Pezuela | Academia Nicté Ha <notificaciones@mail.proyectocompas.app>",to:[user.email],...message}),signal:AbortSignal.timeout(15000)});
+  const result=await response.json().catch(()=>null);
+  if(!response.ok||!result?.id){
+   // Uncertain outcomes remain processing; no blind retry.
+   if(response.status>=400&&response.status<500&&response.status!==429&&response.status!==409)await db("ggp_mail_outbox?id=eq."+claimed+"&workspace_id=eq."+workspace,"PATCH",{status:"failed",updated_at:new Date().toISOString()},"return=minimal");
+   return reply(502,{status:"provider_error"});
+  }
+  await db("ggp_mail_outbox?id=eq."+claimed+"&workspace_id=eq."+workspace,"PATCH",{status:"accepted",provider_message_id:result.id,updated_at:new Date().toISOString()},"return=minimal");
+  return reply(200,{status:"accepted"});
+ }catch{return reply(502,{status:claimed?"review_required":"unavailable"});}
+});
