@@ -126,3 +126,5 @@ body:has(.nh-page) .site-header {display:none}
 .nh-drawer-access .btn{display:block;text-align:center}
 .nh-enrollment-page [hidden]{display:none!important}
 @media(max-width:720px){.nh-public-tools{flex:1 1 100%}.nh-enrollment-page .nh-nav{display:none}.nh-category-strip{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.nh-category-strip button{white-space:nowrap}.nh-public-search button{padding:10px}.nh-side-trigger{padding:10px}}
+
+.nh-drawer-brand{display:flex;align-items:center;gap:12px;min-width:0}.nh-drawer-brand img{width:64px;height:72px;object-fit:contain;flex-shrink:0}.nh-drawer-brand strong{display:block;line-height:1.1}.nh-drawer-brand small{display:block;color:#826d40;font-size:.72rem;margin-top:5px}
