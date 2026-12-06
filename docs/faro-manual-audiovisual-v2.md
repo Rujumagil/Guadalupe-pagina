@@ -478,3 +478,79 @@ La rueda es una fotografía subjetiva, no una prueba psicológica. Las áreas no
 Abrir con la pregunta: ¿Qué espacio de tu vida necesita más atención en este momento? Presentar el video y explicar que el equilibrio es flexible y no exige puntuaciones iguales. Guiar la rueda de ocho dimensiones, permitir omitir áreas o mantener resultados en privado, y acompañar la selección de una prioridad. Diferenciar lo que depende de decisiones propias de aquello que requiere apoyo, recursos o cambios externos. No interpretar puntuaciones como diagnósticos, imponer metas o recomendar descuidar necesidades básicas. Evaluar la identificación de una prioridad y un ajuste viable, no el promedio ni la forma de la rueda.
 
 **Mensaje de cierre:** Una vida en equilibrio no es una vida perfecta. Es una vida en la que puedes reconocer tus necesidades, revisar tus prioridades y cuidar tus recursos. No tienes que cambiarlo todo al mismo tiempo. Un pequeño espacio elegido conscientemente puede ayudarte a sostener tu luz.
+
+---
+
+## Capítulo 12. Renacer, vivir desde la conciencia plena
+
+Duración audiovisual: 7:10. Trabajo sugerido: 60 minutos.
+
+### Manual de la participante
+
+Renacer no significa convertirnos en alguien distinto ni dejar atrás todas nuestras dificultades. Significa reconocer lo que hemos aprendido, escuchar nuestras necesidades presentes y elegir cómo queremos seguir viviendo. La conciencia plena nos invita a prestar atención a la experiencia presente con apertura y sin juzgarnos automáticamente. Podemos practicarla en actividades cotidianas, sin exigirnos calma permanente. A lo largo del taller reconocimos nuestros roles, nuestra identidad, nuestra historia, creencias, emociones, límites, propósito, decisiones, resiliencia y equilibrio. Ahora podemos reunir estos aprendizajes en compromisos que respeten nuestras circunstancias. El cierre del taller no garantiza una transformación ni sustituye la atención profesional; representa una oportunidad para continuar aprendiendo a nuestro ritmo.
+
+**Objetivo:** Integrar los aprendizajes de los cuatro módulos, formular una carta de compromiso personal y construir un plan de bienestar de treinta días con acciones realistas y revisables.
+
+**Conceptos:**
+
+- Conciencia plena: prestar atención a la experiencia presente con apertura y sin juicio automático.
+- Integración personal: relacionar aprendizajes y convertirlos en acciones congruentes.
+- Compromiso personal: decisión voluntaria, concreta y revisable que refleja nuestros valores.
+- Continuidad: mantener o retomar prácticas de bienestar según nuestras posibilidades.
+- Autocompasión: reconocer las dificultades y ajustar nuestras expectativas con respeto.
+
+### Actividad: Mi compromiso para renacer
+
+Observa el video y responde a tu ritmo:
+
+1. ¿Qué aprendí sobre mis roles, identidad e historia en el primer módulo?
+2. ¿Qué nuevas perspectivas reconozco sobre mis creencias, emociones e historia personal?
+3. ¿Qué límites, valores y decisiones deseo sostener?
+4. ¿Qué fortalezas, redes de apoyo y prioridades de bienestar quiero cuidar?
+5. Redacta una carta para ti misma: reconoce tu recorrido, expresa lo que necesitas y formula un compromiso realista.
+6. Elige hasta tres acciones para los próximos treinta días. Define frecuencia, momento, apoyo necesario y una alternativa si aparecen obstáculos.
+7. ¿Cómo revisarás tus avances en los días 7, 14, 21 y 30 sin convertirlos en exigencias de perfección?
+
+### Carta de compromiso conmigo misma
+
+Querida mujer del faro:
+
+Hoy quiero reconocer el camino que he recorrido, los aprendizajes que he obtenido y las posibilidades que deseo construir para mi vida.
+
+Me comprometo conmigo misma a: ____________________
+
+Con amor y respeto hacia mí misma: ____________________
+
+Compartir la carta es voluntario.
+
+### Plan de 30 días
+
+Elige hasta tres acciones sostenibles. Registra tus prácticas sin exigirte cumplir todos los días.
+
+| Acción | Frecuencia o momento | Recursos y apoyos | Alternativa ante obstáculos | Evidencia personal de práctica |
+| --- | --- | --- | --- | --- |
+|   |   |   |   |   |
+|   |   |   |   |   |
+|   |   |   |   |   |
+
+- Día 7: Observar mis necesidades y comenzar una acción pequeña. ¿Qué funcionó y qué necesito ajustar?
+- Día 14: Revisar mis límites, recursos y apoyos. ¿Qué funcionó y qué necesito ajustar?
+- Día 21: Ajustar mis acciones según mis circunstancias y propósito. ¿Qué funcionó y qué necesito ajustar?
+- Día 30: Reconocer aprendizajes y decidir qué prácticas deseo continuar. ¿Qué funcionó y qué necesito ajustar?
+
+**Ejemplo de aplicación:**
+
+- Aprendizaje: Reconozco que mi identidad no se limita a mis responsabilidades.
+- Valor: Respeto y cuidado personal.
+- Acción: Reservar quince minutos para una actividad que disfruto tres veces por semana.
+- Apoyo: Acordar el horario con las personas con quienes comparto responsabilidades.
+- Alternativa: Si no dispongo de quince minutos, elegir cinco minutos o reprogramar.
+- Revisión: Revisar cada semana qué funcionó y qué necesito ajustar.
+
+**Compromiso:** Realizar un plan flexible de treinta días con hasta tres acciones elegidas personalmente y revisiones en los días 7, 14, 21 y 30. Reconocer avances, obstáculos y ajustes; retomar las acciones cuando sea posible. El seguimiento de treinta días es una práctica posterior al taller y no requiere revelar información íntima.
+
+### Guía de Guadalupe
+
+Abrir con la pregunta: ¿Qué aprendizaje del taller deseas llevar contigo? Presentar el video y realizar una recapitulación de los cuatro módulos. Ofrecer una práctica breve y opcional de atención al presente: notar el contacto de los pies con el suelo o mirar un objeto cercano, sin exigir cerrar los ojos ni concentrarse en la respiración. Guiar la carta de compromiso y el plan de treinta días. Permitir mantener las respuestas privadas, omitir preguntas y adaptar las prácticas. No prometer sanación, cambios clínicos ni resultados garantizados. Evaluar la integración mediante una reflexión y al menos una acción viable, no mediante la intimidad revelada, la puntuación emocional o el cumplimiento perfecto. Preservar los registros y criterios de constancia vigentes hasta aprobar formalmente cualquier cambio.
+
+**Mensaje de cierre:** Hoy no termina tu camino. Has dedicado tiempo a escucharte, reconocer tu historia y explorar nuevas posibilidades. No necesitas ser perfecta ni demostrar que todo ha cambiado. Puedes elegir un paso pequeño, pedir apoyo y volver a comenzar cuantas veces lo necesites. Que tu faro interior te recuerde que tus necesidades, tus valores y tus decisiones merecen un lugar en tu vida.
