@@ -499,13 +499,31 @@ $("#notificationRefresh")?.addEventListener("click",refreshBell);
 $("#notificationGo")?.addEventListener("click",()=>{ $("#notificationPopover").hidden=true;$("#notificationBell").setAttribute("aria-expanded","false");nav("andy");});
 document.addEventListener("keydown",e=>{const pop=$("#notificationPopover");if(e.key==="Escape"&&pop&&!pop.hidden){pop.hidden=true;$("#notificationBell").setAttribute("aria-expanded","false");$("#notificationBell").focus();}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshBell();});
+function communicationsPage(){
+  return heading("Comunicaciones","Historial institucional de correos de Academia Nicté Ha.",'<button class="btn outline" data-action="refresh-mail">Actualizar</button>')+
+  '<section class="panel"><div id="mailHistory" aria-live="polite"><p class="text-muted">Consultando historial de correos…</p></div></section>';
+}
+async function refreshMailHistory(){
+  const target=$("#mailHistory");
+  if(!target||state.page!=="comunicaciones")return;
+  if(!["owner","admin"].includes(state.role)){target.textContent="Esta sección está reservada para propietarios y administradores.";return;}
+  try{
+    const rows=await db("ggp_mail_outbox",{query:workspaceQuery("id,event_type,status,created_at,updated_at","order=created_at.desc&limit=100")});
+    if(!target.isConnected||state.page!=="comunicaciones")return;
+    const labels={pending:"Pendiente",processing:"Procesando",accepted:"Aceptado",delivered:"Entregado",failed:"Fallido",bounced:"Rebotado",suppressed:"Suprimido"};
+    const events={academy_welcome:"Bienvenida a la academia",faro_welcome:"La Mujer del Faro",legado_welcome:"Programa Legado",coaching_welcome:"Certificación en Coaching",book_acquired:"Adquisición de libro",learning_reminder:"Recordatorio de aprendizaje",course_completed:"Curso completado",ixchel_invite:"Invitación IXCHEL"};
+    const count=(...statuses)=>rows.filter(r=>statuses.includes(r.status)).length;
+    target.innerHTML='<div class="grid-two">'+stat("Aceptados",count("accepted","delivered"),"Incluye entregados")+stat("Entregados",count("delivered"),"Confirmados")+stat("Pendientes",count("pending","processing"),"En cola")+stat("Fallidos",count("failed","bounced"),"Revisar")+'</div><p class="text-muted">Indicadores de los últimos 100 registros, no totales históricos.</p>'+ (rows.length?'<div class="table-wrap"><table><thead><tr><th>Correo</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+html(events[r.event_type]||r.event_type)+'</td><td>'+html(labels[r.status]||r.status)+'</td><td>'+html(niceDate(r.created_at))+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No hay correos registrados.</div>');
+  }catch{if(target.isConnected)target.textContent="Historial no disponible. La conexión de Compás Mail está pendiente o no tienes permisos suficientes.";}
+}
 function render(){
-  const pages={inicio:summary,clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage};
+  const pages={inicio:summary,clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
   if(state.page==="meta"){
     $("#view").replaceChildren(metaCampaignsPage({heading,panel,workspaceId:WORKSPACE_ID,db,appointments:state.appointments,contacts:state.contacts}));
   } else {
     $("#view").innerHTML=(pages[state.page]||summary)();
   }
+  if(state.page==="comunicaciones")refreshMailHistory();
   $("#syncState").textContent=state.warnings.length?"Conexión parcial":"Conectado";renderBell();
 }
 function dialog(title,fields,onSubmit){
@@ -647,6 +665,7 @@ $("#view").addEventListener("click",e=>{
   if(action==="andy-whatsapp")andyWhatsApp(el.dataset.id);
   if(action==="open-conversation"){nav("mensajes");selectConversation(el.dataset.id);}
   if(action==="refresh-dashboard"){el.disabled=true;load().then(()=>render()).catch(error=>{el.disabled=false;stateMessage(error.message,"error");});}
+  if(action==="refresh-mail")refreshMailHistory();
   if(action==="connect-stripe")connectStripe(el);
   if(action==="new-draft")editCommercialDraft();
   if(action==="edit-draft")editCommercialDraft(el.dataset.id);
