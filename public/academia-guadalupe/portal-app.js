@@ -161,14 +161,21 @@ async function loadStudyResume(){
  }));
 }
 function resumePanel(c){
- const data=store.studyResume?.[c.id],panel=el("article","resume-card glass");
- panel.append(el("span","kicker","CONTINUAR APRENDIENDO"),el("h3","",c.title));
- if(!data){panel.append(el("p","","Consulta tus actividades desde el curso."),a("Abrir curso →",lessonLink(c.id),"btn primary"));return panel}
- if(data.total===data.completed){panel.append(el("p","","¡Terminaste todas las actividades de tu cuaderno!"),a("Repasar lecciones →",lessonLink(c.id),"btn"));return panel}
- panel.append(el("p","",data.next?.title||"Primera lección disponible"));
- const details=el("p","resume-detail",data.completed+" de "+data.total+" actividades terminadas · "+data.drafts+" borradores");
- const progress=el("div","progress-track"),fill=el("div","progress-fill");fill.style.width=(data.total?Math.round(data.completed/data.total*100):0)+"%";progress.append(fill);
- panel.append(details,progress,a(data.drafts?"Continuar mi borrador →":"Comenzar actividad →",lessonLink(c.id,data.next?.id),"btn primary"));
+ const data=store.studyResume?.[c.id],panel=el("article","resume-card glass nh-learning-card");
+ const art=el("div","nh-learning-cover"),covers={"la-mujer-del-faro":"../images/nicteha-mujer-del-faro.png","el-legado-que-trasciende":"../images/nicteha-legado-trasciende.webp"};
+ if(covers[c.slug]){const img=el("img");img.src=covers[c.slug];img.alt="Portada de "+c.title;img.loading="lazy";img.decoding="async";art.append(img)}
+ const body=el("div","nh-learning-body");panel.append(art,body);
+ body.append(el("span","kicker","TU PROGRAMA"),el("h3","",c.title));
+ if(!data){body.append(el("p","","Consulta tus actividades desde el curso."),a("Abrir curso →",lessonLink(c.id),"btn primary"));return panel}
+ const finished=data.total>0&&data.total===data.completed;
+ const pct=data.total?Math.min(100,Math.round(data.completed/data.total*100)):0;
+ body.append(el("p","",finished?"¡Terminaste todas las actividades de tu cuaderno!":data.next?.title||"Primera lección disponible"));
+ const progress=el("div","progress-track"),fill=el("div","progress-fill");fill.style.width=pct+"%";progress.append(fill);
+ progress.setAttribute("role","progressbar");progress.setAttribute("aria-label","Avance de "+c.title);progress.setAttribute("aria-valuenow",String(pct));progress.setAttribute("aria-valuemin","0");progress.setAttribute("aria-valuemax","100");
+ const details=el("div","nh-learning-details");details.append(el("span","",data.completed+" de "+data.total+" actividades"),el("strong","",pct+"%"));
+ body.append(progress,details);
+ if(data.drafts)body.append(el("p","resume-detail",data.drafts+" borrador(es) guardado(s)"));
+ body.append(a(finished?"Repasar lecciones →":data.drafts?"Continuar mi borrador →":"Continuar programa →",lessonLink(c.id,data.next?.id),"btn primary"));
  return panel;
 }
 async function home(){
@@ -185,16 +192,18 @@ async function home(){
  const welcomeActions=el("div","nh-welcome-actions");
  welcomeActions.append(a(mine.length?"Continuar donde me quedé →":"Explorar cursos →",mine.length?"./mi-curso.html":"./cursos.html","btn primary"),a("Mi progreso","./progreso.html","btn"));
  root.append(welcomeActions);
- root.append(metrics([
-  ["Mis cursos",mine.length,"Matrículas vigentes","▦"],
-  ["Lecciones completadas",completed,"Tu avance registrado","✓"],
-  ["Progreso general",pct+"%","Promedio de lecciones","◉"],
-  ["Cursos disponibles",published.length,"Catálogo publicado","✧"],
- ]));
- if(mine.length){const panels=el("div","resume-grid");for(const c of mine.slice(0,3))panels.append(resumePanel(c));block("Retoma tu última actividad",panels)}
- block("Continuar aprendiendo",mine.length?mediaGrid(mine.slice(0,3)):
-  empty("Tu camino comienza aquí","Todavía no tienes cursos asignados. Puedes revisar el catálogo y consultar cómo inscribirte.",a("Explorar catálogo →","./cursos.html","btn primary")),
-  "./mi-curso.html","Ver mis cursos →");
+ const study=mine.map(c=>store.studyResume?.[c.id]);
+ const known=study.every(Boolean),activityTotal=study.reduce((n,d)=>n+(d?.total||0),0),activityDone=study.reduce((n,d)=>n+(d?.completed||0),0);
+ const activityPct=activityTotal?Math.round(activityDone*100/activityTotal):0;
+ const stats=metrics([
+  ["Mis programas",mine.length,"Programas inscritos","▦"],
+  ["Actividades completadas",known?activityDone:"—",known?"De "+activityTotal+" actividades":"Avance no disponible","✓"],
+  ["Mi progreso",known?activityPct+"%":"—","Avance del cuaderno","◉"],
+  ["Programas terminados",known?study.filter(d=>d.total>0&&d.completed===d.total).length:"—","Actividades finalizadas","✧"],
+ ]);
+ stats.classList.add("nh-learning-stats");root.append(stats);
+ if(mine.length){const panels=el("div","resume-grid");for(const c of mine.slice(0,3))panels.append(resumePanel(c));block("Continúa tu aprendizaje",panels,"./mi-curso.html","Ver mis cursos →")}
+ else block("Continúa tu aprendizaje",empty("Tu camino comienza aquí","Todavía no tienes cursos asignados. Puedes revisar el catálogo y consultar cómo inscribirte.",a("Explorar catálogo →","./cursos.html","btn primary")));
  const recommended=published.filter(c=>!enrolled(ctx,store,c)).slice(0,3);
  block("Descubre otros programas",recommended.length?mediaGrid(recommended):
   empty("Nuevas experiencias en preparación","Por ahora no hay otros programas publicados para explorar."),
