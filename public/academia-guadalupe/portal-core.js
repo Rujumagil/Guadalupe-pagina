@@ -103,6 +103,18 @@ export async function identity(){
   const name=String(user.user_metadata?.full_name||user.email.split("@")[0]).trim().slice(0,160);
   await add("ggp_academy_students",{user_id:user.id,display_name:name,email:user.email});
  }
+ // Welcome email is optional and must never prevent access to the campus.
+ if(!isAdmin&&user.email_confirmed_at){
+  void (async()=>{
+   try{
+    const bearer=await accessToken();
+    await fetch(API_URL+"/functions/v1/ggp-compas-mail",{
+     method:"POST",headers:{apikey:PUBLISHABLE_KEY,Authorization:"Bearer "+bearer,"Content-Type":"application/json"},
+     body:"{}",cache:"no-store",signal:AbortSignal.timeout(30000)
+    });
+   }catch{/* Authentication and campus access remain independent of mail delivery. */}
+  })();
+ }
  return {user,isAdmin,isOwner,name:profiles?.[0]?.display_name||user.user_metadata?.full_name||user.email.split("@")[0]};
 }
 const courseFields="id,title,summary,slug,category,level,status,created_at,duration_minutes";
