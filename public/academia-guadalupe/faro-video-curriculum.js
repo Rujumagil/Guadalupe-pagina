@@ -371,5 +371,70 @@ export const faroVideoCurriculum = [
       "review": "El domingo revisaré si pude realizarlo, cómo me sentí y qué ajuste necesito."
     },
     "closing": "Una vida en equilibrio no es una vida perfecta. Es una vida en la que puedes reconocer tus necesidades, revisar tus prioridades y cuidar tus recursos. No tienes que cambiarlo todo al mismo tiempo. Un pequeño espacio elegido conscientemente puede ayudarte a sostener tu luz."
+  },
+  {
+    "n": 12,
+    "title": "Renacer, vivir desde la conciencia plena",
+    "module": 4,
+    "duration": 430,
+    "minutes": 60,
+    "objective": "Integrar los aprendizajes de los cuatro módulos, formular una carta de compromiso personal y construir un plan de bienestar de treinta días con acciones realistas y revisables.",
+    "intro": "Renacer no significa convertirnos en alguien distinto ni dejar atrás todas nuestras dificultades. Significa reconocer lo que hemos aprendido, escuchar nuestras necesidades presentes y elegir cómo queremos seguir viviendo. La conciencia plena nos invita a prestar atención a la experiencia presente con apertura y sin juzgarnos automáticamente. Podemos practicarla en actividades cotidianas, sin exigirnos calma permanente. A lo largo del taller reconocimos nuestros roles, nuestra identidad, nuestra historia, creencias, emociones, límites, propósito, decisiones, resiliencia y equilibrio. Ahora podemos reunir estos aprendizajes en compromisos que respeten nuestras circunstancias. El cierre del taller no garantiza una transformación ni sustituye la atención profesional; representa una oportunidad para continuar aprendiendo a nuestro ritmo.",
+    "concepts": [
+      "Conciencia plena: prestar atención a la experiencia presente con apertura y sin juicio automático.",
+      "Integración personal: relacionar aprendizajes y convertirlos en acciones congruentes.",
+      "Compromiso personal: decisión voluntaria, concreta y revisable que refleja nuestros valores.",
+      "Continuidad: mantener o retomar prácticas de bienestar según nuestras posibilidades.",
+      "Autocompasión: reconocer las dificultades y ajustar nuestras expectativas con respeto."
+    ],
+    "activity": "Mi compromiso para renacer",
+    "prompts": [
+      "¿Qué aprendí sobre mis roles, identidad e historia en el primer módulo?",
+      "¿Qué nuevas perspectivas reconozco sobre mis creencias, emociones e historia personal?",
+      "¿Qué límites, valores y decisiones deseo sostener?",
+      "¿Qué fortalezas, redes de apoyo y prioridades de bienestar quiero cuidar?",
+      "Redacta una carta para ti misma: reconoce tu recorrido, expresa lo que necesitas y formula un compromiso realista.",
+      "Elige hasta tres acciones para los próximos treinta días. Define frecuencia, momento, apoyo necesario y una alternativa si aparecen obstáculos.",
+      "¿Cómo revisarás tus avances en los días 7, 14, 21 y 30 sin convertirlos en exigencias de perfección?"
+    ],
+    "commitment": "Realizar un plan flexible de treinta días con hasta tres acciones elegidas personalmente y revisiones en los días 7, 14, 21 y 30. Reconocer avances, obstáculos y ajustes; retomar las acciones cuando sea posible. El seguimiento de treinta días es una práctica posterior al taller y no requiere revelar información íntima.",
+    "plan": {
+      "days": 30,
+      "checkpoints": [
+        {
+          "day": 7,
+          "focus": "Observar mis necesidades y comenzar una acción pequeña."
+        },
+        {
+          "day": 14,
+          "focus": "Revisar mis límites, recursos y apoyos."
+        },
+        {
+          "day": 21,
+          "focus": "Ajustar mis acciones según mis circunstancias y propósito."
+        },
+        {
+          "day": 30,
+          "focus": "Reconocer aprendizajes y decidir qué prácticas deseo continuar."
+        }
+      ],
+      "fields": [
+        "Acción",
+        "Frecuencia o momento",
+        "Recursos y apoyos",
+        "Alternativa ante obstáculos",
+        "Evidencia personal de práctica"
+      ]
+    },
+    "facilitator": "Abrir con la pregunta: ¿Qué aprendizaje del taller deseas llevar contigo? Presentar el video y realizar una recapitulación de los cuatro módulos. Ofrecer una práctica breve y opcional de atención al presente: notar el contacto de los pies con el suelo o mirar un objeto cercano, sin exigir cerrar los ojos ni concentrarse en la respiración. Guiar la carta de compromiso y el plan de treinta días. Permitir mantener las respuestas privadas, omitir preguntas y adaptar las prácticas. No prometer sanación, cambios clínicos ni resultados garantizados. Evaluar la integración mediante una reflexión y al menos una acción viable, no mediante la intimidad revelada, la puntuación emocional o el cumplimiento perfecto. Preservar los registros y criterios de constancia vigentes hasta aprobar formalmente cualquier cambio.",
+    "example": {
+      "learning": "Reconozco que mi identidad no se limita a mis responsabilidades.",
+      "value": "Respeto y cuidado personal.",
+      "action": "Reservar quince minutos para una actividad que disfruto tres veces por semana.",
+      "support": "Acordar el horario con las personas con quienes comparto responsabilidades.",
+      "alternative": "Si no dispongo de quince minutos, elegir cinco minutos o reprogramar.",
+      "review": "Revisar cada semana qué funcionó y qué necesito ajustar."
+    },
+    "closing": "Hoy no termina tu camino. Has dedicado tiempo a escucharte, reconocer tu historia y explorar nuevas posibilidades. No necesitas ser perfecta ni demostrar que todo ha cambiado. Puedes elegir un paso pequeño, pedir apoyo y volver a comenzar cuantas veces lo necesites. Que tu faro interior te recuerde que tus necesidades, tus valores y tus decisiones merecen un lugar en tu vida."
   }
 ];
