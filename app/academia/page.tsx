@@ -48,25 +48,29 @@ export default function AcademiaPage() {
         <AcademyNavigation />
       </div>
     </header>
-    <section className="nh-hero">
+    <section className="nh-hero nh-commercial-hero" aria-labelledby="nh-hero-title">
       <div className="shell nh-hero-grid">
         <div className="nh-hero-copy">
-          <span className="nh-kicker">Un espacio para aprender, crecer y transformar</span>
-          <h1>Aprende hoy. <em>Transforma tu futuro.</em></h1>
-          <p className="nh-lead">En <strong>Academia Nicté Ha</strong> encontrarás experiencias de formación en coaching y desarrollo humano pensadas para acompañarte en cada nueva etapa.</p>
-          <p>Aprende a tu ritmo, fortalece tus habilidades y convierte lo que descubres en acciones para tu vida y tu trabajo.</p>
+          <span className="nh-kicker">Formación para la vida y el trabajo</span>
+          <h1 id="nh-hero-title">Aprende hoy.<br/><em>Transforma tu futuro.</em></h1>
+          <p className="nh-lead">Descubre cursos de desarrollo personal, coaching y escritura que te ayudan a convertir el aprendizaje en nuevas posibilidades.</p>
           <div className="nh-actions">
-            <a className="btn btn-primary" href="#programas">Explorar cursos ↓</a>
-            <a className="btn nh-btn-outline" href={inquiry} target="_blank" rel="noopener noreferrer">Quiero inscribirme ↗</a>
+            <a className="btn btn-primary" href="#programas">Explorar cursos <span aria-hidden="true">→</span></a>
+            <a className="btn nh-btn-outline" href={inquiry} target="_blank" rel="noopener noreferrer">Solicitar información</a>
           </div>
-          <div className="nh-hero-note"><span className="nh-dot"/> Formación con una mirada humana, práctica y cercana</div>
+          <div className="nh-hero-note"><span className="nh-dot"/> Una academia creada por Guadalupe Gómez Pezuela</div>
         </div>
         <div className="nh-hero-aside">
-          <div className="nh-landing-photo">
-            <img src="/images/guadalupe-trayectoria.webp" alt="Guadalupe Gómez Pezuela, fundadora de Academia Nicté Ha" />
-            <div className="nh-landing-photo-caption"><strong>Guadalupe Gómez Pezuela</strong><span>Formación en coaching y desarrollo humano</span></div>
+          <div className="nh-commercial-art">
+            <img src="/images/nicteha-mujer-del-faro.png" alt="Paisaje inspirador del programa La Mujer del Faro" fetchPriority="high" />
+            <div className="nh-commercial-art-caption"><span>ENCUENTRA TU CAMINO</span><strong>Aprender es abrir nuevas posibilidades.</strong></div>
           </div>
         </div>
+      </div>
+      <div className="shell nh-hero-benefit-strip">
+        <div><span aria-hidden="true">01</span><strong>Programas con propósito</strong><small>Formación personal y profesional</small></div>
+        <div><span aria-hidden="true">02</span><strong>Aprendizaje práctico</strong><small>Actividades según tu programa</small></div>
+        <div><span aria-hidden="true">03</span><strong>Tu campus digital</strong><small>Recursos y avance con acceso autorizado</small></div>
       </div>
     </section>
 
@@ -95,7 +99,7 @@ export default function AcademiaPage() {
             <div className="nh-actions nh-course-cta"><Link className="btn nh-btn-outline" href="/academia/programas/el-legado-que-trasciende/">Ver temario</Link><a className="btn btn-primary" href={programInquiry("El Legado que Trasciende")} target="_blank" rel="noopener noreferrer">Solicitar inscripción ↗</a></div>
           </div>
         </article>
-        <article className="nh-legado-feature">
+        <article className="nh-legado-feature" data-academy-course="personal">
           <img src="/images/nicteha-mujer-del-faro.png" alt="Portada de La Mujer del Faro" loading="lazy" />
           <div><span className="nh-kicker">Taller de desarrollo personal</span><h3>La Mujer del Faro</h3>
             <p>Un recorrido para reconocer tu esencia, explorar tu historia y encontrar una dirección propia para seguir creciendo.</p>
