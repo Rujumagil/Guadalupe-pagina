@@ -498,37 +498,35 @@ function externalConsult(){
  const link=a("Consultar información ↗",WHATSAPP,"btn primary");link.target="_blank";link.rel="noopener noreferrer";return link;
 }
 async function books(){
- title("Mis libros","Tu biblioteca digital: títulos que puedes explorar y lecturas autorizadas.");
- const list=store.books.filter(x=>x.status==="published"),mine=list.filter(b=>hasBook(ctx,store,b));
- root.append(metrics([
-  ["Libros disponibles",list.length,"Títulos en el catálogo","▤"],
-  ["Mi biblioteca",mine.length,"Con acceso autorizado","✓"],
-  ["Por descubrir",list.length-mine.length,"Libros no asignados","✧"],
-  ["Lecturas terminadas","—","Seguimiento pendiente","◉"],
- ]));
- if(!list.length){
-  block("Mi biblioteca",empty("Tu biblioteca está en preparación","Los libros de Guadalupe aparecerán aquí cuando se publiquen y se asignen los accesos correspondientes."));
-  return;
+ title("Mi biblioteca digital","Historias y lecturas para acompañar tu proceso de transformación.");
+ const list=store.books.filter(x=>x.status==="published"),mine=list.filter(b=>hasBook(ctx,store,b)),ready=mine.filter(b=>b.media_path);
+ const banner=el("section","nh-library-banner glass"),art=el("img");art.src="/images/nicteha-libros-guadalupe.webp";art.alt="Biblioteca Nicté Ha";art.onerror=()=>{art.onerror=null;art.src="/images/guadalupe-hero.webp"};void applyCatalogCover(art,"libros");
+ const intro=el("div","nh-library-banner-copy");intro.append(el("span","kicker","TU ESPACIO DE LECTURA"),el("h2","","Cada historia abre un nuevo camino"),el("p","","Descubre las lecturas de Guadalupe y vuelve a tus libros cuando quieras."));banner.append(art,intro);root.append(banner);
+ const stats=metrics([["Colección",list.length,"Títulos publicados","▤"],["Mis libros",mine.length,"Accesos autorizados","✓"],["Listos para leer",ready.length,"Archivos disponibles","◉"],["Por descubrir",list.length-mine.length,"Requieren acceso","✧"]]);stats.classList.add("nh-learning-stats");root.append(stats);
+ const controls=el("div","nh-library-controls"),search=el("input"),filter=el("select"),results=el("div");
+ search.type="search";search.placeholder="Buscar por título o autor";search.setAttribute("aria-label","Buscar libros");
+ filter.setAttribute("aria-label","Filtrar colección");
+ for(const [value,label] of [["all","Todos los libros"],["mine","Mi biblioteca"],["discover","Por descubrir"]]){const opt=el("option","",label);opt.value=value;filter.append(opt)}
+ controls.append(search,filter);root.append(controls);
+ const normalize=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ function renderBook(b){
+  const own=hasBook(ctx,store,b),article=el("article","media-card glass nh-library-card"),cover=el("div","nh-library-cover"),copy=el("div","media-copy");
+  const typography=el("div","nh-library-cover-title");typography.append(el("span","","ACADEMIA NICTÉ HA"),el("strong","",b.title),el("small","",b.author||"Guadalupe Gómez Pezuela"));cover.append(typography);
+  if(b.cover_url){try{const u=new URL(b.cover_url,location.origin);if(u.origin===location.origin||u.origin===new URL(API_URL).origin&&u.pathname.startsWith("/storage/v1/object/public/")){const img=el("img");img.alt="Portada de "+b.title;img.loading="lazy";img.onerror=()=>img.remove();img.src=u.href;cover.append(img)}}catch{}}
+  copy.append(el("span","kicker",b.author||"Guadalupe Gómez Pezuela"),el("strong","",b.title),el("p","",b.description||""));
+  const line=el("div","nh-library-actions");
+  if(own&&b.media_path){line.append(pill("Listo para leer","active"));const open=el("button","btn primary","Leer libro ↗");open.type="button";open.onclick=async()=>{open.disabled=true;const tab=window.open("about:blank","_blank");if(tab)tab.opener=null;try{const url=await secureMedia(b.media_path);if(tab)tab.location.href=url;else location.assign(url)}catch(e){if(tab)tab.close();note(e.message,"error")}finally{open.disabled=false}};line.append(open)}
+  else if(own)line.append(pill("Asignado · archivo pendiente","active"));
+  else line.append(pill("Requiere acceso","locked"),externalConsult());
+  copy.append(line);article.append(cover,copy);return article;
  }
- const grid=el("div","media-row");
- for(const b of list){
-  const mineBook=hasBook(ctx,store,b),article=el("article","media-card glass"),cover=el("div","book-cover");
-  cover.append(el("span","book-title",b.title));
-  const copy=el("div","media-copy");
-  copy.append(el("span","kicker",b.author||"Guadalupe Gómez Pezuela"),
-    el("strong","",b.title),el("p","",b.description));
-  const line=el("div","media-actions");
-  if(mineBook&&b.media_path){
-   const open=el("button","","Abrir libro ↗");open.addEventListener("click",async()=>{
-    open.disabled=true;try{const url=await secureMedia(b.media_path);const anchor=a("","");anchor.href=url;anchor.target="_blank";anchor.rel="noopener noreferrer";document.body.append(anchor);anchor.click();anchor.remove()}
-    catch(err){note(err.message,"error")}finally{open.disabled=false}
-   });
-   line.append(pill("En mi biblioteca","active"),open);
-  }else if(mineBook)line.append(pill("Asignado, archivo pendiente","active"));
-  else line.append(pill("Sin acceso","locked"),externalConsult());
-  copy.append(line);article.append(cover,copy);grid.append(article);
+ function paint(){
+  const q=normalize(search.value),selected=filter.value,visible=list.filter(b=>(selected==="all"||(selected==="mine"?hasBook(ctx,store,b):!hasBook(ctx,store,b)))&&normalize(b.title+" "+(b.author||"")).includes(q));
+  results.replaceChildren();
+  if(!visible.length){results.append(empty(list.length?"No encontramos libros":"Tu biblioteca está en preparación",list.length?"Prueba otra búsqueda o filtro.":"Los títulos aparecerán cuando Guadalupe los publique."));return}
+  const grid=el("div","nh-library-grid");for(const b of visible)grid.append(renderBook(b));results.append(grid);
  }
- block("Colección de libros",grid);
+ search.addEventListener("input",paint);filter.addEventListener("change",paint);paint();block("Explora la colección",results);
 }
 async function community(){
  title("Mi comunidad","Un lugar para compartir reflexiones y participar en nuevas conversaciones.");
