@@ -667,6 +667,7 @@ function progress(){
 }
 async function lesson(){
  const id=new URLSearchParams(location.search).get("course");
+ if(id==="d65ab407-60dd-48ec-a372-8f953a7a5181"&&new URLSearchParams(location.search).get("legacy")!=="1"){location.replace("./faro-preview.html?chapter=1");return;}
  const c=store.courses.find(x=>x.id===id);
  if(!c||!ctx.isAdmin&&!enrolled(ctx,store,c)){
   title("No tienes acceso a este curso","Solicita una matrícula válida para consultar sus lecciones.");
