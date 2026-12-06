@@ -619,36 +619,44 @@ function externalConsult(label="Consultar información ↗"){
 }
 const originalBooks=new Set(["f5d13ef5-4e41-4d12-8ddc-8c2107a91a01","f5d13ef5-4e41-4d12-8ddc-8c2107a91a02"]);
 async function openOriginalBook(b){
- const dialog=document.createElement("dialog");dialog.setAttribute("aria-label",b.title);
- dialog.style.cssText="width:min(96vw,1200px);max-width:96vw;height:94vh;max-height:94vh;border:1px solid #d5c6a6;border-radius:18px;background:#faf8f2;color:#173f39;padding:16px;overflow:auto";
- const head=el("div","section-title"),close=el("button","btn","Cerrar lector"),label=el("h2","",b.title);
- close.onclick=()=>dialog.close();head.append(label,close);
- const stage=el("div"),controls=el("div","section-title"),prev=el("button","btn","Anterior"),next=el("button","btn","Siguiente"),info=el("span","","Cargando…");
- stage.style.cssText="display:flex;justify-content:center;align-items:flex-start;gap:8px;min-height:50vh";
- const zoom=el("button","btn","Ampliar"),full=el("button","btn","Pantalla completa");
- let enlarged=false;zoom.onclick=()=>{enlarged=!enlarged;stage.style.minWidth=enlarged?"135%":"";zoom.textContent=enlarged?"Reducir":"Ampliar"};
- full.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else dialog.requestFullscreen?.()};
- controls.append(prev,info,next,zoom,full);dialog.append(head,controls,stage);document.body.append(dialog);
- let page=1,total=b.id.endsWith("01")?84:67,seq=0,closed=false;
+ const dialog=document.createElement("dialog");dialog.className="nh-reader";dialog.setAttribute("aria-label",b.title);
+ const head=el("header","nh-reader-head"),brand=el("div","nh-reader-brand"),logo=el("img"),names=el("div"),close=el("button","nh-reader-btn","Cerrar");
+ logo.src="../images/academia-nicte-ha-logo.webp";logo.alt="Academia Nicté Ha";names.append(el("small","","BIBLIOTECA DIGITAL"),el("h2","",b.title));brand.append(logo,names);close.onclick=()=>dialog.close();head.append(brand,close);
+ const stage=el("div","nh-reader-stage"),spread=el("div","nh-reader-spread"),status=el("div","nh-reader-status");status.setAttribute("role","status");stage.append(spread,status);
+ const nav=el("footer","nh-reader-footer"),progress=el("div","nh-reader-progress"),track=el("progress"),info=el("span","","Cargando…"),tools=el("div","nh-reader-tools"),prev=el("button","nh-reader-btn","‹ Anterior"),next=el("button","nh-reader-btn","Siguiente ›"),zoom=el("button","nh-reader-btn","Ampliar"),full=el("button","nh-reader-btn","Pantalla completa"),mark=el("button","nh-reader-btn","Guardar marcador"),goMark=el("button","nh-reader-btn","Ir al marcador"),jump=el("input","nh-reader-jump"),jumpLabel=el("label","","Página ");
+ jump.type="number";jump.min="1";jump.step="1";jump.setAttribute("aria-label","Ir a página");jumpLabel.append(jump);track.max=100;track.value=0;track.setAttribute("aria-label","Progreso de lectura");progress.append(track,info);tools.append(prev,jumpLabel,next,zoom,mark,goMark,full);nav.append(progress,tools);dialog.append(head,stage,nav);document.body.append(dialog);
+ let page=1,total=b.id.endsWith("01")?84:67,seq=0,closed=false,enlarged=false,markPage=0,busy=false;
  const key="nicteha-book:"+ctx.user.id+":"+b.id;
- try{page=Math.min(total,Math.max(1,Number(localStorage.getItem(key))||1))}catch{}
- const mobile=()=>matchMedia("(max-width:760px)").matches;
+ try{page=Math.min(total,Math.max(1,Number(localStorage.getItem(key))||1));markPage=Number(localStorage.getItem(key+":bookmark"))||0}catch{}
+ const media=matchMedia("(max-width:760px)"),mobile=()=>media.matches;
+ function syncMark(){mark.textContent=markPage===page?"Marcador guardado":"Guardar marcador";goMark.disabled=!(markPage>=1&&markPage<=total);goMark.textContent=markPage?"Ir a pág. "+markPage:"Ir al marcador"}
+ mark.onclick=()=>{markPage=page;try{localStorage.setItem(key+":bookmark",String(page))}catch{}syncMark()};
+ goMark.onclick=()=>{if(markPage){page=markPage;void render()}};
+ zoom.onclick=()=>{enlarged=!enlarged;dialog.classList.toggle("is-zoomed",enlarged);zoom.textContent=enlarged?"Reducir":"Ampliar"};
+ full.onclick=async()=>{try{if(document.fullscreenElement===dialog)await document.exitFullscreen();else if(dialog.requestFullscreen)await dialog.requestFullscreen()}catch{status.textContent="Pantalla completa no disponible."}};
  async function render(){
-  const ticket=++seq;prev.disabled=next.disabled=true;stage.replaceChildren(el("p","","Cargando páginas…"));
+  const ticket=++seq;busy=true;prev.disabled=next.disabled=true;mark.disabled=true;status.textContent="Preparando páginas…";spread.setAttribute("aria-busy","true");
   try{
    const token=await accessToken();
    const res=await fetch("https://ylvwfmcbbfaaeyadndhn.supabase.co/functions/v1/nicteha-book-reader",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({bookId:b.id,page})});
    if(!res.ok)throw Error(res.status===403?"No tienes autorización vigente para este libro.":"No fue posible cargar las páginas.");
-   const data=await res.json();if(closed||ticket!==seq)return;total=data.total;stage.replaceChildren();
-   for(const item of data.pages.slice(0,mobile()?1:2)){const img=el("img");img.alt="Página "+item.page;img.style.cssText="width:"+((mobile()||data.pages.length===1)?"min(100%,680px)":"49%")+";height:auto;max-height:76vh;object-fit:contain";img.src=item.url;stage.append(img)}
-   info.textContent=page+" / "+total+" · "+Math.round(Math.min(total,page+(mobile()?0:1))*100/total)+"%";
+   const data=await res.json();if(closed||ticket!==seq)return;total=data.total;
+   const items=data.pages.slice(0,mobile()?1:2);
+   const leaves=await Promise.all(items.map(item=>new Promise((resolve,reject)=>{const leaf=el("div","nh-reader-leaf"),img=el("img");img.alt="Página "+item.page;img.draggable=false;img.onload=()=>resolve(leaf);img.onerror=()=>reject(Error("No se pudo cargar una página. Intenta nuevamente."));leaf.append(img);img.src=item.url})));
+   if(closed||ticket!==seq)return;
+   spread.classList.toggle("is-single",leaves.length===1);spread.replaceChildren(...leaves);spread.classList.remove("turn");void spread.offsetWidth;spread.classList.add("turn");stage.scrollTop=0;status.textContent="";
+   const last=Math.min(total,page+leaves.length-1),pct=Math.round(last*100/total);track.value=pct;info.textContent=(last===page?"Página "+page:"Páginas "+page+"–"+last)+" de "+total+" · "+pct+"%";jump.max=String(total);jump.value=String(page);
    try{localStorage.setItem(key,String(page))}catch{}
-   prev.disabled=page===1;next.disabled=page+(mobile()?1:2)>total;
-  }catch(e){if(!closed&&ticket===seq){stage.replaceChildren(el("p","",e.message));const retry=el("button","btn","Reintentar");retry.onclick=render;stage.append(retry)}}
+   prev.disabled=page===1;next.disabled=last>=total;mark.disabled=false;syncMark();
+  }catch(e){if(!closed&&ticket===seq){spread.replaceChildren();status.replaceChildren(el("p","",e.message));const retry=el("button","nh-reader-btn","Reintentar");retry.onclick=render;status.append(retry)}}finally{if(ticket===seq){busy=false;spread.setAttribute("aria-busy","false")}}
  }
  prev.onclick=()=>{page=Math.max(1,page-(mobile()?1:2));void render()};next.onclick=()=>{page=Math.min(total,page+(mobile()?1:2));void render()};
- dialog.addEventListener("keydown",e=>{if(e.key==="ArrowRight"&&!next.disabled)next.click();if(e.key==="ArrowLeft"&&!prev.disabled)prev.click()});
- dialog.addEventListener("close",()=>{closed=true;seq++;dialog.remove()},{once:true});dialog.showModal();void render();
+ function jumpTo(){const n=Number(jump.value);if(Number.isInteger(n)&&n>=1&&n<=total){page=n;void render()}else jump.value=String(page)}
+ jump.addEventListener("change",jumpTo);jump.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();jump.blur()}});
+ dialog.addEventListener("keydown",e=>{if(e.target===jump||busy)return;if(e.key==="ArrowRight"&&!next.disabled){e.preventDefault();next.click()}if(e.key==="ArrowLeft"&&!prev.disabled){e.preventDefault();prev.click()}});
+ let touch=0;stage.addEventListener("touchstart",e=>{touch=e.touches[0].clientX},{passive:true});stage.addEventListener("touchend",e=>{if(enlarged||busy)return;const dx=e.changedTouches[0].clientX-touch;if(dx<-65&&!next.disabled)next.click();if(dx>65&&!prev.disabled)prev.click()},{passive:true});
+ const onResize=()=>void render();media.addEventListener("change",onResize);
+ dialog.addEventListener("close",()=>{closed=true;seq++;media.removeEventListener("change",onResize);if(document.fullscreenElement===dialog)document.exitFullscreen?.();dialog.remove()},{once:true});syncMark();dialog.showModal();void render();
 }
 
 async function books(){
