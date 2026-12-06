@@ -216,3 +216,50 @@ Observa el video y responde a tu ritmo:
 Abrir con una pregunta centrada en recursos: ¿Qué aprendizaje de tu trayectoria te acompaña hoy? Presentar el video y explicar que la línea de vida es una herramienta de reflexión, no de tratamiento ni exploración traumática. Guiar cuatro pasos: seleccionar momentos seguros, reconocer aprendizajes, identificar recursos y elegir una acción presente. No exigir fechas exactas, detalles íntimos, perdón, reconciliación ni exposición grupal. Ofrecer la opción de trabajar únicamente con el presente, pausar u omitir preguntas. Ante malestar intenso, detener el ejercicio y orientar hacia apoyo profesional. Evaluar que se identifique un recurso y una acción posible, sin calificar vivencias personales.
 
 **Mensaje de cierre:** Tu historia merece respeto. No tienes que justificar lo que te hizo daño ni resolver todo en este momento. Puedes reconocer lo que has aprendido, cuidar tus necesidades presentes y elegir un paso posible hacia la vida que deseas construir.
+
+---
+
+## Capítulo 7. El poder de poner límites
+
+Duración audiovisual: 7:29. Trabajo sugerido: 50 minutos.
+
+### Manual de la participante
+
+Poner límites significa reconocer lo que necesitamos para cuidar nuestro tiempo, energía, espacio, privacidad y bienestar. No es una manera de controlar a otras personas ni una obligación de obtener su aprobación. Podemos expresar lo que estamos dispuestas a ofrecer, lo que no podemos asumir y las acciones que dependen de nosotras. Sentir culpa o incomodidad al establecer un límite no significa necesariamente que sea incorrecto. Las circunstancias y la seguridad importan: ante amenazas, violencia o dependencia, no se exige confrontar a nadie; puede ser más adecuado buscar apoyo y planificar una alternativa segura.
+
+**Objetivo:** Identificar necesidades y límites personales, comunicar una petición o negativa de forma clara y respetuosa, y elegir una acción viable para sostenerla.
+
+**Conceptos:**
+
+- Límite personal: decisión sobre lo que acepto, ofrezco o necesito proteger.
+- Asertividad: expresar necesidades y decisiones con claridad y respeto.
+- Petición: solicitud que la otra persona puede aceptar o rechazar.
+- Acuerdo: compromiso construido de manera voluntaria entre las partes.
+- Sostenimiento del límite: acción propia, proporcionada y viable que permite cuidar lo expresado.
+
+### Actividad: Mi frontera sagrada
+
+Observa el video y responde a tu ritmo. Como preparación, identifica tus límites en seis dimensiones: tiempo, energía, espacio personal, emociones, privacidad y decisiones. Valora de 1 a 10 cuánto sientes que tus límites son respetados en cada dimensión. La valoración es orientativa y no es una evaluación psicológica.
+
+1. Elige una situación cotidiana en la que quieras cuidar tu tiempo, energía, espacio o bienestar. ¿Qué está ocurriendo?
+2. ¿Qué necesidad o valor deseas proteger?
+3. ¿Qué estás dispuesta a ofrecer y qué no puedes o no deseas asumir?
+4. Redacta un límite breve en primera persona, claro y respetuoso.
+5. Si la otra persona no está de acuerdo, ¿qué acción propia y viable puedes tomar para sostenerlo?
+6. ¿Qué apoyos o condiciones de seguridad necesitas antes de practicarlo?
+
+**Ejemplo de aplicación:**
+
+- Situación: Me solicitan una tarea adicional fuera del horario acordado.
+- Necesidad: Descanso y tiempo personal.
+- Límite: Hoy no puedo asumir otra tarea. Puedo revisarla mañana en mi horario.
+- Acción propia: Cerrar mi jornada a la hora acordada, salvo una obligación previamente pactada o una emergencia real.
+- Revisión: Observar cómo me sentí y si necesito acordar prioridades con anticipación.
+
+**Compromiso:** Durante los próximos siete días elegir una situación de bajo riesgo y practicar un límite viable, o ensayarlo en privado si todavía no es seguro comunicarlo. Registrar qué ocurrió, cómo te sentiste y qué ajustarías. No es obligatorio confrontar a otra persona.
+
+### Guía de Guadalupe
+
+Abrir con la pregunta: ¿Qué necesitas proteger para estar bien contigo misma? Diferenciar límite, petición, acuerdo y control. Guiar cinco pasos: reconocer la necesidad, definir lo aceptable, comunicar en primera persona, elegir una acción propia y revisar el resultado. Usar ejemplos cotidianos y ofrecer ensayo voluntario. No presentar la culpa como prueba de manipulación ni exigir confrontaciones, rupturas o revelaciones íntimas. Ante violencia, amenazas o coerción, priorizar seguridad y apoyo especializado. Evaluar claridad, respeto y viabilidad del límite, no la reacción de terceros.
+
+**Mensaje de cierre:** Poner un límite no significa dejar de querer a los demás. Significa reconocer que tus necesidades también merecen espacio. Puedes expresar tus decisiones con respeto y cuidar aquello que depende de ti, sin exigir que todos estén de acuerdo. Tu bienestar forma parte de tu camino.
