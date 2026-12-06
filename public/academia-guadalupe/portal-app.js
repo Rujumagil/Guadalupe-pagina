@@ -1,3 +1,4 @@
+import {applyWelcomeImage,visualManager} from "./portal-visual.js";
 import {
  make as el, note, shortDate, accessToken, hasSession, captureLink, identity, logOut,
  get,add,patch,updatePassword,data as loadData,enrolled,hasBook,hasCommunity,courseDetail,secureMedia,uploadLegadoPhoto,signedLegadoPhoto
@@ -181,7 +182,7 @@ async function home(){
  const heading=el("h1","","Comencemos con tu");
  heading.append(el("em","","transformación"));
  copy.append(heading,el("div","nh-welcome-rule"),el("p","","Un espacio para reconectar contigo, expandir tu potencial y construir una vida con sentido, libertad y legado."));
- feature.append(copy);root.append(feature);
+ feature.append(copy);root.append(feature);await applyWelcomeImage(feature);
  const welcomeActions=el("div","nh-welcome-actions");
  welcomeActions.append(a(mine.length?"Continuar donde me quedé →":"Explorar cursos →",mine.length?"./mi-curso.html":"./cursos.html","btn primary"),a("Mi progreso","./progreso.html","btn"));
  root.append(welcomeActions);
@@ -871,7 +872,7 @@ async function admin(){
   a("Abrir editor de cursos →","./aula.html","btn primary"));
  d.append(el("span","kicker","CONTENIDO Y COMUNIDAD"),el("h2","","Libros y publicaciones"),
   el("p","","Agrega libros a tu catálogo y comparte mensajes con tu comunidad desde este panel."));
- access.append(c,d);root.append(access);
+ access.append(c,d);root.append(access);root.append(visualManager());
  const legacyNotice=el("section","panel glass");
  legacyNotice.append(el("span","kicker","INTEGRACIÓN DE CONTENIDO ORIGINAL"),el("h2","","Colecciones históricas de Guadalupe"),el("p","","Legado, La Mujer del Faro, libros, audiolibros e IXCHEL siguen registrados en el proyecto académico original. Esta administración todavía usa el catálogo nuevo; no vuelvas a crear estos materiales para evitar duplicados. La conexión segura y la verificación de permisos están pendientes."));
  root.append(legacyNotice);
