@@ -2,8 +2,14 @@ import {renderMail} from "./academic-templates.mjs";
 const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 Deno.serve(async req=>{
  if(req.method!=="POST")return reply(405,{error:"method"});
- const service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
- if(!service||req.headers.get("Authorization")!=="Bearer "+service)return reply(403,{error:"forbidden"});
+ const secret=Deno.env.get("GGP_MAIL_PREVIEW_TOKEN");
+ if(!secret||secret.length<32)return reply(503,{error:"preview_not_configured"});
+ const supplied=req.headers.get("x-ggp-preview-token")||"";
+ const enc=new TextEncoder();
+ const a=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(secret)));
+ const b=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(supplied)));
+ let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];
+ if(diff!==0)return reply(403,{error:"forbidden"});
  const body=await req.json().catch(()=>null);
  if(body?.action!=="send_preview")return reply(400,{error:"action"});
  const key=Deno.env.get("GGP_COMPAS_MAIL_API_KEY");
