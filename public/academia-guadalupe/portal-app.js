@@ -48,7 +48,7 @@ function learnerProgress(course){
  const done=lessons.filter(id=>store.progress.some(p=>p.lesson_id===id&&p.student_id===ctx.user.id)).length;
  return {all:lessons.length,done,pct:lessons.length?Math.round(done*100/lessons.length):0};
 }
-function lessonLink(courseId,lessonId){return "./leccion.html?course="+encodeURIComponent(courseId)+(lessonId?"&lesson="+encodeURIComponent(lessonId):"")}
+function lessonLink(courseId,lessonId){return "./leccion.html?course="+encodeURIComponent(courseId)+(lessonId?"&lesson="+encodeURIComponent(lessonId):"")+(new URLSearchParams(location.search).get("faro_preview")==="1"?"&faro_preview=1":"")}
 function lessonSection(content,heading){
  const lines=String(content||"").split(/\r?\n/).map(x=>x.trim());
  const start=lines.indexOf(heading);
@@ -634,14 +634,15 @@ async function lesson(){
  }
  title(c.title,c.summary,a("Revisar mi libro →","./cuaderno.html","btn"));
  const d=await courseDetail(c.id);
+ if(d.faroPreview)root.append(el("p","message","Vista previa del nuevo temario. El cuaderno y las constancias están deshabilitados aquí para proteger tus registros anteriores."));
  if(!d.lessons.length){root.append(empty("Curso en preparación","Todavía no hay lecciones para consultar."));return}
  const qs=new URLSearchParams(location.search),lessonId=qs.get("lesson");
  const current=d.lessons.find(l=>l.id===lessonId)||d.lessons[0];
  const isMujerManual=c.slug==="la-mujer-del-faro"&&String(current.content||"").startsWith("MANUAL DE ACTIVIDADES");
  const currentModule=d.modules.find(m=>m.id===current.module_id);
  const currentIndex=d.lessons.findIndex(l=>l.id===current.id);
- const isMujerFinal=c.slug==="la-mujer-del-faro"&&currentIndex===d.lessons.length-1;
- const canUseWorkbook=!ctx.isAdmin||enrolled(ctx,store,c);
+ const isMujerFinal=c.slug==="la-mujer-del-faro"&&(d.faroPreview?current.id==="64ad5d9d-930d-4f61-b297-dd0670a4eaaa":currentIndex===d.lessons.length-1);
+ const canUseWorkbook=!d.faroPreview&&(!ctx.isAdmin||enrolled(ctx,store,c));
  let workbookEntries=[];
  if(canUseWorkbook){
   try{workbookEntries=await get("ggp_academy_workbook_entries","id,lesson_id,response,status,updated_at",{course_id:"eq."+c.id,student_id:"eq."+ctx.user.id,limit:"1000"})}
@@ -707,7 +708,7 @@ async function lesson(){
    const entry=entryFor(l.id);
    const mark=entry?.status==="completed"?" ✓":entry?.status==="draft"?" · Borrador":"";
    const b=el("button",(l.id===current.id?"active":""),l.title+mark);
-   b.addEventListener("click",()=>{location.href="./leccion.html?course="+encodeURIComponent(c.id)+"&lesson="+encodeURIComponent(l.id)});
+   b.addEventListener("click",()=>{location.href=lessonLink(c.id,l.id)});
    sidebar.append(b);
   }
  }
@@ -722,9 +723,9 @@ async function lesson(){
   content.append(intro);
  }
  content.append(el("span","kicker","ACTIVIDAD "+(currentIndex+1)+" DE "+d.lessons.length),el("h2","",current.title));
- const faroChapter=c.slug==="la-mujer-del-faro"?FARO_VIDEO_BY_LESSON[current.id]:null;
+ const faroChapter=d.faroPreview?current.faroChapter?.n:null;
  if(faroChapter)content.append(faroVideoPanel(faroChapter,c.id,enrolled(ctx,store,c)));
- content.append(isMujerManual?renderManualLesson(current.content,manualActivityPrompts(current.content).length>0):el("p","lesson-body",current.content||"Contenido en preparación."));
+ if(current.faroChapter){const ch=current.faroChapter,manual=el("section","lesson-body");manual.append(el("h3","","Objetivo de aprendizaje"),el("p","",ch.objective),el("h3","","Manual de aprendizaje"),el("p","",ch.intro),el("h3","","Conceptos fundamentales"));for(const concept of ch.concepts)manual.append(el("p","",concept));manual.append(el("h3","",ch.activity));for(const prompt of ch.prompts)manual.append(el("p","",prompt));manual.append(el("h3","","Compromiso personal"),el("p","",ch.commitment));content.append(manual)}else content.append(isMujerManual?renderManualLesson(current.content,manualActivityPrompts(current.content).length>0):el("p","lesson-body",current.content||"Contenido en preparación."));
  if(isMujerManual&&!faroChapter)content.append(el("div","mujer-media-pending","Los videos y audios de esta sesión se incorporarán cuando estén listos. Puedes comenzar ahora con la lectura y las actividades del manual."));
  if(current.media_path){
   const open=el("button","btn","Abrir material privado ↗");
