@@ -37,3 +37,17 @@ test("Courses, lessons, matriculation and progress all implemented",()=>{
  }
  assert.match(migration,/enable row level security/);
 });
+
+test("Public Faro syllabus matches the four official sessions",()=>{
+ const detail=readFileSync("app/academia/programas/la-mujer-del-faro/page.tsx","utf8");
+ const officialFaro=file("official-curricula.js").split('slug:"el-legado-que-trasciende"')[0];
+ const extract=(source,name,topics)=>[...source.matchAll(new RegExp(String.raw`\{\s*${name}:\s*("[^"]+"),\s*${topics}:\s*(\[[^\]]+\])\s*\}`,"g"))]
+  .map(([,title,lessons])=>[JSON.parse(title),JSON.parse(lessons)]);
+ const sessions=extract(officialFaro,"title","lessons");
+ assert.equal(sessions.length,4);
+ assert.deepEqual(extract(detail,"name","topics"),sessions);
+ assert.match(detail,/Consultar disponibilidad/);
+ assert.match(detail,/href="#temario"/);
+ assert.match(detail,/id="temario"/);
+ assert.match(detail,/href="\/academia-guadalupe\/"/);
+});

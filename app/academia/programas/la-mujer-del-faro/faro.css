@@ -1,0 +1,135 @@
+.nh-faro {
+  --faro-ink: #173e36;
+  --faro-muted: #415d54;
+  --faro-gold-ink: #735824;
+  --faro-line: #d8e2da;
+  background: #fdfcf9;
+  color: var(--faro-ink);
+}
+.nh-faro .nh-faro-header { justify-content: space-between; }
+.nh-faro .nh-header-campus { min-height: 44px; align-items: center; }
+.nh-faro-hero {
+  background: linear-gradient(125deg, #faf6ed 0%, #fdfcf9 55%, #e8f0ea 100%);
+  padding: 20px 0 clamp(42px, 7vw, 88px);
+}
+.nh-faro-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--faro-ink);
+  font-weight: 700;
+  font-size: .86rem;
+  text-underline-offset: .25em;
+}
+.nh-faro-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  align-items: center;
+  gap: clamp(28px, 7vw, 104px);
+  margin-top: clamp(12px, 3vw, 40px);
+}
+.nh-faro h1 {
+  font-size: clamp(2.95rem, 7vw, 6rem);
+  line-height: .98;
+  margin: 10px 0 16px;
+  max-width: 11ch;
+}
+.nh-faro .nh-faro-kicker {
+  color: var(--faro-gold-ink);
+  font-size: .75rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 0;
+}
+.nh-faro .nh-faro-lead {
+  color: var(--faro-muted);
+  font-size: clamp(1.09rem, 1.7vw, 1.27rem);
+  line-height: 1.55;
+  max-width: 42ch;
+  margin: 0;
+}
+.nh-faro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  padding: 0;
+  margin: 20px 0 0;
+  list-style: none;
+  font-size: .88rem;
+  color: var(--faro-ink);
+}
+.nh-faro-facts li { display: inline-flex; align-items: center; gap: 14px; }
+.nh-faro-facts li + li::before { content: ""; width: 4px; height: 4px; background: #897044; border-radius: 50%; }
+.nh-faro-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.nh-faro .nh-faro-actions .btn { min-height: 46px; text-align: center; text-decoration: none; }
+.nh-faro .nh-faro-primary { background: #225246; color: #fff; border-color: transparent; }
+.nh-faro .nh-faro-primary:hover { background: #163d34; color: #fff; }
+.nh-faro-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(52vw, 500px);
+  object-fit: contain;
+  border-radius: 16px;
+  border: 1px solid var(--faro-line);
+  background: #edf0e9;
+  box-shadow: 0 18px 44px rgb(23 62 54 / 12%);
+}
+.nh-faro-section { padding-block: clamp(42px, 7vw, 89px); }
+.nh-faro h2 { font-size: clamp(2.05rem, 4vw, 3.45rem); margin: 8px 0 12px; }
+.nh-faro-section-intro p:not(.nh-faro-kicker) { max-width: 57ch; color: var(--faro-muted); margin: 0; }
+.nh-faro-outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; list-style: none; padding: 0; margin: 25px 0 0; }
+.nh-faro-outcomes > li { padding: clamp(17px, 3vw, 27px); background: #fff; border: 1px solid var(--faro-line); border-top: 3px solid #a58b54; border-radius: 12px; }
+.nh-faro-outcomes h3 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); margin: 0 0 8px; }
+.nh-faro-outcomes p { color: var(--faro-muted); line-height: 1.55; margin: 0; }
+.nh-faro-curriculum { background: #edf3ee; scroll-margin-top: 105px; }
+.nh-faro-syllabus-grid { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(22px, 5vw, 72px); }
+.nh-faro-sessions { display: grid; gap: 10px; }
+.nh-faro-sessions details { min-width: 0; border: 1px solid var(--faro-line); border-radius: 12px; background: #fff; }
+.nh-faro-sessions summary {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 20px;
+  gap: 12px;
+  list-style: none;
+  align-items: center;
+  padding: 13px;
+  cursor: pointer;
+}
+.nh-faro-sessions summary::-webkit-details-marker { display: none; }
+.nh-faro-sessions summary small { display: block; font-size: .76rem; color: var(--faro-muted); }
+.nh-faro-sessions summary strong { display: block; font-size: 1rem; line-height: 1.35; margin-top: 3px; }
+.nh-faro-session-number { display: grid; place-items: center; min-height: 37px; border-radius: 8px; background: #f3ecde; color: var(--faro-gold-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+.nh-faro-sessions details[open] .nh-faro-chevron { transform: rotate(180deg); }
+.nh-faro-sessions details ul { margin: 0; padding: 2px 18px 16px 80px; color: var(--faro-muted); font-size: .92rem; line-height: 1.6; overflow-wrap: anywhere; }
+.nh-faro-sessions li + li { margin-top: 5px; }
+.nh-faro-guide { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); align-items: center; gap: clamp(18px, 5vw, 54px); }
+.nh-faro-guide picture { display: block; max-width: 340px; }
+.nh-faro-guide img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 34%; border-radius: 14px; }
+.nh-faro-guide .nh-faro-back { margin-top: 7px; }
+.nh-faro-close { background: #173e36; color: #fff; padding: clamp(31px, 5vw, 53px) 0; }
+.nh-faro-close-grid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 17px 25px; }
+.nh-faro-close .nh-faro-actions { margin-top: 0; }
+.nh-faro .nh-faro-close h2 { color: #fff; margin-top: 0; }
+.nh-faro-close p { color: #e3efe7; margin: 0; max-width: 53ch; }
+.nh-faro .nh-faro-close .nh-faro-primary { background: #e6cf9a; color: #173e36; }
+.nh-faro .nh-faro-close .nh-faro-primary:hover { background: #f3e3bd; }
+.nh-faro-student { display: inline-flex; min-height: 44px; align-items: center; color: #fff; font-weight: 700; text-underline-offset: .25em; }
+.nh-faro .nh-faro-close a:focus-visible { outline-color: #f4e4c2; }
+@media (max-width: 800px) {
+  .nh-faro-hero-grid, .nh-faro-syllabus-grid { grid-template-columns: minmax(0, 1fr); }
+  .nh-faro-cover { max-height: 330px; max-width: 530px; }
+}
+@media (max-width: 600px) {
+  .nh-faro-cover { max-height: 260px; }
+  .nh-faro-outcomes, .nh-faro-guide { grid-template-columns: minmax(0, 1fr); }
+  .nh-faro-guide picture { max-width: 240px; }
+  .nh-faro-sessions details ul { padding-left: 60px; }
+  .nh-faro-sessions summary { grid-template-columns: 33px minmax(0, 1fr) 18px; gap: 9px; }
+}
+@media (max-width: 400px) {
+  .nh-faro-actions .btn { width: 100%; }
+  .nh-faro .nh-faro-header .nh-header-campus { margin-left: 0; }
+}
