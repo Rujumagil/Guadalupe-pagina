@@ -1,6 +1,6 @@
 import {make as el,get,add,accessToken} from "./portal-core.js";
 import {API_URL,PUBLISHABLE_KEY} from "./config.js";
-const bucket="ggp-academy-visual",fallback="../images/nicteha-mujer-del-faro.png";
+const bucket="ggp-academy-visual",fallback="/images/nicteha-mujer-del-faro.png";
 const valid=p=>typeof p==="string"&&/^welcome\/[a-f0-9-]{36}\.webp$/.test(p);
 const url=p=>valid(p)?API_URL+"/storage/v1/object/public/"+bucket+"/"+p:fallback;
 async function history(){return get("ggp_academy_visual_images","id,storage_path,created_at,starts_at,ends_at",{slot:"eq.welcome",order:"created_at.desc,id.desc",limit:"100"})}
@@ -29,7 +29,7 @@ async function upload(blob){
 export function visualManager(){
  const section=el("section","panel glass");section.id="gestion-visual";
  section.append(el("span","kicker","IDENTIDAD VISUAL"),el("h2","","Gestión visual"),el("p","","Banner de bienvenida · 2400 × 720 px. Solo imágenes decorativas, nunca documentos privados."));
- const current=el("img");current.alt="Banner activo";current.src=fallback;current.style.cssText="display:block;width:100%;aspect-ratio:10/3;object-fit:cover;border-radius:12px";
+ const current=el("img");current.alt="Banner activo";current.src=fallback;current.onerror=()=>{if(current.getAttribute("src")!=="/images/guadalupe-trayectoria.webp")current.src="/images/guadalupe-trayectoria.webp";else{current.hidden=true;message.textContent="No se pudo cargar el banner activo."}};current.style.cssText="display:block;width:100%;aspect-ratio:10/3;object-fit:cover;border-radius:12px";
  const preview=el("img");preview.alt="Vista previa del recorte";preview.hidden=true;preview.style.cssText="width:100%;aspect-ratio:10/3;object-fit:cover;border-radius:12px";
  const form=el("form","form-grid"),input=el("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";
  const date=el("input");date.type="datetime-local";const end=el("input");end.type="datetime-local";
@@ -38,7 +38,8 @@ export function visualManager(){
  const restore=el("button","btn","Restaurar imagen original");restore.type="button";restore.disabled=true;
  const message=el("p","");message.setAttribute("role","status");const list=el("div","list-rows");
  let blob=null,objectUrl=null,ready=false,revision=0,busy=false;
- const refresh=async()=>{const rows=await history();current.src=url(active(rows)?.storage_path);list.replaceChildren();for(const r of rows.slice(0,10)){const line=el("div","list-row"),label=el("span","",new Date(r.created_at).toLocaleString("es-MX")+" · "+(r.storage_path?"Imagen":"Original"));const reuse=el("button","btn small","Publicar esta versión");reuse.type="button";reuse.onclick=async()=>{if(busy)return;busy=true;try{await add("ggp_academy_visual_images",{slot:"welcome",storage_path:r.storage_path});await refresh();message.textContent="Versión publicada."}catch(e){message.textContent=e.message}finally{busy=false}};line.append(label,reuse);list.append(line)}ready=true;restore.disabled=false;save.disabled=!blob};
+ preview.onerror=()=>{save.disabled=true;message.textContent="No se pudo mostrar la vista previa. Vuelve a seleccionar el archivo."};
+ const refresh=async()=>{const rows=await history();current.hidden=false;current.src=url(active(rows)?.storage_path);list.replaceChildren();for(const r of rows.slice(0,10)){const line=el("div","list-row"),label=el("span","",new Date(r.created_at).toLocaleString("es-MX")+" · "+(r.storage_path?"Imagen":"Original"));const reuse=el("button","btn small","Publicar esta versión");reuse.type="button";reuse.onclick=async()=>{if(busy)return;busy=true;try{await add("ggp_academy_visual_images",{slot:"welcome",storage_path:r.storage_path});await refresh();message.textContent="Versión publicada."}catch(e){message.textContent=e.message}finally{busy=false}};line.append(label,reuse);list.append(line)}ready=true;restore.disabled=false;save.disabled=!blob};
  input.onchange=async()=>{const v=++revision;blob=null;save.disabled=true;preview.hidden=true;if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}try{const next=await crop(input.files[0]);if(v!==revision)return;blob=next;objectUrl=URL.createObjectURL(blob);preview.src=objectUrl;preview.hidden=false;save.disabled=!ready;message.textContent="Recorte centrado listo: 2400 × 720 px."}catch(e){if(v===revision)message.textContent=e.message}};
  form.onsubmit=async e=>{e.preventDefault();if(!ready||!blob||busy)return;busy=true;save.disabled=true;input.disabled=true;try{const starts=date.value?new Date(date.value):new Date(),ends=end.value?new Date(end.value):null;if(ends&&ends<=starts)throw Error("El fin debe ser posterior al inicio.");const storage_path=await upload(blob);await add("ggp_academy_visual_images",{slot:"welcome",storage_path,starts_at:starts.toISOString(),ends_at:ends?.toISOString()||null});await refresh();message.textContent="Imagen guardada. Se mostrará durante la vigencia indicada."}catch(e){message.textContent=e.message}finally{busy=false;input.disabled=false;save.disabled=!ready||!blob}};
  restore.onclick=async()=>{if(!ready||busy)return;busy=true;restore.disabled=true;try{await add("ggp_academy_visual_images",{slot:"welcome",storage_path:null});await refresh();message.textContent="Imagen original restaurada."}catch(e){message.textContent=e.message}finally{busy=false;restore.disabled=!ready}};
