@@ -1,3 +1,4 @@
+import { faroVideoCurriculum } from "./faro-video-curriculum.js";
 import { API_URL,PUBLISHABLE_KEY,WORKSPACE_ID } from "./config.js";
 
 const KEY="ggp_academy_v2";
@@ -139,7 +140,19 @@ export async function courseDetail(courseId){
   const modulePositions=new Map(officialModules.map(module=>[module.id,module.position]));
   const officialLessons=lessons.filter(lesson=>officialIds.has(lesson.module_id));
   officialLessons.sort((a,b)=>(modulePositions.get(a.module_id)-modulePositions.get(b.module_id))||(a.position-b.position));
-  return {modules:officialModules,lessons:officialLessons};
+  // Preview only: retain the original course and certificate flow by default.
+  const preview=new URLSearchParams(location.search).get("faro_preview")==="1";
+  if(!preview)return {modules:officialModules,lessons:officialLessons};
+  const ids=["f06932ba-834f-46ce-8086-93bec063555f","799e6ef9-320f-42cc-9be2-41f83bf463a5","f2ad28c6-1fa6-4012-a157-c08997ab8ad0","e7ea89f6-5e9b-41af-8b8c-2746b64aead1","9f58c5db-8839-4ca7-be34-21917e80cf5e","87e1b229-4574-4057-a2be-bc6724dba804","5a992a22-32fb-4120-b8ef-2744f3c3fd95","0ea7a21a-c9b6-4f40-bb75-422a13324fee","fdae389a-7fc8-47b3-a9ae-7cb2503f08e9","7dead0f3-770f-43a3-b69f-33e602dec6a5","a5453773-7fe8-45dd-ab5c-721b2366d650","20c30b67-2846-47fc-b74b-2a8357058d87"];
+  const byId=new Map(officialLessons.map(l=>[l.id,l]));
+  const groups=["Volver a mí","Mirar y sanar mi historia","Elegirme con amor y propósito","Renacer y sostener mi luz"];
+  const revised=officialModules.map((m,i)=>({...m,title:groups[i]}));
+  const intro=byId.get("56770524-baba-4f85-8a04-de45d6fc9e9e");
+  const final=byId.get("64ad5d9d-930d-4f61-b297-dd0670a4eaaa");
+  const plan=byId.get("4235f3d8-5220-41fb-ace0-13b00ddd6b02");
+  if(revised.length!==4||!intro||!final||!plan||ids.some(id=>!byId.has(id))||faroVideoCurriculum.length!==12)return {modules:officialModules,lessons:officialLessons};
+  const chapters=faroVideoCurriculum.map((ch,i)=>({...byId.get(ids[i]),title:ch.title,module_id:revised[ch.module-1].id,position:(i%3)+2,faroChapter:ch}));
+  return {modules:revised,lessons:[{...intro,module_id:revised[0].id},...chapters,{...final,module_id:revised[3].id},{...plan,module_id:revised[3].id}],faroPreview:true};
  }
  return {modules,lessons};
 }
