@@ -128,3 +128,22 @@ body:has(.nh-page) .site-header {display:none}
 @media(max-width:720px){.nh-public-tools{flex:1 1 100%}.nh-enrollment-page .nh-nav{display:none}.nh-category-strip{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.nh-category-strip button{white-space:nowrap}.nh-public-search button{padding:10px}.nh-side-trigger{padding:10px}}
 
 .nh-drawer-brand{display:flex;align-items:center;gap:12px;min-width:0}.nh-drawer-brand img{width:64px;height:72px;object-fit:contain;flex-shrink:0}.nh-drawer-brand strong{display:block;line-height:1.1}.nh-drawer-brand small{display:block;color:#826d40;font-size:.72rem;margin-top:5px}
+
+/* Commercial hero — Nicté Ha */
+.nh-enrollment-page .nh-commercial-hero{padding:64px 0 32px;background:linear-gradient(120deg,#faf9f4,#eef3eb)}
+.nh-commercial-hero .nh-hero-grid{gap:clamp(28px,5vw,72px);align-items:center}
+.nh-commercial-hero h1{font-size:clamp(3.2rem,5.7vw,6rem);line-height:1.02;letter-spacing:-.045em;max-width:none;margin:20px 0}
+.nh-commercial-hero h1 em{color:#94743d}
+.nh-commercial-hero .nh-lead{font-size:clamp(1rem,1.5vw,1.2rem);max-width:540px;line-height:1.7}
+.nh-commercial-art{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;min-height:390px;aspect-ratio:5/4;background:#25483b;box-shadow:0 16px 45px #25483b19}
+.nh-commercial-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.nh-commercial-art-caption{position:absolute;inset:auto 0 0;padding:50px 28px 26px;background:linear-gradient(transparent,#17372eed);color:#fff;display:grid;gap:7px}
+.nh-commercial-art-caption span{font-size:.67rem;letter-spacing:.17em;color:#f0d59e;font-weight:700}
+.nh-commercial-art-caption strong{font:500 clamp(1.4rem,2.5vw,2.2rem)/1.15 Georgia,serif;max-width:340px}
+.nh-hero-benefit-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:40px;padding-top:20px;padding-bottom:8px;border-top:1px solid #d5dfd3;gap:22px}
+.nh-hero-benefit-strip>div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:4px;align-items:center}
+.nh-hero-benefit-strip>div>span{grid-row:span 2;font:1.5rem Georgia,serif;color:#987b43;border:1px solid #d8d9c7;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.nh-hero-benefit-strip strong{color:#25483b;font-size:.95rem}
+.nh-hero-benefit-strip small{color:#526c62;font-size:.8rem}
+@media(max-width:900px){.nh-commercial-art{aspect-ratio:16/9;min-height:0}.nh-enrollment-page .nh-commercial-hero .nh-hero-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.nh-enrollment-page .nh-commercial-hero{padding:40px 0 25px}.nh-commercial-hero h1{font-size:clamp(2.6rem,10vw,3.6rem)}.nh-hero-benefit-strip{grid-template-columns:1fr;gap:16px;margin-top:24px}.nh-commercial-art-caption{padding:40px 18px 18px}.nh-commercial-hero .nh-hero-note{margin-top:20px}}
