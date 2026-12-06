@@ -444,3 +444,32 @@ input::placeholder,textarea::placeholder{color:#8b9a95}
  .manuscript-writing h3{font-size:14pt;margin:6mm 0 3mm}
  .manuscript-response{white-space:pre-wrap;overflow-wrap:anywhere}
 }
+
+
+/* Nicté Ha Experience — navigation only. Original brand artwork unchanged. */
+@media screen {
+.shell>.sidebar{background:linear-gradient(155deg,#233d32 0%,#182d25 65%,#142820 100%);border-right:1px solid #b99c6238;box-shadow:5px 0 24px #162c2514;padding:22px 14px 18px;scrollbar-width:thin;scrollbar-color:#75836a transparent;gap:0;color:#f5f0e5}
+.sidebar .brand{padding:0 8px 19px;margin:0 0 18px;border-bottom:1px solid #e0d3b229;text-align:center}
+.sidebar .brand img{display:block;margin:0 auto;width:min(174px,100%);height:auto;max-height:none;aspect-ratio:auto;object-fit:contain;object-position:center;background:#fbf8ef;border-radius:10px;padding:0;filter:none!important;transform:none!important}
+.sidebar .brand small{color:#d8c49c;font-size:10px;letter-spacing:.1em;line-height:1.5;margin-top:12px}
+.sidebar .nav-label{color:#d8c49c;font-size:10px;letter-spacing:.14em;font-weight:700;margin:10px 12px 8px}
+.sidebar .nav-links{gap:4px}
+.sidebar .nav-link{color:#eeeae0;min-height:46px;padding:10px 12px;gap:12px;border:1px solid transparent;border-radius:9px;font-size:14px;font-weight:550;transform:none}
+.sidebar .nav-link:hover{background:#ffffff12;color:#fff;transform:none}
+.sidebar .nav-link.active{background:linear-gradient(110deg,#52664c,#68765a);color:#fff;border-color:#d2c39a55;box-shadow:inset 3px 0 #d5b77d}
+.sidebar .nav-link>span{display:inline-grid;place-items:center;flex:0 0 22px;width:22px!important;color:#dac69b;font-size:19px!important}
+.sidebar .nav-link.active>span{color:#fff}
+.sidebar .nav-link:focus-visible,.sidebar button:focus-visible,.sidebar .brand:focus-visible,.mobile-nav a:focus-visible{outline:2px solid #e1c88e;outline-offset:2px}
+.sidebar-bottom{margin-top:auto;padding:20px 8px 0;border-top:1px solid #e0d3b229}
+.sidebar-bottom .kicker{color:#d8c49c;font-size:10px;letter-spacing:.12em}
+.sidebar-bottom small{color:#d4ddd4;line-height:1.5}
+.sidebar-bottom .btn{background:#ffffff0b;color:#f5f0e5;border:1px solid #c4ad7966;border-radius:9px;min-height:42px}
+.sidebar-bottom .btn:hover{background:#ffffff18;color:white;transform:none}
+.sidebar [hidden],.mobile-nav [hidden]{display:none!important}
+@media(max-width:850px){
+.mobile-nav{background:#20382ef7;border-top:1px solid #b99c6255;box-shadow:0 -5px 20px #162c2526}
+.mobile-nav a{color:#e8e4d9;min-height:44px;border-radius:8px}
+.mobile-nav a.active{background:#52664c;color:#fff}
+.mobile-nav a span{color:#d8c49c}
+}
+}
