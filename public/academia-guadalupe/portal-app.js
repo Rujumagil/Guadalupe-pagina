@@ -48,7 +48,7 @@ function learnerProgress(course){
  const done=lessons.filter(id=>store.progress.some(p=>p.lesson_id===id&&p.student_id===ctx.user.id)).length;
  return {all:lessons.length,done,pct:lessons.length?Math.round(done*100/lessons.length):0};
 }
-function lessonLink(courseId,lessonId){if(courseId==="d65ab407-60dd-48ec-a372-8f953a7a5181")return "./faro-preview.html?chapter=1";return "./leccion.html?course="+encodeURIComponent(courseId)+(lessonId?"&lesson="+encodeURIComponent(lessonId):"")}
+function lessonLink(courseId,lessonId){if(courseId==="d65ab407-60dd-48ec-a372-8f953a7a5181")return "./faro-preview.html";return "./leccion.html?course="+encodeURIComponent(courseId)+(lessonId?"&lesson="+encodeURIComponent(lessonId):"")}
 function lessonSection(content,heading){
  const lines=String(content||"").split(/\r?\n/).map(x=>x.trim());
  const start=lines.indexOf(heading);
@@ -148,9 +148,9 @@ async function loadLessonCounts(){
   catch{store.lessonCounts[c.id]=[]}
  }));
 }
-async function loadStudyResume(){
+async function loadStudyResume(courses=ownedCourses().slice(0,50)){
  store.studyResume={};store.lessonCounts={};
- await Promise.all(ownedCourses().slice(0,50).map(async course=>{
+ await Promise.all(courses.map(async course=>{
   try{
    const [outline,workbook]=await Promise.allSettled([
     courseDetail(course.id,{summaryOnly:true}),
@@ -190,8 +190,36 @@ const homeCoverImages={
  "la-mujer-del-faro":"../images/nicteha-mujer-del-faro.png",
  "el-legado-que-trasciende":"../images/nicteha-legado-trasciende.webp"
 };
+const campusFaroId="d65ab407-60dd-48ec-a372-8f953a7a5181";
 function homeCourseOverview(course){
- return "./mi-curso.html?curso="+encodeURIComponent(course.id);
+ return course.id===campusFaroId?"./faro-preview.html":"./mi-curso.html?curso="+encodeURIComponent(course.id);
+}
+function homeDraftLink(course,resume){
+ return course.id===campusFaroId?"./faro-preview.html?chapter="+encodeURIComponent(resume.next.id):lessonLink(course.id,resume.next.id);
+}
+function summarizeCampusFaro(rows,chapters){
+ if(!Array.isArray(rows)||!Array.isArray(chapters)||!chapters.length)return null;
+ const byChapter=new Map(rows.map(row=>[row.chapter,row]));
+ const completed=chapters.filter(chapter=>byChapter.get(chapter.n)?.status==="completed").length;
+ const pendingDrafts=chapters.filter(chapter=>byChapter.get(chapter.n)?.status==="draft");
+ pendingDrafts.sort((a,b)=>new Date(byChapter.get(b.n).updated_at)-new Date(byChapter.get(a.n).updated_at));
+ const finishDraft=completed===chapters.length&&byChapter.get(13)?.status==="draft";
+ const next=pendingDrafts[0]||chapters.find(chapter=>byChapter.get(chapter.n)?.status!=="completed")||(finishDraft?{n:13,title:"Evaluación final"}:null);
+ return {total:chapters.length,completed,drafts:pendingDrafts.length+(finishDraft?1:0),next:next?{id:next.n,title:next.title}:null};
+}
+async function loadCampusFaroStudy(){
+ try{
+  const q=new URLSearchParams({select:"chapter,status,updated_at",student_id:"eq."+ctx.user.id,order:"chapter.asc"});
+  const [program,response]=await Promise.all([
+   import("./faro-video-curriculum.js"),
+   accessToken().then(token=>fetch(API_URL+"/rest/v1/ggp_faro_workbook_v2?"+q,{
+    headers:{apikey:PUBLISHABLE_KEY,Authorization:"Bearer "+token},cache:"no-store"
+   })),
+  ]);
+  if(!response.ok)return null;
+  const rows=await response.json(),chapters=program.faroVideoCurriculum;
+  return summarizeCampusFaro(rows,chapters);
+ }catch{return null;}
 }
 function homeMessage(slot,text){
  slot.replaceChildren(el("p","nh-campus-muted",text));
@@ -217,7 +245,7 @@ function homeActivityItem(course,resume){
   if(resume.next)copy.append(el("span","",resume.next.title));
  }else copy.append(el("small","nh-campus-muted",resume?"Sin actividades publicadas":"Avance no disponible"));
  const link=resume?.drafts>0&&resume.next
-  ?a("Retomar borrador →",lessonLink(course.id,resume.next.id),"nh-campus-inline")
+  ?a("Retomar borrador →",homeDraftLink(course,resume),"nh-campus-inline")
   :a("Ver actividades →",homeCourseOverview(course),"nh-campus-inline");
  item.append(copy,link);return item;
 }
@@ -245,9 +273,13 @@ async function populateHome(view,loadExtras=()=>{}){
   else homeMessage(view.discover,"No hay otros cursos disponibles en este momento.");
  }).catch(()=>homeMessage(view.discover,"No pudimos cargar el catálogo por ahora."));
  if(!mine.length)return;
- await loadStudyResume();
+ const shown=mine.slice(0,3);
+ const [faroStudy]=await Promise.all([
+  shown.some(course=>course.id===campusFaroId)?loadCampusFaroStudy():Promise.resolve(null),
+  loadStudyResume(shown.filter(course=>course.id!==campusFaroId)),
+ ]);
  const list=el("ul","nh-campus-activity-list");
- for(const course of mine.slice(0,3))list.append(homeActivityItem(course,store.studyResume?.[course.id]));
+ for(const course of shown)list.append(homeActivityItem(course,course.id===campusFaroId?faroStudy:store.studyResume?.[course.id]));
  view.activities.replaceChildren(list);
 }
 function populateCampusExtras(view){
@@ -692,7 +724,7 @@ function progress(){
 }
 async function lesson(){
  const id=new URLSearchParams(location.search).get("course");
- if(id==="d65ab407-60dd-48ec-a372-8f953a7a5181"&&new URLSearchParams(location.search).get("legacy")!=="1"){location.replace("./faro-preview.html?chapter=1");return;}
+ if(id==="d65ab407-60dd-48ec-a372-8f953a7a5181"&&new URLSearchParams(location.search).get("legacy")!=="1"){location.replace("./faro-preview.html");return;}
  const c=store.courses.find(x=>x.id===id);
  if(!c||!ctx.isAdmin&&!enrolled(ctx,store,c)){
   title("No tienes acceso a este curso","Solicita una matrícula válida para consultar sus lecciones.");

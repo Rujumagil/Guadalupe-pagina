@@ -155,3 +155,18 @@ test("only the home bypasses catalog and progress on the initial render",()=>{
  assert.ok(app.includes('if(page==="mi-curso")await loadStudyResume()'));
  assert.match(app,/courseDetail\(course\.id,\{summaryOnly:true\}\)/);
 });
+
+test("Faro opens its own welcome and counts the new chapter workbook",()=>{
+ const app=read("portal-app.js"),code=app.slice(app.indexOf("const campusFaroId="),app.indexOf("async function loadCampusFaroStudy("));
+ const [overview,draft,summary]=runInNewContext(code+"\n[homeCourseOverview,homeDraftLink,summarizeCampusFaro]",{});
+ const faro={id:"d65ab407-60dd-48ec-a372-8f953a7a5181"};
+ assert.equal(overview(faro),"./faro-preview.html");
+ const chapters=Array.from({length:12},(_,i)=>({n:i+1,title:"Capítulo "+(i+1)}));
+ const data=summary([{chapter:1,status:"completed"},{chapter:3,status:"draft",updated_at:"2026-12-05"},{chapter:13,status:"completed"}],chapters);
+ assert.equal(data.completed,1);
+ assert.equal(data.total,12);
+ assert.equal(data.drafts,1);
+ assert.equal(data.next.id,3);
+ assert.equal(draft(faro,data),"./faro-preview.html?chapter=3");
+ assert.equal(summary(null,chapters),null);
+});

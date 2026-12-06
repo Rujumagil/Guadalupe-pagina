@@ -92,16 +92,43 @@ function faroVideoPanel(chapter,courseId,allowed){
 }
 
 
+
+const moduleDescriptions=["Reconoce tus roles, tu identidad y las necesidades que merecen un espacio en tu vida.","Explora tus creencias, emociones e historia con respeto y comprensión.","Fortalece tus límites y orienta tus decisiones hacia lo que valoras.","Integra tus aprendizajes y elige prácticas de bienestar sostenibles."];
+function progressBar(pct){const bar=el("div","progress-track"),fill=el("div","progress-fill");bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(pct));fill.style.width=pct+"%";bar.append(fill);return bar}
+async function renderWelcome(detail,allowed){
+ const page=el("section","faro-welcome");root.append(page);
+ let rows=[],available=allowed;
+ if(allowed){try{rows=await faroProgressRows(ctx.user.id)}catch{available=false}}
+ const by=new Map(rows.map(r=>[r.chapter,r])),chapters=faroVideoCurriculum,done=chapters.filter(c=>by.get(c.n)?.status==="completed").length,drafts=chapters.filter(c=>by.get(c.n)?.status==="draft"),pct=Math.round(done/12*100);
+ const latestDraft=[...drafts].sort((a,b)=>Date.parse(by.get(b.n)?.updated_at||0)-Date.parse(by.get(a.n)?.updated_at||0))[0];
+ const next=latestDraft||chapters.find(c=>by.get(c.n)?.status!=="completed");
+ const target=next?.n||13,eligibility=faroCertificateRequirements(rows);
+ const hero=el("section","faro-hero"),copy=el("div","faro-hero-copy"),cover=el("img","faro-hero-art");cover.src="../images/nicteha-mujer-del-faro.png";cover.alt="Portada de La Mujer del Faro";copy.append(el("span","kicker","LA MUJER DEL FARO"),el("h1","","Tu camino de transformación personal"),el("p","","Bienvenida a este espacio creado para reconectar contigo, comprender tu historia, fortalecer tu voz interior y avanzar con mayor conciencia hacia la vida que deseas construir."));const actions=el("div","faro-actions");actions.append(a(done===12&&available?"Ir al cierre":available&&rows.length?"Continuar mi proceso":"Explorar el taller",lessonLink(courseId,target),"btn primary"),a("Ver contenido","#faro-modulos","btn faro-secondary"));copy.append(actions);hero.append(copy,cover);page.append(hero);
+ if(!available)page.append(el("p","faro-note",allowed?"No se pudo recuperar tu avance. Puedes explorar el contenido; recarga para consultar tus datos.":"Vista administrativa. La reproducción y el guardado requieren matrícula vigente."));
+ const kpis=el("div","faro-kpis");
+ const tile=(name,value,description,href,label)=>{const x=el("article","faro-tile");x.append(el("span","kicker",name),el("strong","faro-value",value),el("p","",description));if(href)x.append(a(label,href,"btn"));return x};
+ const advance=tile("MI AVANCE",available?pct+"%":"—",available?done+" de 12 capítulos terminados":"Avance no disponible");if(available)advance.append(progressBar(pct));
+ kpis.append(advance,tile("SIGUIENTE PASO",next?"Cap. "+String(next.n).padStart(2,"0"):"Cierre",next?.title||"Evaluación final",lessonLink(courseId,target),"Continuar"),tile("MI CUADERNO",available?String(drafts.length):"—","Borradores de actividades",lessonLink(courseId,latestDraft?.n||target),"Abrir actividad"),tile("MI CONSTANCIA",available&&eligibility.eligible?"Lista para revisión":"Por completar","Constancia de participación · muestra", "#faro-cierre","Ver requisitos"));page.append(kpis);
+ const section=el("section");section.id="faro-modulos";section.append(el("h2","","Tu contenido de aprendizaje"));const grid=el("div","faro-modules");
+ for(const m of detail.modules){const cs=chapters.filter(c=>c.module===m.id),count=cs.filter(c=>by.get(c.n)?.status==="completed").length,card=el("article","faro-module");card.append(el("span","kicker","MÓDULO "+String(m.id).padStart(2,"0")),el("h3","",m.title),el("p","",moduleDescriptions[m.id-1]),el("p","",available?count+" de 3 capítulos terminados":"3 capítulos"));if(available)card.append(progressBar(Math.round(count/3*100)));const list=el("ul");for(const ch of cs){const li=el("li");const state=by.get(ch.n)?.status;li.append(a((state==="completed"?"✓ ":state==="draft"?"Borrador · ":"")+ch.title,lessonLink(courseId,ch.n),""));list.append(li)}card.append(list,a("Entrar al módulo",lessonLink(courseId,cs.find(c=>by.get(c.n)?.status!=="completed")?.n||cs[0].n),"btn"));grid.append(card)}section.append(grid);page.append(section);
+ const journey=el("section","faro-journey");for(const [i,label] of ["Reconocerme","Comprenderme","Elegirme","Renacer"].entries()){const step=el("div");step.append(el("span","kicker","0"+(i+1)),el("div","faro-step",label));journey.append(step)}page.append(el("h2","","Tu recorrido"),journey);
+ const fields=by.get(12)?.response?.fields,days=new Set(Array.isArray(fields)?fields.filter(f=>/^Práctica día ([1-9]|[12][0-9]|30)$/.test(f.label)&&f.value===true).map(f=>f.label):[]);const bottom=el("div","faro-bottom");const plan=tile("MI PLAN DE TRANSFORMACIÓN",available?days.size+" / 30":"30 días","Prácticas voluntarias para continuar tu proceso.",lessonLink(courseId,12),"Continuar mi plan");if(available)plan.append(progressBar(Math.round(days.size/30*100)));const closing=tile("CIERRE DEL TALLER","Evaluación final","Integra tus aprendizajes y revisa los requisitos de participación.",lessonLink(courseId,13),"Ir a evaluación");bottom.append(plan,closing);page.append(bottom);
+ const end=el("section");end.id="faro-cierre";if(allowed)end.append(faroProgressPanel(detail,courseId,ctx.user.id).panel);else end.append(el("p","faro-note","La constancia requiere matrícula y actividades terminadas."));page.append(end);
+}
+
 async function start(){
  try{
  await captureLink();if(!hasSession()){location.replace("./");return}
  ctx=await identity();const store=await loadData(ctx);const course=store.courses.find(c=>c.id===courseId);const allowed=!!course&&enrolled(ctx,store,course);
  if(!course||(!allowed&&!ctx.isAdmin))throw Error("Necesitas una matrícula vigente en La Mujer del Faro.");
- const n=Number(new URLSearchParams(location.search).get("chapter")||1);
+ const rawChapter=new URLSearchParams(location.search).get("chapter");
+ const n=rawChapter===null?0:Number(rawChapter);
  const chapter=Number.isInteger(n)&&n>=1&&n<=12?faroVideoCurriculum[n-1]:null;
  const modules=["Volver a mí","Mirar y sanar mi historia","Elegirme con amor y propósito","Renacer y sostener mi luz"].map((title,i)=>({id:i+1,title}));
  const detail={modules,lessons:faroVideoCurriculum.map(ch=>({id:ch.n,title:ch.title,module_id:ch.module,faroChapter:ch}))};
- root.replaceChildren();const notice=el("p","message");notice.id="notice";root.append(notice,el("h1","","La Mujer del Faro"),el("p","","Vista previa del nuevo taller · 4 módulos · 12 capítulos. Los registros históricos no se modifican."));
+ root.replaceChildren();const notice=el("p","message");notice.id="notice";root.append(notice);
+ if(n===0){await renderWelcome(detail,allowed)}else{
+ root.append(el("h1","","La Mujer del Faro"),a("← Bienvenida del taller","./faro-preview.html","btn"),el("p","","4 módulos · 12 capítulos"));
  const tracking=allowed?faroProgressPanel(detail,courseId,ctx.user.id):null;
  if(tracking)root.append(tracking.panel);else root.append(el("p","","Vista administrativa: para probar videos y guardar respuestas necesitas una matrícula vigente."));
  const columns=el("div","lesson-layout"),sidebar=el("aside","lesson-outline glass"),content=el("section","lesson-content glass");sidebar.append(el("h3","","Contenido del taller"));
@@ -111,6 +138,7 @@ async function start(){
  else if(n===13)content.append(el("h2","","Evaluación final"),renderFaroWorkbook({n:13,title:"Evaluación final",activity:"Mi reflexión de cierre",prompts:FARO_FINAL_PROMPTS},tracking?faroWorkbookStorage(13,ctx.user.id,tracking.refresh):null));
  else content.append(a("Comenzar taller",lessonLink(courseId,1),"btn primary"));
  columns.append(sidebar,content);root.append(columns);
+ }
  document.getElementById("topGreeting").textContent="Hola, "+ctx.name;
  document.getElementById("initialAvatar").textContent=ctx.name?.[0]?.toUpperCase()||"G";
  document.getElementById("logoutSide").onclick=async()=>{await logOut();location.replace("./")};
