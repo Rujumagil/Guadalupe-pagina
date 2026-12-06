@@ -482,3 +482,25 @@ input::placeholder,textarea::placeholder{color:#8b9a95}
 .mobile-nav a .nh-nav-icon{display:block;width:22px;height:22px;margin:0 auto 5px;color:#f3efe5}
 .mobile-nav a.active .nh-nav-icon{color:#e8d2a6}
 }
+
+/* Nicté Ha Experience — editorial header */
+@media screen {
+.topbar{background:#faf8f3;border-bottom:1px solid #dfdcd2;padding:14px clamp(18px,3vw,42px);min-height:76px;gap:16px}
+.topbar-left{min-width:0;flex:1}
+.nh-header-brand{display:flex;align-items:center;gap:16px;min-width:0;color:#20382d;text-decoration:none}
+.topbar .nh-header-brand strong{font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,1.9vw,28px);font-weight:500;line-height:1.12;white-space:nowrap;letter-spacing:-.035em}
+.nh-header-byline{border-left:1px solid #c8b995;padding-left:16px;font:italic 15px/1.4 Georgia,serif;color:#77664b}
+.topbar-right{gap:18px;flex:none}
+.nh-header-action,.nh-header-profile{display:flex;align-items:center;gap:10px;color:#20382d;text-decoration:none;border-radius:10px;padding:7px;min-height:44px;transition:background .2s}
+.nh-header-action:hover,.nh-header-profile:hover{background:#e9eee6}
+.nh-header-action .nh-nav-icon,.nh-header-profile .nh-nav-icon{width:21px;height:21px;flex:none;color:#385244}
+.nh-header-action span{font-size:12px;font-weight:600}
+.nh-header-profile{border-left:1px solid #dfdcd2;border-radius:0 10px 10px 0;padding-left:18px}
+.nh-header-profile .avatar{background:#304b3c;color:#f8f3e7;border:1px solid #b8a47b;width:39px;height:39px;flex:none}
+.nh-header-identity{display:grid;gap:3px;max-width:160px}
+.topbar #topGreeting{font-size:12px;font-weight:650;margin:0;color:#233d32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nh-header-account{font-size:10px;color:#746d60}
+.nh-header-brand:focus-visible,.nh-header-action:focus-visible,.nh-header-profile:focus-visible{outline:2px solid #8c7547;outline-offset:3px}
+@media(max-width:1100px){.nh-header-byline{display:none}.nh-header-action span{display:none}}
+@media(max-width:540px){.topbar{padding:10px 16px;min-height:64px;gap:6px}.topbar-right{gap:5px}.nh-header-profile{padding-left:8px}.nh-header-identity,.nh-header-profile>.nh-nav-icon{display:none}.topbar .nh-header-brand strong{font-size:18px;white-space:normal}.nh-header-profile .avatar{width:34px;height:34px}}
+}
