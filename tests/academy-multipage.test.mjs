@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {runInNewContext} from "node:vm";
 import {readFileSync,existsSync} from "node:fs";
 const root="public/academia-guadalupe/";
 const read=path=>readFileSync(root+path,"utf8");
@@ -59,4 +60,63 @@ test("login and app keep separate protected contexts",()=>{
  assert.match(app,/if\(!hasSession\(\)\)/);
  assert.match(app,/ctx\.isAdmin/);
  assert.match(login,/requestRecovery/);
+});
+
+test("home access lists only the signed-in student's valid enrollments",async()=>{
+ const core=read("portal-core.js"),start=core.indexOf("const courseFields="),end=core.indexOf("export function hasBook(");
+ const owned="a1000000-0000-4000-8000-000000000001",expired="a1000000-0000-4000-8000-000000000002",unowned="a1000000-0000-4000-8000-000000000003";
+ const calls=[];
+ const get=async(table,select,filters)=>{
+  calls.push({table,select,filters});
+  if(table==="ggp_academy_enrollments")return [
+   {student_id:"learner",course_id:owned,status:"active"},
+   {student_id:"learner",course_id:expired,status:"active",expires_at:"2000-01-01"},
+   {student_id:"different",course_id:unowned,status:"active"},
+  ];
+  return [{id:owned},{id:unowned}];
+ };
+ const homeData=runInNewContext(core.slice(start,end).replaceAll("export ","")+"\nhomeData",{get});
+ const result=await homeData({user:{id:"learner"},isAdmin:false});
+ assert.equal(calls.length,2);
+ assert.equal(calls[0].filters.student_id,"eq.learner");
+ assert.equal(calls[1].filters.id,"in.("+owned+")");
+ assert.equal(result.courses.length,1);
+ assert.equal(result.courses[0].id,owned);
+});
+
+test("the home course link is usable while workbook and catalog are still loading",async()=>{
+ const source=read("portal-app.js");
+ const code=source.slice(source.indexOf("async function populateHome("),source.indexOf("function home(){"));
+ const el=(tag,cls,text)=>({tag,cls,textContent:text,children:[],append(...xs){this.children.push(...xs)},replaceChildren(...xs){this.children=xs}});
+ const a=(text,href,cls)=>Object.assign(el("a",cls,text),{href});
+ let finishStudy,finishCatalog;
+ const record={id:"assigned",title:"La Mujer del Faro"};
+ const box={el,a,ctx:{},store:null,homeData:async()=>({courses:[record],enrollments:[{course_id:"assigned"}]}),ownedCourses:()=>[record],
+  homeStudyStats:(_mine,pending)=>el("div","stats",pending?"Cargando avance…":"0 de 15 actividades"),lessonLink:(c,l)=>"/leccion?course="+c+(l?"&lesson="+l:""),
+  homeCatalog:()=>new Promise(resolve=>{finishCatalog=resolve}),isPublished:()=>true,enrolled:()=>false,mediaGrid:()=>el("div"),originalCollections:()=>el("div"),resumePanel:()=>el("article"),
+  loadStudyResume:()=>new Promise(resolve=>{finishStudy=()=>{box.store.studyResume={assigned:{next:{id:"leccion1"},completed:0,drafts:0,total:15}};resolve();}}),
+ };
+ const draw=runInNewContext(code+"\npopulateHome",box);
+ const [status,actions,study,catalog]=["p","div","div","div"].map(tag=>el(tag));
+ const pending=draw(status,actions,study,catalog);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(status.textContent,"La Mujer del Faro");
+ assert.equal(actions.children[0].href,"/leccion?course=assigned");
+ assert.equal(study.children[0].textContent,"Cargando avance…");
+ finishStudy();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(actions.children[0].href,"/leccion?course=assigned&lesson=leccion1");
+ assert.equal(actions.children[0].textContent,"Empezar mi primera clase →");
+ finishCatalog([]);
+ await pending;
+ assert.equal(study.children[0].textContent,"0 de 15 actividades");
+ assert.equal(catalog.children.length,1);
+});
+
+test("only the home bypasses catalog and progress on the initial render",()=>{
+ const app=read("portal-app.js");
+ assert.ok(app.includes('store=page==="inicio"?{courses:[],enrollments:[]}:await loadData(ctx)'));
+ assert.ok(app.includes('if(["cursos","progreso"].includes(page))await loadLessonCounts()'));
+ assert.ok(app.includes('if(page==="mi-curso")await loadStudyResume()'));
+ assert.match(app,/courseDetail\(course\.id,\{summaryOnly:true\}\)/);
 });

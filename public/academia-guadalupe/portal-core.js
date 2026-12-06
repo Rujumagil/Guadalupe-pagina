@@ -92,23 +92,34 @@ export const patch=(table,id,record)=>db(table,{method:"PATCH",filters:{id:"eq."
 export async function identity(){
  const user=await auth("user",{authorization:true});
  if(!user?.id||!user.email)throw Error("La sesión no corresponde a un usuario válido.");
- const [members,staff]=await Promise.all([
+ const [members,staff,profiles]=await Promise.all([
   get("workspace_members","role",{user_id:"eq."+user.id,status:"eq.active",limit:"5"}),
   get("ggp_academy_staff","role,is_active",{user_id:"eq."+user.id,limit:"1"}),
+  get("ggp_academy_students","user_id,display_name",{user_id:"eq."+user.id,limit:"1"}),
  ]);
  const isOwner=members.some(m=>m.role==="owner");
  const isAdmin=members.some(m=>["owner","admin"].includes(m.role))||staff.some(m=>m.role==="admin"&&m.is_active);
- const profiles=await get("ggp_academy_students","user_id,display_name",{user_id:"eq."+user.id,limit:"1"});
  if(!profiles.length){
   const name=String(user.user_metadata?.full_name||user.email.split("@")[0]).trim().slice(0,160);
   await add("ggp_academy_students",{user_id:user.id,display_name:name,email:user.email});
  }
  return {user,isAdmin,isOwner,name:profiles?.[0]?.display_name||user.user_metadata?.full_name||user.email.split("@")[0]};
 }
+const courseFields="id,title,summary,slug,category,level,status,created_at,duration_minutes";
+const enrollmentFields="id,course_id,student_id,status,expires_at,enrolled_at";
+export function homeCatalog(){
+ return get("ggp_academy_courses",courseFields,{status:"eq.published",order:"created_at.desc",limit:"100"});
+}
+export async function homeData(ctx){
+ const enrollments=await get("ggp_academy_enrollments",enrollmentFields,{student_id:"eq."+ctx.user.id,limit:"100"});
+ const ids=[...new Set(enrollments.map(e=>e.course_id))].filter(id=>typeof id==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)&&enrolled(ctx,{enrollments},{id}));
+ const courses=ids.length?await get("ggp_academy_courses",courseFields,{id:"in.("+ids.join(",")+")",order:"created_at.desc",limit:"100"}):[];
+ return {courses:courses.filter(course=>enrolled(ctx,{enrollments},course)),enrollments};
+}
 export async function data(ctx){
  const [courses,enrollments,progress,books,bookGrants,memberships]=await Promise.all([
-  get("ggp_academy_courses","id,title,summary,slug,category,level,status,created_at,duration_minutes",{order:"created_at.desc",limit:"100"}),
-  get("ggp_academy_enrollments","id,course_id,student_id,status,expires_at,enrolled_at",ctx.isAdmin?{limit:"600"}:{student_id:"eq."+ctx.user.id,limit:"100"}),
+  get("ggp_academy_courses",courseFields,{order:"created_at.desc",limit:"100"}),
+  get("ggp_academy_enrollments",enrollmentFields,ctx.isAdmin?{limit:"600"}:{student_id:"eq."+ctx.user.id,limit:"100"}),
   get("ggp_academy_progress","lesson_id,course_id,student_id,completed_at",ctx.isAdmin?{limit:"1000"}:{student_id:"eq."+ctx.user.id,limit:"1000"}),
   get("ggp_academy_books","id,title,author,description,status,media_path,cover_url",{limit:"100"}),
   get("ggp_academy_book_grants","book_id,student_id,expires_at",ctx.isAdmin?{limit:"500"}:{student_id:"eq."+ctx.user.id,limit:"100"}),
@@ -125,10 +136,10 @@ export function hasBook(ctx,store,book){
    (!g.expires_at||new Date(g.expires_at)>new Date()));
 }
 export function hasCommunity(ctx,store){return store.memberships.some(m=>m.user_id===ctx.user.id&&m.status==="active")}
-export async function courseDetail(courseId){
+export async function courseDetail(courseId,{summaryOnly=false}={}){
  const [modules,lessons]=await Promise.all([
   get("ggp_academy_modules","id,title,position,course_id",{course_id:"eq."+courseId,order:"position.asc"}),
-  get("ggp_academy_lessons","id,module_id,title,lesson_type,content,media_path,course_id,position",{course_id:"eq."+courseId,order:"position.asc"}),
+  get("ggp_academy_lessons",summaryOnly?"id,module_id,title,course_id,position":"id,module_id,title,lesson_type,content,media_path,course_id,position",{course_id:"eq."+courseId,order:"position.asc"}),
  ]);
  // La Mujer del Faro usa como temario oficial los cuatro módulos del manual.
  // Los módulos orientativos 5–8 se conservan en la base para revisión, pero
