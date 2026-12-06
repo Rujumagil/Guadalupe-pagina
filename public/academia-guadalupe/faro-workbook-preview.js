@@ -1,8 +1,8 @@
-// Read-only curriculum preview: all answers live in memory until the page closes.
-export function renderFaroWorkbook(ch){
+// Versioned Faro workbook; persistence is enabled only for enrolled students.
+export function renderFaroWorkbook(ch,storage=null){
  const node=(tag,text)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x};
  const panel=node("section");panel.className="workbook-panel";
- panel.append(node("h3",ch.activity),node("p","Vista previa interactiva. Tus respuestas no se guardan. Puedes omitir preguntas y copiar tus reflexiones si lo deseas."));
+ panel.append(node("h3",ch.activity),node("p",storage?"Tu cuaderno privado. Puedes guardar tus respuestas y retomarlas después.":"Vista previa interactiva. Tus respuestas no se guardan. Puedes omitir preguntas y copiar tus reflexiones."));
  const fields=[];
  function field(label,type="textarea"){
   const wrap=node("label",label),input=node(type==="textarea"?"textarea":"input");
@@ -28,5 +28,21 @@ export function renderFaroWorkbook(ch){
  if(ch.n===12&&ch.plan){for(let i=1;i<=3;i++)for(const label of ch.plan.fields)field("Compromiso "+i+" · "+label);for(const cp of ch.plan.checkpoints)field("Día "+cp.day+" · "+cp.focus);const days=node("div");days.className="faro-days";for(let i=1;i<=30;i++){const label=node("label","Día "+i+" "),input=node("input");input.type="checkbox";label.append(input);days.append(label);fields.push({label:"Práctica día "+i,input})}panel.append(days)}
  const status=node("p"),copy=node("button","Copiar mis reflexiones");copy.type="button";copy.className="btn";
  copy.onclick=async()=>{if(fields.some(f=>!f.input.validity.valid)){status.textContent="Revisa las valoraciones: deben estar entre 1 y 10.";return}const output=[ch.title,...fields.map(({label,input})=>label+": "+(input.type==="checkbox"?(input.checked?"Sí":"No"):input.value))].join("\n\n");try{await navigator.clipboard.writeText(output);status.textContent="Reflexiones copiadas."}catch{status.textContent="No se pudo copiar. Selecciona tus respuestas manualmente."}};
- panel.append(copy,status);return panel;
+ panel.append(copy,status);
+ if(storage){
+  const save=node("button","Guardar borrador"),complete=node("button","Guardar actividad terminada");save.type=complete.type="button";save.className="btn";complete.className="btn primary";panel.append(save,complete);
+  let loaded=false,busy=false,dirty=false;
+  const lock=value=>{for(const f of fields)f.input.disabled=value;save.disabled=complete.disabled=copy.disabled=value};
+  lock(true);status.textContent="Recuperando tu cuaderno privado…";
+  const snapshot=()=>({version:2,fields:fields.map(({label,input})=>({label,value:input.type==="checkbox"?input.checked:input.value}))});
+  for(const {input} of fields)input.addEventListener("input",()=>{dirty=true;status.textContent="Cambios sin guardar."});
+  window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+  storage.load().then(row=>{
+   if(row){if(row.response?.version!==2||!Array.isArray(row.response.fields))throw Error("Formato no compatible");const previous=new Map(row.response.fields.map(f=>[f.label,f.value]));for(const {label,input} of fields){const v=previous.get(label);if(input.type==="checkbox")input.checked=v===true;else if(typeof v==="string")input.value=v;input.dispatchEvent(new Event("input"))}}
+   dirty=false;loaded=true;status.textContent=row?"Cuaderno recuperado · "+(row.status==="completed"?"Terminada":"Borrador"):"Tu cuaderno está listo.";lock(false);
+  }).catch(()=>{status.textContent="No se pudo recuperar tu cuaderno. Recarga antes de editar para proteger tus respuestas."});
+  const persist=async next=>{if(!loaded||busy)return;if(fields.some(f=>!f.input.validity.valid)){status.textContent="Revisa las valoraciones del 1 al 10.";return}if(next==="completed"&&!fields.some(f=>f.input.type!=="checkbox"&&f.input.value.trim())){status.textContent="Escribe al menos una reflexión antes de terminar.";return}busy=true;lock(true);status.textContent="Guardando…";try{await storage.save(snapshot(),next);dirty=false;status.textContent=next==="completed"?"Actividad terminada y guardada.":"Borrador guardado."}catch{status.textContent="No se guardaron los cambios. Intenta nuevamente."}finally{busy=false;lock(false)}};
+  save.onclick=()=>persist("draft");complete.onclick=()=>persist("completed");
+ }
+ return panel;
 }
