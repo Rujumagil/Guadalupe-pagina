@@ -5,7 +5,6 @@ body[data-faro-studio] #notice:empty { display: none; }
 .faro-welcome { display:grid; gap:clamp(17px,3vw,29px); }
 .faro-hero { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); background:#173f36; color:#fff; border-radius:19px; overflow:hidden; }
 .faro-hero-copy { align-self:center; padding:clamp(20px,4vw,44px); z-index:1; }
-.faro-hero .kicker { color:#f0d59c; }
 .faro-hero h1 { color:#fff; font:500 clamp(2rem,5vw,3.65rem)/1.02 Georgia,serif; letter-spacing:-.04em; margin:10px 0; }
 .faro-hero p { color:#f0f0e8; margin:8px 0; line-height:1.5; max-width:46ch; }
 .faro-hero .faro-hero-facts { color:#dec897; font-size:.82rem; font-weight:650; margin:11px 0 16px; }
@@ -15,6 +14,11 @@ body[data-faro-studio] #notice:empty { display: none; }
 .faro-course-index,.faro-close,.faro-class-manual { background:var(--faro-paper); border:1px solid var(--faro-line); border-radius:14px; padding:clamp(15px,2.5vw,23px); }
 .faro-welcome h2,.faro-class-aside h2 { color:var(--faro-ink); font:500 clamp(1.36rem,2.6vw,1.93rem)/1.1 Georgia,serif; margin:0; }
 .faro-note { color:var(--faro-muted); font-size:.87rem; line-height:1.45; margin:8px 0; }
+.faro-section-head .faro-progress-label { color:var(--faro-ink); font-weight:700; font-variant-numeric:tabular-nums; margin:0; }
+.faro-progress-meter { flex:0 0 100%; width:100%; height:7px; border:0; border-radius:99px; accent-color:#386958; background:#e6eae2; overflow:hidden; }
+.faro-progress-meter::-webkit-progress-bar { background:#e6eae2; }
+.faro-progress-meter::-webkit-progress-value { background:#386958; }
+.faro-progress-meter::-moz-progress-bar { background:#386958; }
 .faro-course-index,.faro-close,.faro-class-aside { scroll-margin-top:86px; }
 .faro-index { display:grid; gap:7px; margin-top:10px; }
 .faro-index-group { border:1px solid var(--faro-line); border-radius:9px; background:#f5f4eb; min-width:0; }
