@@ -102,3 +102,27 @@ body:has(.nh-page) .site-header {display:none}
 .nh-enrollment-page #beneficios,.nh-enrollment-page #comunidad,.nh-enrollment-page #inscripcion{scroll-margin-top:24px}
 @media(max-width:900px){.nh-enrollment-page .nh-hero-grid,.nh-community-grid{grid-template-columns:1fr}.nh-benefits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nh-enrollment-page .nh-hero-aside{max-width:100%}}
 @media(max-width:640px){.nh-benefits-grid{grid-template-columns:1fr}.nh-benefits,.nh-enrollment-steps,.nh-community-public{padding-top:52px;padding-bottom:52px}.nh-landing-photo{min-height:320px}.nh-landing-photo>img{height:320px}}
+
+/* Public catalog navigation and student drawer */
+.nh-enrollment-page .nh-header-inner{flex-wrap:wrap;gap:14px;padding-top:16px;padding-bottom:12px}
+.nh-enrollment-page .nh-nav{order:3;width:100%;justify-content:center;flex-wrap:wrap}
+.nh-public-tools{display:flex;align-items:center;gap:14px;flex:1;justify-content:flex-end}
+.nh-public-search{display:flex;align-items:center;gap:10px;border:1px solid #cddbd1;border-radius:10px;padding:5px 6px 5px 14px;flex:1;max-width:510px;color:#315b4e;background:#fff}
+.nh-public-search input{min-width:0;width:100%;border:0;background:transparent;color:#25483b;font:inherit;outline-offset:4px}
+.nh-public-search button,.nh-side-trigger{border:0;border-radius:8px;background:#25483b;color:#fff;padding:11px 15px;font:inherit;font-size:.85rem;cursor:pointer}
+.nh-side-trigger{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.nh-category-strip{order:4;width:100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 0}
+.nh-category-strip button{border:1px solid #d9e3da;border-radius:999px;background:#fff;color:#25483b;padding:9px 15px;font:inherit;font-size:.82rem;cursor:pointer}
+.nh-category-strip button[aria-pressed=true]{background:#25483b;color:#fff;border-color:#25483b}
+.nh-public-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(390px,100%);max-width:100%;height:100dvh;max-height:100dvh;border:0;padding:26px;box-sizing:border-box;background:#faf9f5;color:#25483b;box-shadow:-12px 0 50px #132d2926;overflow:auto}
+.nh-public-drawer::backdrop{background:#132d2977}
+.nh-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:20px;border-bottom:1px solid #dbe4db}
+.nh-drawer-head strong{font:600 23px Georgia,serif}
+.nh-drawer-head button{font-size:28px;background:transparent;border:0;color:#25483b;cursor:pointer;padding:4px 12px}
+.nh-public-drawer nav{display:grid;gap:8px;padding:22px 0}
+.nh-public-drawer nav a{padding:14px 10px;border-bottom:1px solid #e3e9e1;text-decoration:none;color:#25483b;font-weight:600}
+.nh-drawer-access{padding:22px;border-radius:14px;background:#eaf0e9}
+.nh-drawer-access>span{font-size:.73rem;letter-spacing:.12em;font-weight:700;color:#526b5e}
+.nh-drawer-access .btn{display:block;text-align:center}
+.nh-enrollment-page [hidden]{display:none!important}
+@media(max-width:720px){.nh-public-tools{flex:1 1 100%}.nh-enrollment-page .nh-nav{display:none}.nh-category-strip{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.nh-category-strip button{white-space:nowrap}.nh-public-search button{padding:10px}.nh-side-trigger{padding:10px}}
