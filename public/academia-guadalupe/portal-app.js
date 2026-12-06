@@ -1,4 +1,4 @@
-import {applyWelcomeImage,visualManager} from "./portal-visual.js";
+import {applyWelcomeImage,applyCatalogCover,visualManager} from "./portal-visual.js";
 import {
  make as el, note, shortDate, accessToken, hasSession, captureLink, identity, logOut,
  get,add,patch,updatePassword,data as loadData,enrolled,hasBook,hasCommunity,courseDetail,secureMedia,uploadLegadoPhoto,signedLegadoPhoto
@@ -108,7 +108,7 @@ function card(c,own=false){
   cover.alt="Mujer profesional frente a un faro al atardecer";
   cover.loading="lazy";
   cover.decoding="async";
-  art.append(cover);
+  art.append(cover);void applyCatalogCover(cover,"faro");
  }
  if(c.slug==="el-legado-que-trasciende"){
   art.classList.add("nh-course-cover-art");
@@ -116,7 +116,7 @@ function card(c,own=false){
   cover.src="../images/nicteha-legado-trasciende.webp";
   cover.alt="Portada oficial de El Legado que Trasciende";
   cover.loading="lazy";
-  art.append(cover);
+  art.append(cover);void applyCatalogCover(cover,"legado");
  }
  art.append(pill(c.category||"Aprendizaje"));
  const body=el("div","media-copy");
@@ -164,7 +164,7 @@ async function loadStudyResume(){
 function resumePanel(c){
  const data=store.studyResume?.[c.id],panel=el("article","resume-card glass nh-learning-card");
  const art=el("div","nh-learning-cover"),covers={"la-mujer-del-faro":"../images/nicteha-mujer-del-faro.png","el-legado-que-trasciende":"../images/nicteha-legado-trasciende.webp"};
- if(covers[c.slug]){const img=el("img");img.src=covers[c.slug];img.alt="Portada de "+c.title;img.loading="lazy";img.decoding="async";art.append(img)}
+ if(covers[c.slug]){const img=el("img");img.src=covers[c.slug];img.alt="Portada de "+c.title;img.loading="lazy";img.decoding="async";art.append(img);void applyCatalogCover(img,c.slug==="la-mujer-del-faro"?"faro":"legado")}
  const body=el("div","nh-learning-body");panel.append(art,body);
  body.append(el("span","kicker","TU PROGRAMA"),el("h3","",c.title));
  if(!data){body.append(el("p","","Consulta tus actividades desde el curso."),a("Abrir curso →",lessonLink(c.id),"btn primary"));return panel}
@@ -224,10 +224,10 @@ async function home(){
 function originalCollections(){
  const wrapper=el("div","media-row nh-collection-grid nh-discovery-grid");
  const sections=[
-  {category:"ESCRITURA Y LEGADO",name:"El Legado que Trasciende",description:"Escribe tu historia y prepara tu libro de legado. Plan oficial de 6 módulos y 36 clases.",url:"/academia/programas/el-legado-que-trasciende/",image:"../images/nicteha-legado-trasciende.webp",fallback:"../images/guadalupe-trayectoria.webp",alt:"Portada oficial de El Legado que Trasciende",cta:"Conocer el temario →",state:"Inscripciones por confirmar"},
-  {category:"DESARROLLO PERSONAL",name:"La Mujer del Faro",description:"Cuatro sesiones para explorar tu esencia, tu historia y tu propio camino.",url:"/academia/programas/la-mujer-del-faro/",image:"../images/nicteha-mujer-del-faro.png",fallback:"../images/servicio-coaching-ejecutivo.webp",alt:"Acompañamiento y transformación personal",cta:"Ver objetivos y temario →",state:"Temario público"},
-  {category:"BIBLIOTECA DIGITAL",name:"Libros de Guadalupe",description:"Cuentos para Sanar y La Mujer del Faro: lecturas para acompañarte.",url:"./libros.html",image:"../images/nicteha-libros-guadalupe.webp",fallback:"../images/guadalupe-hero.webp",alt:"Guadalupe Gómez Pezuela, autora",cta:"Descubrir libros →",state:"Acceso según asignación"},
-  {category:"COMUNIDAD",name:"Comunidad IXCHEL",description:"Encuentros y conversaciones para compartir aprendizajes y crecer juntas.",url:"./comunidad.html",image:"../images/nicteha-comunidad-ixchel.webp",fallback:"../images/servicio-capacitacion-equipos.webp",alt:"Personas compartiendo una sesión de formación",cta:"Explorar comunidad →",state:"Acceso según membresía"}
+  {slot:"legado",category:"ESCRITURA Y LEGADO",name:"El Legado que Trasciende",description:"Escribe tu historia y prepara tu libro de legado. Plan oficial de 6 módulos y 36 clases.",url:"/academia/programas/el-legado-que-trasciende/",image:"../images/nicteha-legado-trasciende.webp",fallback:"../images/guadalupe-trayectoria.webp",alt:"Portada oficial de El Legado que Trasciende",cta:"Conocer el temario →",state:"Inscripciones por confirmar"},
+  {slot:"faro",category:"DESARROLLO PERSONAL",name:"La Mujer del Faro",description:"Cuatro sesiones para explorar tu esencia, tu historia y tu propio camino.",url:"/academia/programas/la-mujer-del-faro/",image:"../images/nicteha-mujer-del-faro.png",fallback:"../images/servicio-coaching-ejecutivo.webp",alt:"Acompañamiento y transformación personal",cta:"Ver objetivos y temario →",state:"Temario público"},
+  {slot:"libros",category:"BIBLIOTECA DIGITAL",name:"Libros de Guadalupe",description:"Cuentos para Sanar y La Mujer del Faro: lecturas para acompañarte.",url:"./libros.html",image:"../images/nicteha-libros-guadalupe.webp",fallback:"../images/guadalupe-hero.webp",alt:"Guadalupe Gómez Pezuela, autora",cta:"Descubrir libros →",state:"Acceso según asignación"},
+  {slot:"ixchel",category:"COMUNIDAD",name:"Comunidad IXCHEL",description:"Encuentros y conversaciones para compartir aprendizajes y crecer juntas.",url:"./comunidad.html",image:"../images/nicteha-comunidad-ixchel.webp",fallback:"../images/servicio-capacitacion-equipos.webp",alt:"Personas compartiendo una sesión de formación",cta:"Explorar comunidad →",state:"Acceso según membresía"}
  ];
  for(const section of sections){
   const panel=el("article","media-card glass nh-collection-card"),body=el("div","media-copy nh-collection-copy");
@@ -235,7 +235,7 @@ function originalCollections(){
   image.src=section.image.replace(/^\.\.\//,"/");image.alt=section.alt;image.loading="lazy";image.decoding="async";
   image.addEventListener("error",()=>{if(image.dataset.backupLoaded)return;image.dataset.backupLoaded="1";image.src=section.fallback.replace(/^\.\.\//,"/");},{once:true});
   const media=el("div","nh-collection-media");
-  media.append(image);body.append(el("span","kicker",section.category),
+  media.append(image);void applyCatalogCover(image,section.slot);body.append(el("span","kicker",section.category),
    el("strong","",section.name),el("p","",section.description));
   const actions=el("div","media-actions");
   const link=a(section.cta,section.url,"btn small");
