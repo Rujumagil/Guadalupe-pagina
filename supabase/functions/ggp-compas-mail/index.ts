@@ -37,6 +37,15 @@ Deno.serve(async(req)=>{
   for(const e of enrollments||[]){
    if(Date.parse(e.enrolled_at)>=cutoff&&Date.parse(e.enrolled_at)<=Date.now()&&(!e.expires_at||Date.parse(e.expires_at)>Date.now()))candidates.push({type:"faro_welcome",key:"faro_welcome:"+e.id});
   }
+  // Legado: both commercial packages share a course. Do not infer package rights.
+  const legadoCourse="5109325e-5524-44f3-926c-65b32b92e5a9";
+  const publishedLegado=await db("ggp_academy_courses?select=id&workspace_id=eq."+workspace+"&id=eq."+legadoCourse+"&status=eq.published&limit=1");
+  if(publishedLegado?.length){
+   const legadoEnrollments=await db("ggp_academy_enrollments?select=id,enrolled_at,expires_at&workspace_id=eq."+workspace+"&student_id=eq."+encodeURIComponent(user.id)+"&course_id=eq."+legadoCourse+"&status=eq.active&limit=100");
+   for(const e of legadoEnrollments||[]){
+    if(Date.parse(e.enrolled_at)>=cutoff&&Date.parse(e.enrolled_at)<=Date.now()&&(!e.expires_at||Date.parse(e.expires_at)>Date.now()))candidates.push({type:"legado_welcome",key:"legado_welcome:"+e.id});
+   }
+  }
   if(!candidates.length)return reply(200,{status:"not_eligible"});
   const outcomes:{event:string,status:string}[]=[];
   for(const candidate of candidates){
