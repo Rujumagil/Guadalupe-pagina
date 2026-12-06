@@ -30,7 +30,7 @@ Deno.serve(async(req)=>{
   if(!user.id||!user.email||!user.email_confirmed_at)return reply(403,{error:"unconfirmed"});
   const rows=await db("ggp_academy_students?select=user_id,display_name,created_at&workspace_id=eq."+workspace+"&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
   const student=rows?.[0];
-  if(!student||!Number.isFinite(Date.parse(student.created_at))||Date.parse(student.created_at)<cutoff)return reply(200,{status:"not_eligible"});
+  if(!student||!Number.isFinite(Date.parse(user.created_at))||Date.parse(user.created_at)<cutoff||!Number.isFinite(Date.parse(student.created_at))||Date.parse(student.created_at)<cutoff)return reply(200,{status:"not_eligible"});
   const eventKey="academy_welcome:"+user.id;
   const filter="workspace_id=eq."+workspace+"&event_key=eq."+encodeURIComponent(eventKey);
   const message=renderMail("academy_welcome",{firstName:String(student.display_name||"").trim().split(/\s+/)[0]});
