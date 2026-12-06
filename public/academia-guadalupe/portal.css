@@ -519,3 +519,25 @@ body[data-page="inicio"] .nh-welcome-hero p{color:#fff8ec;font:400 clamp(15px,1.
 @media(max-width:850px){body[data-page="inicio"] .nh-welcome-hero.glass{min-height:260px;background-position:right 20%}.nh-welcome-hero .hero-copy{max-width:72%}}
 @media(max-width:540px){body[data-page="inicio"] .main-content{padding-top:16px;gap:16px}body[data-page="inicio"] .nh-welcome-hero.glass{min-height:280px;padding:24px;background-image:linear-gradient(90deg,#172b24ef,#172b24a8 75%,#172b2459),url('../images/nicteha-mujer-del-faro.png');background-position:64% center}.nh-welcome-hero .hero-copy{max-width:100%}.nh-welcome-hero h1{font-size:36px}.nh-welcome-actions .btn{flex:1 1 auto}}
 }
+
+
+/* Nicté Ha: learning overview, scoped to the new components. */
+.nh-learning-stats{gap:14px}
+.nh-learning-stats .stat{min-height:0;padding:17px 19px;background:#fff;border:1px solid #e1e5de;border-radius:16px;box-shadow:0 3px 12px #183d3010}
+.nh-learning-stats .stat .stat-head{color:#36594d;font-size:13px;font-weight:650}
+.nh-learning-stats .stat .stat-icon{color:#527b68}
+.nh-learning-stats .stat strong{color:#193d30;margin:12px 0 5px;font-size:clamp(1.6rem,2.4vw,2.25rem)}
+.nh-learning-stats .stat small{color:#56675e;font-size:12px}
+.resume-card.nh-learning-card{padding:0;overflow:hidden;gap:0;align-items:stretch;box-shadow:0 3px 14px #183d3010;border:1px solid #e1e5de;border-radius:17px}
+.nh-learning-cover{position:relative;aspect-ratio:16/7;overflow:hidden;background:linear-gradient(125deg,#193d30,#62816e)}
+.nh-learning-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.nh-learning-body{display:flex;flex:1;flex-direction:column;gap:10px;padding:20px}
+.nh-learning-body .kicker{color:#826b36}
+.nh-learning-body h3{color:#25483b;line-height:1.25}
+.nh-learning-body p{color:#52665b}
+.nh-learning-body .progress-track{width:100%;height:6px;background:#e5ebe4;border-radius:99px;overflow:hidden}
+.nh-learning-body .progress-fill{height:100%;background:#47735e;border-radius:99px}
+.nh-learning-details{display:flex;justify-content:space-between;gap:8px;color:#52665b;font-size:12px}
+.nh-learning-details strong{color:#25483b}
+.nh-learning-body .btn{margin-top:auto;align-self:stretch;justify-content:center;text-align:center}
+@media(max-width:540px){.nh-learning-stats .stat{padding:12px}.nh-learning-stats .stat .stat-head{font-size:12px}.nh-learning-body{padding:16px}.nh-learning-cover{aspect-ratio:16/8}}
