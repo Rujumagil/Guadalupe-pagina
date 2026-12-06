@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildWhatsAppUrl } from "@/config/site";
 import "../../academia.css";
+import "./faro.css";
 
 export const metadata: Metadata = {
   title: "La Mujer del Faro | Academia Nicté Ha",
-  description: "Conoce el propósito, los objetivos y los temas del taller La Mujer del Faro de Guadalupe Gómez Pezuela.",
+  description: "Taller de desarrollo personal con Guadalupe Gómez Pezuela. Cuatro sesiones de reflexión y ejercicios guiados para reconocer tus fortalezas y definir tus próximos pasos.",
   alternates: { canonical: "/academia/programas/la-mujer-del-faro/" },
 };
 
@@ -16,30 +17,110 @@ const sessions = [
   { name: "Avanzar hacia mi siguiente etapa", topics: ["Elegir acciones congruentes conmigo", "Crear compromisos personales", "Integrar lo aprendido en mi vida cotidiana"] },
 ];
 
+const outcomes = [
+  { title: "Reconocer tus fortalezas", text: "Identifica valores, aprendizajes y recursos que ya forman parte de tu historia." },
+  { title: "Revisar lo que influye en tus decisiones", text: "Reflexiona sobre las creencias y emociones que influyen en tu presente." },
+  { title: "Definir un próximo paso", text: "Elige una acción realista que puedas llevar a tu vida cotidiana." },
+];
+
 export default function MujerDelFaroPage() {
-  const inquiry = buildWhatsAppUrl("Hola, me interesa el taller La Mujer del Faro de Academia Nicté Ha. ¿Me pueden compartir información sobre inscripción y disponibilidad?");
-  return <main className="nh-page nh-legado-page">
-    <header className="nh-header"><div className="shell nh-header-inner">
-      <Link href="/academia/" className="nh-header-brand"><img src="/images/academia-nicte-ha-logo.webp" alt="Logo Academia Nicté Ha" /><span><strong>Academia Nicté Ha</strong><small>Por Guadalupe Gómez Pezuela</small></span></Link>
-      <nav className="nh-nav" aria-label="Navegación"><Link href="/academia/">Academia</Link><Link href="/academia/#programas">Cursos</Link></nav>
-      <a className="nh-header-campus" href="/academia-guadalupe/">Acceso de alumnos →</a>
-    </div></header>
-    <section className="nh-detail-hero"><div className="shell nh-legado-hero">
-      <div><Link className="nh-detail-back" href="/academia/#programas">← Volver a programas</Link><span className="nh-kicker">Taller de desarrollo personal</span><h1>La Mujer del Faro</h1>
-        <p className="nh-detail-lead">Un espacio para reconocer tu esencia, mirar tu historia y encontrar claridad para avanzar.</p>
-        <p>De la mano de Guadalupe Gómez Pezuela, explora tus experiencias, fortalezas y decisiones a través de reflexiones y actividades personales.</p>
-        <p><strong>4 sesiones de trabajo · Reflexión y ejercicios guiados</strong></p>
-        <span className="nh-program-status">Información pública · Acceso al aula con autorización</span>
-        <div className="nh-detail-actions"><a className="btn btn-primary" href={inquiry} target="_blank" rel="noopener noreferrer">Solicitar información →</a><a className="btn nh-btn-outline" href="#temario">Qué aprenderás ↓</a></div>
-      </div>
-      <img className="nh-legado-cover" src="/images/nicteha-mujer-del-faro.png" alt="Portada oficial del taller La Mujer del Faro" />
-    </div></section>
-    <section className="shell nh-legado-intro"><div><span className="nh-kicker">Objetivo general</span><h2>Volver a conectar contigo.</h2><p>Promover un proceso de autoconocimiento y reflexión que permita reconocer la propia historia, valorar los recursos personales y definir pasos congruentes con los deseos y valores de cada participante.</p></div>
-      <div><span className="nh-kicker">Objetivos de aprendizaje</span><h2>Lo que podrás trabajar.</h2><ul className="nh-detail-themes"><li>Reconocer fortalezas, valores y experiencias significativas.</li><li>Reflexionar sobre creencias y decisiones personales.</li><li>Identificar lo que deseas transformar o fortalecer.</li><li>Definir acciones realistas para tu siguiente etapa.</li></ul></div>
-    </section>
-    <section id="temario" className="nh-legado-curriculum"><div className="shell"><span className="nh-kicker">Recorrido temático</span><h2>¿Qué veremos en el taller?</h2><p>Estos son los ejes de presentación del taller. Las actividades específicas se entregan a las personas con acceso autorizado al aula.</p>
-      <div className="nh-legado-modules">{sessions.map((session,index)=><details className="nh-legado-module" key={session.name} open={index===0}><summary><span className="nh-legado-module-number">{String(index+1).padStart(2,"0")}</span><span><strong>{session.name}</strong><small>Sesión {index+1}</small></span><span aria-hidden="true">＋</span></summary><div className="nh-legado-module-body"><ul>{session.topics.map(topic=><li key={topic}>{topic}</li>)}</ul></div></details>)}</div>
-    </div></section>
-    <section className="nh-close"><div className="shell nh-close-inner"><div><span className="nh-kicker">Academia Nicté Ha</span><h2>Tu luz también marca el camino.</h2><p>Pregunta por las condiciones y disponibilidad del taller.</p></div><a className="btn nh-btn-light" href={inquiry} target="_blank" rel="noopener noreferrer">Consultar inscripción →</a></div></section>
-  </main>;
+  const inquiry = buildWhatsAppUrl("Hola, me interesa La Mujer del Faro de Academia Nicté Ha. ¿Me pueden confirmar disponibilidad, fechas, modalidad y costo?");
+  return (
+    <main className="nh-page nh-faro">
+      <header className="nh-header">
+        <div className="shell nh-header-inner nh-faro-header">
+          <Link href="/academia/" className="nh-header-brand">
+            <img src="/images/academia-nicte-ha-logo.webp" alt="" />
+            <span><strong>Academia Nicté Ha</strong><small>Por Guadalupe Gómez Pezuela</small></span>
+          </Link>
+          <a className="nh-header-campus" href="/academia-guadalupe/">Acceso de alumnos</a>
+        </div>
+      </header>
+
+      <section className="nh-faro-hero" aria-labelledby="faro-title">
+        <div className="shell">
+          <Link className="nh-faro-back" href="/academia/#programas">← Volver a programas</Link>
+          <div className="nh-faro-hero-grid">
+            <div>
+              <p className="nh-faro-kicker">Taller de desarrollo personal</p>
+              <h1 id="faro-title">La Mujer del Faro</h1>
+              <p className="nh-faro-lead">Reconoce lo que te ha traído hasta aquí y decide qué quieres fortalecer en tu siguiente etapa.</p>
+              <ul className="nh-faro-facts" aria-label="Información del taller">
+                <li><strong>4 sesiones</strong></li>
+                <li>Reflexión y ejercicios guiados</li>
+              </ul>
+              <div className="nh-faro-actions">
+                <a className="btn nh-faro-primary" href={inquiry} target="_blank" rel="noopener noreferrer">Consultar disponibilidad</a>
+                <a className="btn nh-btn-outline" href="#temario">Ver temario</a>
+              </div>
+            </div>
+            <img className="nh-faro-cover" src="/images/nicteha-mujer-del-faro.png" alt="Portada oficial del taller La Mujer del Faro" />
+          </div>
+        </div>
+      </section>
+
+      <section className="shell nh-faro-section" aria-labelledby="faro-outcomes">
+        <div className="nh-faro-section-intro">
+          <h2 id="faro-outcomes">Qué vas a trabajar</h2>
+          <p>Para mujeres que atraviesan un cambio, quieren entender mejor su historia o necesitan claridad antes de tomar una decisión.</p>
+        </div>
+        <ul className="nh-faro-outcomes">
+          {outcomes.map((outcome) => (
+            <li key={outcome.title}>
+              <h3>{outcome.title}</h3>
+              <p>{outcome.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="temario" className="nh-faro-curriculum" aria-labelledby="faro-syllabus">
+        <div className="shell nh-faro-section nh-faro-syllabus-grid">
+          <div className="nh-faro-section-intro">
+            <p className="nh-faro-kicker">Temario</p>
+            <h2 id="faro-syllabus">Tu recorrido en 4 sesiones</h2>
+            <p>De reconocer tu historia a elegir un paso concreto para lo que sigue.</p>
+          </div>
+          <div className="nh-faro-sessions">
+            {sessions.map((session, index) => (
+              <details key={session.name} open={index === 0}>
+                <summary>
+                  <span className="nh-faro-session-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <span><small>Sesión {index + 1}</small><strong>{session.name}</strong></span>
+                  <svg className="nh-faro-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </summary>
+                <ul>{session.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="shell nh-faro-section nh-faro-guide" aria-labelledby="faro-guide">
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/images/guadalupe-trayectoria-mobile.webp" />
+          <img src="/images/guadalupe-trayectoria.webp" alt="Guadalupe Gómez Pezuela" loading="lazy" decoding="async" />
+        </picture>
+        <div className="nh-faro-section-intro">
+          <p className="nh-faro-kicker">Quién te acompaña</p>
+          <h2 id="faro-guide">Guadalupe Gómez Pezuela</h2>
+          <p>Guadalupe guía las reflexiones y ejercicios de La Mujer del Faro, un taller de Academia Nicté Ha.</p>
+          <Link href="/academia/#guadalupe" className="nh-faro-back">Conocer a Guadalupe →</Link>
+        </div>
+      </section>
+
+      <section className="nh-faro-close" aria-labelledby="faro-access">
+        <div className="shell nh-faro-close-grid">
+          <div>
+            <h2 id="faro-access">¿Te interesa el taller?</h2>
+            <p>Consulta fechas, modalidad y costo por WhatsApp. Si ya tienes acceso, entra con tu cuenta del aula.</p>
+          </div>
+          <div className="nh-faro-actions">
+            <a className="btn nh-faro-primary" href={inquiry} target="_blank" rel="noopener noreferrer">Consultar disponibilidad</a>
+            <a className="nh-faro-student" href="/academia-guadalupe/">Entrar a mi academia →</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }
