@@ -554,3 +554,30 @@ body[data-page="inicio"] .nh-welcome-hero p{color:#fff8ec;font:400 clamp(15px,1.
 .nh-discovery-grid .nh-collection-status{color:#52665b}
 .nh-discovery-grid .media-actions a{background:#285244;color:#fff;padding:10px 14px;border-radius:9px;text-decoration:none}
 @media(max-width:650px){.nh-discovery-grid{grid-template-columns:1fr}.nh-discovery-grid .nh-collection-copy{padding:16px}}
+
+/* Biblioteca editorial Nicté Ha */
+.nh-library-banner{position:relative;min-height:230px;isolation:isolate;overflow:hidden;border-radius:18px;display:flex;align-items:center;background:#25483b}
+.nh-library-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.nh-library-banner:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#17372ef5 0%,#17372ed9 43%,#17372e25 100%)}
+.nh-library-banner-copy{padding:32px;max-width:650px;color:#fff8ec}
+.nh-library-banner-copy .kicker{color:#e5c78e}
+.nh-library-banner-copy h2{font:500 clamp(28px,3vw,44px)/1.12 Georgia,serif;color:#fff8ec;margin:12px 0}
+.nh-library-banner-copy p{color:#fff8ec;line-height:1.5}
+.nh-library-controls{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.nh-library-controls input{flex:1 1 240px;min-width:0}
+.nh-library-controls select{flex:0 1 220px}
+.nh-library-controls input,.nh-library-controls select{padding:12px 14px;border:1px solid #ccd8cf;border-radius:10px;background:#fff;color:#25483b}
+.nh-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+.nh-library-card{background:#fff;border:1px solid #e1e5de;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #183d3010}
+.nh-library-cover{position:relative;display:grid;place-items:center;aspect-ratio:2/3;max-height:340px;background:linear-gradient(140deg,#25483b,#12332b);color:#fff8ec;overflow:hidden}
+.nh-library-cover-title{margin:18px;border:1px solid #cbb17b;padding:18px;display:flex;flex-direction:column;gap:20px;text-align:center;justify-content:center;min-height:75%;width:85%;box-sizing:border-box}
+.nh-library-cover-title span{font-size:10px;letter-spacing:.14em;color:#e5c78e}
+.nh-library-cover-title strong{font:500 clamp(23px,2.2vw,32px)/1.15 Georgia,serif}
+.nh-library-cover-title small{font-size:12px;color:#f5e7cb}
+.nh-library-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#e9e5d8}
+.nh-library-card .media-copy{padding:18px;gap:8px}
+.nh-library-card .media-copy>strong{font:600 22px/1.2 Georgia,serif;color:#25483b}
+.nh-library-card .media-copy p{color:#53675d;font-size:13px}
+.nh-library-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:auto}
+.nh-library-actions .btn{align-self:stretch;justify-content:center;text-align:center}
+@media(max-width:650px){.nh-library-banner-copy{padding:22px}.nh-library-controls select{flex:1 1 180px}}
