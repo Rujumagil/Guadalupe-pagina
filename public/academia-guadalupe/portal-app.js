@@ -617,9 +617,43 @@ async function workbookReview(){
 function externalConsult(label="Consultar información ↗"){
  const link=a(label,WHATSAPP,"btn primary");link.target="_blank";link.rel="noopener noreferrer";return link;
 }
+const originalBooks=new Set(["f5d13ef5-4e41-4d12-8ddc-8c2107a91a01","f5d13ef5-4e41-4d12-8ddc-8c2107a91a02"]);
+async function openOriginalBook(b){
+ const dialog=document.createElement("dialog");dialog.setAttribute("aria-label",b.title);
+ dialog.style.cssText="width:min(96vw,1200px);max-width:96vw;height:94vh;max-height:94vh;border:1px solid #d5c6a6;border-radius:18px;background:#faf8f2;color:#173f39;padding:16px;overflow:auto";
+ const head=el("div","section-title"),close=el("button","btn","Cerrar lector"),label=el("h2","",b.title);
+ close.onclick=()=>dialog.close();head.append(label,close);
+ const stage=el("div"),controls=el("div","section-title"),prev=el("button","btn","Anterior"),next=el("button","btn","Siguiente"),info=el("span","","Cargando…");
+ stage.style.cssText="display:flex;justify-content:center;align-items:flex-start;gap:8px;min-height:50vh";
+ const zoom=el("button","btn","Ampliar"),full=el("button","btn","Pantalla completa");
+ let enlarged=false;zoom.onclick=()=>{enlarged=!enlarged;stage.style.minWidth=enlarged?"135%":"";zoom.textContent=enlarged?"Reducir":"Ampliar"};
+ full.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else dialog.requestFullscreen?.()};
+ controls.append(prev,info,next,zoom,full);dialog.append(head,controls,stage);document.body.append(dialog);
+ let page=1,total=b.id.endsWith("01")?84:67,seq=0,closed=false;
+ const key="nicteha-book:"+ctx.user.id+":"+b.id;
+ try{page=Math.min(total,Math.max(1,Number(localStorage.getItem(key))||1))}catch{}
+ const mobile=()=>matchMedia("(max-width:760px)").matches;
+ async function render(){
+  const ticket=++seq;prev.disabled=next.disabled=true;stage.replaceChildren(el("p","","Cargando páginas…"));
+  try{
+   const token=await accessToken();
+   const res=await fetch("https://ylvwfmcbbfaaeyadndhn.supabase.co/functions/v1/nicteha-book-reader",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({bookId:b.id,page})});
+   if(!res.ok)throw Error(res.status===403?"No tienes autorización vigente para este libro.":"No fue posible cargar las páginas.");
+   const data=await res.json();if(closed||ticket!==seq)return;total=data.total;stage.replaceChildren();
+   for(const item of data.pages.slice(0,mobile()?1:2)){const img=el("img");img.alt="Página "+item.page;img.style.cssText="width:"+((mobile()||data.pages.length===1)?"min(100%,680px)":"49%")+";height:auto;max-height:76vh;object-fit:contain";img.src=item.url;stage.append(img)}
+   info.textContent=page+" / "+total+" · "+Math.round(Math.min(total,page+(mobile()?0:1))*100/total)+"%";
+   try{localStorage.setItem(key,String(page))}catch{}
+   prev.disabled=page===1;next.disabled=page+(mobile()?1:2)>total;
+  }catch(e){if(!closed&&ticket===seq){stage.replaceChildren(el("p","",e.message));const retry=el("button","btn","Reintentar");retry.onclick=render;stage.append(retry)}}
+ }
+ prev.onclick=()=>{page=Math.max(1,page-(mobile()?1:2));void render()};next.onclick=()=>{page=Math.min(total,page+(mobile()?1:2));void render()};
+ dialog.addEventListener("keydown",e=>{if(e.key==="ArrowRight"&&!next.disabled)next.click();if(e.key==="ArrowLeft"&&!prev.disabled)prev.click()});
+ dialog.addEventListener("close",()=>{closed=true;seq++;dialog.remove()},{once:true});dialog.showModal();void render();
+}
+
 async function books(){
  title("Mi biblioteca digital","Historias y lecturas para acompañar tu proceso de transformación.");
- const list=store.books.filter(x=>x.status==="published"),mine=list.filter(b=>hasBook(ctx,store,b)),ready=mine.filter(b=>b.media_path);
+ const list=store.books.filter(x=>x.status==="published"),mine=list.filter(b=>hasBook(ctx,store,b)),ready=mine.filter(b=>b.media_path||originalBooks.has(b.id));
  const banner=el("section","nh-library-banner glass"),art=el("img");art.src="/images/nicteha-libros-guadalupe.webp";art.alt="Biblioteca Nicté Ha";art.onerror=()=>{art.onerror=null;art.src="/images/guadalupe-hero.webp"};void applyCatalogCover(art,"libros");
  const intro=el("div","nh-library-banner-copy");intro.append(el("span","kicker","TU ESPACIO DE LECTURA"),el("h2","","Cada historia abre un nuevo camino"),el("p","","Descubre las lecturas de Guadalupe y vuelve a tus libros cuando quieras."));banner.append(art,intro);root.append(banner);
  const stats=metrics([["Colección",list.length,"Títulos publicados","▤"],["Mis libros",mine.length,"Accesos autorizados","✓"],["Listos para leer",ready.length,"Archivos disponibles","◉"],["Por descubrir",list.length-mine.length,"Requieren acceso","✧"]]);stats.classList.add("nh-learning-stats");root.append(stats);
@@ -637,7 +671,8 @@ async function books(){
   if(b.cover_url){try{const u=new URL(b.cover_url,location.origin);if(u.origin===location.origin||u.origin===new URL(API_URL).origin&&u.pathname.startsWith("/storage/v1/object/public/")){const img=el("img");img.alt="Portada de "+b.title;img.loading="lazy";img.onerror=()=>img.remove();img.src=u.href;cover.append(img)}}catch{}}
   copy.append(el("span","kicker",b.author||"Guadalupe Gómez Pezuela"),el("strong","",b.title),el("p","",b.description||""));
   const line=el("div","nh-library-actions");
-  if(own&&b.media_path){line.append(pill("Listo para leer","active"));const open=el("button","btn primary","Leer libro ↗");open.type="button";open.onclick=async()=>{open.disabled=true;const tab=window.open("about:blank","_blank");if(tab)tab.opener=null;try{const url=await secureMedia(b.media_path);if(tab)tab.location.href=url;else location.assign(url)}catch(e){if(tab)tab.close();note(e.message,"error")}finally{open.disabled=false}};line.append(open)}
+  if(own&&originalBooks.has(b.id)){line.append(pill("Libro digital","active"));const read=el("button","btn primary","Leer libro");read.type="button";read.onclick=()=>openOriginalBook(b);line.append(read)}
+  else if(own&&b.media_path){line.append(pill("Listo para leer","active"));const open=el("button","btn primary","Leer libro ↗");open.type="button";open.onclick=async()=>{open.disabled=true;const tab=window.open("about:blank","_blank");if(tab)tab.opener=null;try{const url=await secureMedia(b.media_path);if(tab)tab.location.href=url;else location.assign(url)}catch(e){if(tab)tab.close();note(e.message,"error")}finally{open.disabled=false}};line.append(open)}
   else if(own)line.append(pill("Asignado · archivo pendiente","active"));
   else line.append(pill("Requiere acceso","locked"),externalConsult("Consultar cómo adquirir ↗"));
   copy.append(line);article.append(cover,copy);return article;
