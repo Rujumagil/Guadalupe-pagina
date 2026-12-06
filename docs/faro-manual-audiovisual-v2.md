@@ -169,3 +169,50 @@ Observa el video y responde a tu ritmo:
 Abrir con la pregunta: ¿Qué emoción te ha acompañado hoy? Explicar la diferencia entre hecho, pensamiento, emoción y acción. Guiar un ejemplo cotidiano mediante los pasos observar, nombrar, comprender, elegir y revisar. No interpretar emociones como diagnósticos ni exigir relatos privados. Permitir detenerse y recomendar acompañamiento profesional ante malestar intenso. Evaluar mediante un ejemplo de identificación emocional y una respuesta viable.
 
 **Mensaje de cierre:** Tus emociones merecen ser escuchadas. No tienes que actuar impulsivamente ni juzgarte por sentir. Puedes reconocer lo que está ocurriendo, cuidar tus necesidades y elegir el siguiente paso a tu ritmo.
+
+---
+
+## Capítulo 6. Sanando la historia personal
+
+Duración audiovisual: 8:30. Trabajo sugerido: 50 minutos.
+
+### Manual de la participante
+
+Nuestra historia reúne experiencias, vínculos, decisiones y circunstancias que han influido en nuestra identidad. No podemos cambiar lo ocurrido, pero podemos explorar el significado que tiene hoy, reconocer los recursos que hemos desarrollado y decidir qué queremos construir. Sanar no implica olvidar, justificar daños ni reconciliarse obligatoriamente con alguien. Tampoco es un resultado garantizado de este taller. Puedes trabajar con recuerdos cotidianos o agradables, omitir cualquier pregunta y elegir el ritmo que te resulte adecuado.
+
+**Objetivo:** Reconocer aprendizajes, recursos y necesidades presentes a partir de la propia trayectoria, y formular una acción de cuidado o crecimiento.
+
+**Conceptos:**
+
+- Historia personal: conjunto de experiencias y circunstancias que forman nuestra trayectoria.
+- Narrativa personal: manera de interpretar y contar nuestra historia, que puede cambiar con nuevas perspectivas.
+- Recursos personales: capacidades, vínculos y apoyos que nos ayudan a afrontar situaciones.
+- Autocompasión: tratarse con comprensión y respeto ante dificultades.
+- Agencia personal: capacidad de elegir acciones posibles dentro de nuestras circunstancias.
+
+### Actividad: Mi línea de vida consciente
+
+Observa el video y responde a tu ritmo:
+
+1. Elige hasta tres momentos de tu vida que te resulte cómodo recordar. ¿Qué etapa o acontecimiento representa cada uno?
+2. ¿Qué aprendizaje, valor o interés reconoces en cada momento?
+3. ¿Qué fortalezas, apoyos o recursos estuvieron presentes o te habría gustado tener?
+4. ¿Qué aspectos de tu historia deseas conservar como parte de tu identidad?
+5. ¿Qué necesidad actual puedes atender sin tener que resolver todo tu pasado?
+6. ¿Qué acción pequeña, concreta y viable deseas realizar durante los próximos siete días?
+
+**Ejemplo de aplicación:**
+
+- Situación: Una etapa de cambio laboral en la que aprendí una nueva habilidad.
+- Aprendizaje: Puedo aprender y adaptarme cuando dispongo de tiempo y apoyo.
+- Recurso: Mi perseverancia y una persona que me orientó.
+- Necesidad: Retomar un interés personal y reservar tiempo para aprender.
+- Respuesta: Dedicar veinte minutos el miércoles a explorar una actividad que me interesa.
+
+**Compromiso:** Elegir una acción de autocuidado o crecimiento para los próximos siete días, definir cuándo realizarla y reconocer qué apoyo podría facilitarla. Revisar al final de la semana qué funcionó, sin juzgarse si necesita ajustar el plan.
+
+### Guía de Guadalupe
+
+Abrir con una pregunta centrada en recursos: ¿Qué aprendizaje de tu trayectoria te acompaña hoy? Presentar el video y explicar que la línea de vida es una herramienta de reflexión, no de tratamiento ni exploración traumática. Guiar cuatro pasos: seleccionar momentos seguros, reconocer aprendizajes, identificar recursos y elegir una acción presente. No exigir fechas exactas, detalles íntimos, perdón, reconciliación ni exposición grupal. Ofrecer la opción de trabajar únicamente con el presente, pausar u omitir preguntas. Ante malestar intenso, detener el ejercicio y orientar hacia apoyo profesional. Evaluar que se identifique un recurso y una acción posible, sin calificar vivencias personales.
+
+**Mensaje de cierre:** Tu historia merece respeto. No tienes que justificar lo que te hizo daño ni resolver todo en este momento. Puedes reconocer lo que has aprendido, cuidar tus necesidades presentes y elegir un paso posible hacia la vida que deseas construir.
