@@ -1,7 +1,7 @@
 import {make as el, note, accessToken, hasSession, captureLink, identity, logOut, data as loadData, enrolled} from "./portal-core.js";
 import {API_URL,PUBLISHABLE_KEY} from "./config.js";
 import {faroVideoCurriculum} from "./faro-video-curriculum.js";
-import {renderFaroWorkbook} from "./faro-workbook-preview.js";
+import {renderFaroWorkbook} from "./faro-workbook-preview.js?v=2";
 import {FARO_FINAL_PROMPTS,faroCertificateRequirements} from "./faro-certificate-v2.js";
 const courseId="d65ab407-60dd-48ec-a372-8f953a7a5181";
 const root=document.getElementById("main");let ctx;
@@ -149,11 +149,11 @@ async function renderWelcome(detail,allowed){
  indexSlot.replaceChildren(faroIndex(detail,null,by,next?.n));
  ending.replaceChildren(faroClosing(rows,true));
 }
-function faroChapterPage(detail,chapter,allowed){
+function faroChapterPage(chapter,allowed){
  document.title=chapter.title+" | La Mujer del Faro";
- const layout=el("div","faro-class-layout"),main=el("article","faro-class-main"),sidebar=el("aside","faro-class-aside");
+ const main=el("article","faro-class-main faro-lesson");
  const back=el("nav","faro-class-links");back.setAttribute("aria-label","Navegación del taller");
- back.append(a("La Mujer del Faro","./faro-preview.html","faro-text-link"),a("Ver capítulos","#faro-class-index","faro-text-link"));
+ back.append(a("La Mujer del Faro","./faro-preview.html","faro-text-link"));
  const header=el("header","faro-class-heading");
  header.append(back,el("p","kicker","CAPÍTULO "+String(chapter.n).padStart(2,"0")+" DE "+faroVideoCurriculum.length),el("h1","",chapter.title));
  main.append(header,faroVideoPanel(chapter.n,courseId,allowed));
@@ -164,12 +164,9 @@ function faroChapterPage(detail,chapter,allowed){
  manualCopy.append(el("h2","","Compromiso personal"),el("p","",chapter.commitment));
  manual.append(manualCopy);
  main.append(manual,renderFaroWorkbook(chapter,allowed?faroWorkbookStorage(chapter.n,ctx.user.id):null));
- const nav=el("nav","faro-class-pagination");nav.setAttribute("aria-label","Capítulos anterior y siguiente");
- if(chapter.n>1)nav.append(a("Capítulo anterior",lessonLink(courseId,chapter.n-1),"btn"));
- nav.append(chapter.n<faroVideoCurriculum.length?a("Capítulo siguiente",lessonLink(courseId,chapter.n+1),"btn primary"):a("Ir al cierre","./faro-preview.html#faro-cierre","btn primary"));
- main.append(nav);sidebar.id="faro-class-index";
- sidebar.append(el("h2","","Capítulos"),faroIndex(detail,chapter.n));
- layout.append(main,sidebar);root.append(layout);
+ const nav=el("nav","faro-class-pagination");nav.setAttribute("aria-label","Navegación del taller");
+ nav.append(a("Volver al recorrido","./faro-preview.html#faro-modulos","btn"));
+ main.append(nav);root.append(main);
 }
 function faroFinalPage(allowed){
  document.title="Evaluación final | La Mujer del Faro";
@@ -189,7 +186,7 @@ async function start(){
  const modules=["Volver a mí","Mirar y sanar mi historia","Elegirme con amor y propósito","Renacer y sostener mi luz"].map((title,i)=>({id:i+1,title}));
  const detail={modules};
  root.replaceChildren();const notice=el("p","message");notice.id="notice";notice.setAttribute("role","status");root.append(notice);
- if(chapter)faroChapterPage(detail,chapter,allowed);
+ if(chapter)faroChapterPage(chapter,allowed);
  else if(n===13)faroFinalPage(allowed);
  else void renderWelcome(detail,allowed);
  document.getElementById("topGreeting").textContent="Hola, "+ctx.name;

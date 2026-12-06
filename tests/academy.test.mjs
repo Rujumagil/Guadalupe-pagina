@@ -88,13 +88,15 @@ test("the chapter prioritizes video and keeps the manual, notebook and navigatio
   faroVideoPanel:()=>faroElement("div","fake-player"),faroIndex:()=>faroElement("div","fake-index"),
   renderFaroWorkbook:(chapter,storage)=>faroElement("div",storage?"fake-notebook":"read-only",chapter.title),
   faroWorkbookStorage:()=>({load(){}})});
- draw({modules:[]},{title:"Capítulo",n:1,objective:"Objetivo editorial",intro:"Texto del manual",concepts:["Concepto"],commitment:"Compromiso"},true);
- const main=root.children[0].children[0];
+ draw({title:"Capítulo",n:1,objective:"Objetivo editorial",intro:"Texto del manual",concepts:["Concepto"],commitment:"Compromiso"},true);
+ const main=root.children[0];
  assert.deepEqual(main.children.map(x=>x.tag),["header","div","details","div","nav"]);
  assert.equal(main.children[1].cls,"fake-player");
  assert.equal(main.children[2].children[1].children[3].textContent,"Texto del manual");
  assert.equal(main.children[3].cls,"fake-notebook");
- assert.equal(main.children[4].children[0].href,"?chapter=2");
+ assert.equal(main.children[4].children[0].href,"./faro-preview.html#faro-modulos");
+ assert.equal(main.children[4].children[0].textContent,"Volver al recorrido");
+ assert.doesNotMatch(body,/faroIndex|Capítulo siguiente|Capítulo anterior|Ver capítulos/);
  assert.doesNotMatch(body,/faroCertificateRequirements|faroProgressPanel/);
 });
 test("Faro welcome directs a new learner to the index without opening chapter one",()=>{
@@ -134,4 +136,39 @@ test("Faro welcome replaces chapter count with real completion percentage and ke
   assert.equal(reads,allowed?1:0);
  }
  assert.doesNotMatch(s,/[→←↗]|TU TALLER EN NICTÉ HA/);
+});
+
+test("Faro PDF contains only answered fields, wraps long responses and paginates locally",async()=>{
+ const pages=[],drawn=[];
+ const context={scale(){},fillRect(){},fillText(text,x,y){drawn.push({text,x,y});},measureText(text){return {width:[...text].length*6}}};
+ const canvas={getContext:()=>context,toBlob:cb=>{pages.push(drawn.splice(0));cb(new Blob([new Uint8Array([0xff,0xd8,0xff,0xd9])],{type:"image/jpeg"}));}};
+ const source=file("faro-respuestas-pdf.js").replace(/^export /gm,"");
+ const api=runInNewContext(source+"\n({makeFaroAnswersPdf,faroPdfAnswers})",{Blob,TextEncoder,document:{createElement:()=>canvas}});
+ const fields=[
+  {label:"¿Qué me inspira?",input:{type:"textarea",value:"  Decisión con propósito.\nUna línea nueva y café.  "}},
+  {label:"Vacío",input:{type:"textarea",value:" "}},
+  {label:"Día 1",input:{type:"checkbox",checked:true}},
+  {label:"Día 2",input:{type:"checkbox",checked:false}},
+  {label:"Respuesta extensa",input:{type:"textarea",value:"Reflexión ".repeat(660)+"final de la respuesta"}}
+ ];
+ const answers=api.faroPdfAnswers(fields);
+ assert.equal(answers.length,3);assert.equal(answers[1].value,"Sí");
+ assert.equal(answers[0].value,"Decisión con propósito.\nUna línea nueva y café.");
+ const pdf=await api.makeFaroAnswersPdf({title:"La prueba · Capítulo 1",activity:"Mi reflexión",answers});
+ const text=await pdf.text(),bytes=new Uint8Array(await pdf.arrayBuffer());
+ assert.equal(pdf.type,"application/pdf");assert.match(text,/^%PDF-1\.4/);
+ assert.ok(pages.length>1);assert.match(text,new RegExp("/Count "+pages.length+" /Kids"));
+ const xref=Number(text.match(/startxref\n(\d+)/)[1]);assert.equal(new TextDecoder().decode(bytes.slice(xref,xref+4)),"xref");
+ assert.ok(pages.flat().some(x=>x.text==="Decisión con propósito."));
+ assert.ok(pages.flat().some(x=>x.text.includes("final de la respuesta")));
+ assert.ok(pages.flat().every(x=>x.y<842));
+ await assert.rejects(api.makeFaroAnswersPdf({answers:[]}),/No hay respuestas/);
+});
+test("private workbook keeps persisted field labels and PDF download does not save changes",()=>{
+ const source=file("faro-workbook-preview.js");
+ assert.match(source,/rating\("Energía que demanda: "\+name\+" \(1–10, opcional\)",grid,name\)/);
+ const download=source.split("download.onclick=async()=>{")[1].split("lock(true)")[0];
+ assert.match(download,/faroPdfAnswers\(fields\)/);
+ assert.match(download,/link\.download=/);
+ assert.doesNotMatch(download,/storage\.save|fetch\(/);
 });
