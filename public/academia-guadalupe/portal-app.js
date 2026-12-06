@@ -177,14 +177,14 @@ async function home(){
  const completed=store.progress.filter(p=>p.student_id===ctx.user.id&&myLessons.has(p.lesson_id)).length;
  const total=mine.reduce((n,c)=>n+(store.lessonCounts?.[c.id]?.length||0),0);
  const pct=total?Math.min(100,Math.round(100*completed/total)):0;
- title("Hola, "+ctx.name.split(" ")[0]+" ✦","Todo lo que necesitas para seguir creciendo, en un solo espacio.");
- const feature=el("section","hero-feature glass"),copy=el("div","hero-copy");
- copy.append(el("span","kicker","TU ACADEMIA PERSONAL"),el("h2","","Cada aprendizaje transforma tu camino."),
-  el("p","",mine.length?"Retoma tu formación donde la dejaste.":"Explora la academia y descubre tus próximos programas de aprendizaje."));
- const actions=el("div","hero-actions");
- actions.append(a(mine.length?"Continuar aprendiendo →":"Explorar cursos →",mine.length?"./mi-curso.html":"./cursos.html","btn primary"));
- actions.append(a("Mi progreso","./progreso.html","btn"));
- copy.append(actions);feature.append(copy);root.append(feature);
+ const feature=el("section","hero-feature glass nh-welcome-hero"),copy=el("div","hero-copy");
+ const heading=el("h1","","Comencemos con tu");
+ heading.append(el("em","","transformación"));
+ copy.append(heading,el("div","nh-welcome-rule"),el("p","","Un espacio para reconectar contigo, expandir tu potencial y construir una vida con sentido, libertad y legado."));
+ feature.append(copy);root.append(feature);
+ const welcomeActions=el("div","nh-welcome-actions");
+ welcomeActions.append(a(mine.length?"Continuar donde me quedé →":"Explorar cursos →",mine.length?"./mi-curso.html":"./cursos.html","btn primary"),a("Mi progreso","./progreso.html","btn"));
+ root.append(welcomeActions);
  root.append(metrics([
   ["Mis cursos",mine.length,"Matrículas vigentes","▦"],
   ["Lecciones completadas",completed,"Tu avance registrado","✓"],
