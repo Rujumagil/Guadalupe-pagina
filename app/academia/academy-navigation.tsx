@@ -27,6 +27,6 @@ export default function AcademyNavigation(){
  <nav aria-label="Menú lateral">{[["#programas","Explorar cursos"],["#beneficios","Beneficios"],["#comunidad","Comunidad IXCHEL"],["#guadalupe","Conoce a Guadalupe"],["#inscripcion","Cómo inscribirme"]].map(([href,label])=><a key={href} href={href} onClick={()=>dialog.current?.close()}>{label}</a>)}</nav>
  <div className="nh-drawer-access"><span>ACCESO DE ALUMNOS</span><p>Continúa tu formación en el campus privado.</p><a className="btn btn-primary" href="/academia-guadalupe/">Entrar a mi academia →</a></div>
  </dialog>
- <div className="nh-category-strip" aria-label="Filtrar por área de aprendizaje">{[["","Todos"],["personal","Desarrollo personal"],["coaching","Coaching"],["liderazgo","Liderazgo"],["legado","Escritura y legado"]].map(([value,label])=><button type="button" key={value} aria-pressed={category===value} onClick={()=>go(value)}>{label}</button>)}</div>
+ <div className="nh-category-strip" aria-label="Filtrar por área de aprendizaje">{[["","Todos"],["personal","Desarrollo personal"],["coaching","Coaching"],["comunicacion","Comunicación y PNL"],["liderazgo","Liderazgo"],["legado","Escritura y legado"]].map(([value,label])=><button type="button" key={value} aria-pressed={category===value} onClick={()=>go(value)}>{label}</button>)}</div>
  </>;
 }
