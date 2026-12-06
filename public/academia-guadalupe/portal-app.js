@@ -1,7 +1,7 @@
-import {applyWelcomeImage,applyCatalogCover,visualManager} from "./portal-visual.js";
+import {applyCatalogCover,visualManager} from "./portal-visual.js";
 import {
  make as el, note, shortDate, accessToken, hasSession, captureLink, identity, logOut,
- get,add,patch,updatePassword,data as loadData,homeData,homeCatalog,enrolled,hasBook,hasCommunity,courseDetail,secureMedia,uploadLegadoPhoto,signedLegadoPhoto
+ get,add,patch,updatePassword,data as loadData,homeData,enrolled,hasBook,hasCommunity,courseDetail,secureMedia,uploadLegadoPhoto,signedLegadoPhoto
 } from "./portal-core.js";
 import { WHATSAPP,API_URL,PUBLISHABLE_KEY } from "./config.js";
 
@@ -162,7 +162,13 @@ async function loadStudyResume(){
    const byLesson=new Map(entries.map(entry=>[entry.lesson_id,entry]));
    const latestDraft=entries.filter(e=>e.status==="draft").sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at))[0];
    const next=detail.lessons.find(l=>l.id===latestDraft?.lesson_id)||detail.lessons.find(l=>byLesson.get(l.id)?.status!=="completed");
-   store.studyResume[course.id]={next,completed:detail.lessons.filter(l=>byLesson.get(l.id)?.status==="completed").length,drafts:detail.lessons.filter(l=>byLesson.get(l.id)?.status==="draft").length,total:detail.lessons.length};
+   const units=detail.modules.map(module=>{
+    const lessons=detail.lessons.filter(lesson=>lesson.module_id===module.id);
+    const completed=lessons.filter(lesson=>byLesson.get(lesson.id)?.status==="completed").length;
+    const inProgress=Boolean(lessons.find(lesson=>lesson.id===next?.id));
+    return {id:module.id,title:module.title,total:lessons.length,completed,inProgress};
+   }).filter(unit=>unit.total>0);
+   store.studyResume[course.id]={next,completed:detail.lessons.filter(l=>byLesson.get(l.id)?.status==="completed").length,drafts:detail.lessons.filter(l=>byLesson.get(l.id)?.status==="draft").length,total:detail.lessons.length,units};
   }catch{store.studyResume[course.id]=null}
  }));
 }
@@ -184,85 +190,97 @@ function resumePanel(c){
  body.append(a(finished?"Repasar lecciones →":data.drafts?"Continuar mi borrador →":"Continuar programa →",lessonLink(c.id,data.next?.id),"btn primary"));
  return panel;
 }
-function homeStudyStats(mine,pending){
- const study=mine.map(c=>store.studyResume?.[c.id]);
- const known=!pending&&study.every(Boolean),activityTotal=study.reduce((n,d)=>n+(d?.total||0),0),activityDone=study.reduce((n,d)=>n+(d?.completed||0),0);
- const activityPct=activityTotal?Math.round(activityDone*100/activityTotal):0;
- const state=pending?"Cargando avance…":"Avance no disponible";
- const stats=metrics([
-  ["Mis programas",mine.length,"Programas inscritos","▦"],
-  ["Actividades completadas",known?activityDone:"—",known?"De "+activityTotal+" actividades":state,"✓"],
-  ["Mi progreso",known?activityPct+"%":"—",known?"Avance del cuaderno":state,"◉"],
-  ["Programas terminados",known?study.filter(d=>d.total>0&&d.completed===d.total).length:"—",known?"Actividades finalizadas":state,"✧"],
- ]);
- stats.classList.add("nh-learning-stats");return stats;
+const homeCoverImages={
+ "la-mujer-del-faro":"../images/nicteha-mujer-del-faro.png",
+ "el-legado-que-trasciende":"../images/nicteha-legado-trasciende.webp"
+};
+function renderJourney(slot,data,isFaro){
+ slot.replaceChildren();
+ if(!data){slot.append(el("p","nh-campus-muted","No pudimos consultar tu avance."));return;}
+ if(!data.total){slot.append(el("p","nh-campus-muted","Las actividades aparecerán cuando estén disponibles."));return;}
+ const meter=el("div","nh-campus-meter");
+ const progress=el("progress","nh-campus-progress");
+ progress.max=data.total;progress.value=data.completed;progress.setAttribute("aria-label","Actividades terminadas");
+ meter.append(el("span","","Avance del cuaderno"),el("strong","",data.completed+" de "+data.total+" actividades"),progress);
+ slot.append(meter);
+ const units=el("ol","nh-campus-units");
+ data.units?.forEach((unit,index)=>{
+  const item=el("li","nh-campus-unit");
+  const finished=unit.completed===unit.total;
+  const state=finished?"Terminada":unit.inProgress?"Siguiente":unit.completed?"En curso":"Pendiente";
+  if(unit.inProgress&&!finished)item.setAttribute("data-next","true");
+  const n=el("span","nh-campus-unit-number",String(index+1).padStart(2,"0"));n.setAttribute("aria-hidden","true");
+  const copy=el("div","nh-campus-unit-copy");
+  copy.append(el("small","",(isFaro?"Sesión ":"Módulo ")+(index+1)),el("strong","",unit.title));
+  item.append(n,copy,el("span","nh-campus-unit-state",state));units.append(item);
+ });
+ if(units.childElementCount)slot.append(units);
 }
-async function populateHome(courseStatus,welcomeActions,studySlot,discovery){
- let mine;
+async function populateHome(view){
+ let first;
  try{
   store=await homeData(ctx);
-  mine=ownedCourses();
+  first=ownedCourses()[0];
  }catch{
-  courseStatus.textContent="No pudimos cargar tus cursos.";
-  welcomeActions.append(a("Ir a mis cursos →","./mi-curso.html","btn primary"));
+  view.state.textContent="No pudimos cargar tus cursos.";
+  view.actions.append(a("Ir a mis cursos →","./mi-curso.html","btn primary"));
   return;
  }
- const first=mine[0];
- const primary=first?a("Abrir curso →",lessonLink(first.id),"btn primary"):a("Explorar cursos →","./cursos.html","btn primary");
- courseStatus.textContent=first?first.title:"Todavía no tienes cursos asignados.";
- welcomeActions.append(primary);
- if(first)welcomeActions.append(a("Mis cursos","./mi-curso.html","btn"));
- welcomeActions.append(a("Mi progreso","./progreso.html","btn"));
- studySlot.append(homeStudyStats(mine,Boolean(first)));
- const catalogTask=homeCatalog().then(published=>{
-  const recommended=published.filter(c=>isPublished(c)&&!enrolled(ctx,store,c)).slice(0,3);
-  discovery.replaceChildren();
-  if(recommended.length)discovery.append(mediaGrid(recommended));
-  discovery.append(originalCollections());
- }).catch(()=>{
-  discovery.replaceChildren(el("p","muted","No pudimos cargar las recomendaciones."),originalCollections());
- });
- if(!first){await catalogTask;return;}
+ if(!first){
+  view.state.textContent="Todavía no tienes cursos asignados.";
+  view.actions.append(a("Explorar programas →","./cursos.html","btn primary"));
+  return;
+ }
+ const isFaro=first.slug==="la-mujer-del-faro";
+ const portrait=el("img","nh-campus-cover-image");portrait.alt="";
+ portrait.src=homeCoverImages[first.slug]||"../images/guadalupe-trayectoria.webp";
+ portrait.decoding="async";
+ view.cover.append(portrait);view.hero.classList.add("nh-campus-has-course");
+ view.title.textContent=first.title;
+ view.state.textContent="Cargando tu próxima actividad…";
+ const primary=a("Abrir curso →",lessonLink(first.id),"btn primary");
+ view.actions.append(primary);
+ view.journey.hidden=false;
+ view.journeyContent.setAttribute("aria-busy","true");
+ view.journeyContent.append(el("p","nh-campus-muted","Cargando avance…"));
  await loadStudyResume();
  const data=store.studyResume?.[first.id];
  if(data?.next){
+  view.state.textContent=data.next.title;
   primary.href=lessonLink(first.id,data.next.id);
   primary.textContent=data.drafts?"Continuar mi borrador →":data.completed?"Continuar mi clase →":"Empezar mi primera clase →";
- }else if(data?.total>0&&data.completed===data.total)primary.textContent="Repasar lecciones →";
- const cards=el("div","resume-grid");
- for(const c of mine.slice(0,3))cards.append(resumePanel(c));
- const courseSection=el("section"),row=el("div","section-title");
- row.append(el("h2","","Continúa tu aprendizaje"),a("Ver mis cursos →","./mi-curso.html","text-link"));
- courseSection.append(row,cards);
- studySlot.replaceChildren(homeStudyStats(mine,false),courseSection);
- await catalogTask;
+ }else if(data?.total>0&&data.completed===data.total){
+  view.state.textContent="Completaste las actividades de tu cuaderno.";
+  primary.textContent="Repasar lecciones →";
+ }else{
+  view.state.textContent=data?"Aún no hay actividades disponibles.":"Puedes consultar las actividades en el curso.";
+ }
+ renderJourney(view.journeyContent,data,isFaro);
+ view.journeyContent.setAttribute("aria-busy","false");
 }
 function home(){
- const feature=el("section","hero-feature glass nh-welcome-hero"),copy=el("div","hero-copy");
- const heading=el("h1","","Comencemos con tu");
- heading.append(el("em","","transformación"));
- copy.append(heading,el("div","nh-welcome-rule"),el("p","","Un espacio para reconectar contigo, expandir tu potencial y construir una vida con sentido, libertad y legado."));
- feature.append(copy);root.append(feature);
- const courseStatus=el("p","muted nh-home-course","Cargando tus cursos…");
- courseStatus.setAttribute("role","status");
- const welcomeActions=el("div","nh-welcome-actions");
- const studySlot=el("div","nh-home-study");
- const discovery=el("div","nh-discovery-section");
- discovery.append(el("p","muted","Cargando recomendaciones…"));
- root.append(courseStatus,welcomeActions,studySlot);
- block("Descubre tu próximo camino",discovery,"./cursos.html","Explorar catálogo →");
- const panels=el("div","split"),b=el("div","panel glass"),community=el("div","panel glass");
- b.append(el("span","kicker","MI BIBLIOTECA"),el("h2","","Historias para acompañar tu proceso"),
-  el("p","","Accede a los libros digitales que Guadalupe te haya asignado."),
-  a("Ir a mis libros →","./libros.html","btn"));
- community.append(el("span","kicker","MI COMUNIDAD"),el("h2","","Crecer también es compartir"),
-  el("p","","Un espacio para reflexionar, conversar y conectar con otros participantes."),
-  a("Entrar a la comunidad →","./comunidad.html","btn"));
- panels.append(b,community);root.append(panels);
- requestAnimationFrame(()=>{
-  void populateHome(courseStatus,welcomeActions,studySlot,discovery);
-  void applyWelcomeImage(feature).catch(()=>{});
- });
+ const hero=el("section","nh-campus-hero"),copy=el("div","nh-campus-hero-copy");
+ const title=el("h1","","Tu próxima clase");title.id="nh-campus-heading";
+ hero.setAttribute("aria-labelledby",title.id);
+ const state=el("p","nh-campus-next","Cargando tus cursos…");state.setAttribute("role","status");
+ const actions=el("div","nh-campus-actions"),cover=el("div","nh-campus-cover");cover.setAttribute("aria-hidden","true");
+ copy.append(el("p","nh-campus-kicker","MI APRENDIZAJE"),title,state,actions);
+ hero.append(copy,cover);
+ const journey=el("section","nh-campus-journey");journey.hidden=true;
+ const header=el("div","nh-campus-section-head"),heading=el("h2","","Tu recorrido");heading.id="nh-campus-journey";
+ journey.setAttribute("aria-labelledby",heading.id);
+ header.append(heading,a("Mi progreso →","./progreso.html","text-link"));
+ const journeyContent=el("div","nh-campus-journey-content");journey.append(header,journeyContent);
+ const quick=el("section","nh-campus-quick"),quickTitle=el("h2","","Accesos rápidos");quickTitle.id="nh-campus-quick";
+ quick.setAttribute("aria-labelledby",quickTitle.id);
+ const links=el("ul","nh-campus-link-grid");
+ for(const [label,file] of [["Mis cursos","mi-curso.html"],["Biblioteca","libros.html"],["Comunidad","comunidad.html"],["Explorar","cursos.html"]]){
+  const item=el("li"),link=a("","./"+file,"nh-campus-quick-link");
+  link.append(navigationIcon(file),el("span","",label));item.append(link);links.append(item);
+ }
+ quick.append(quickTitle,links);
+ root.append(el("p","nh-campus-welcome","Comencemos con tu transformación"),hero,journey,quick);
+ requestAnimationFrame(()=>{void populateHome({hero,title,state,actions,cover,journey,journeyContent});});
 }
 // Catálogo visual Nicté Ha. No expone materiales privados ni modifica permisos.
 function originalCollections(){
@@ -1059,6 +1077,10 @@ function installEditorialHeader(){
  if(!brand||!greeting||!avatar)return;
  const marker=left.querySelector(".avatar");if(marker)marker.remove();
  const brandLink=el("a","nh-header-brand");brandLink.href="./inicio.html";
+ if(page==="inicio"){
+  const campusLogo=el("img","nh-campus-header-logo");campusLogo.src="../images/academia-nicte-ha-logo.webp";campusLogo.alt="";
+  brandLink.append(campusLogo);
+ }
  brandLink.append(brand,el("span","nh-header-byline","por Guadalupe Gómez Pezuela"));
  left.replaceChildren(brandLink);
  const catalog=el("a","nh-header-action");catalog.href="./cursos.html";catalog.append(navigationIcon("cursos.html"),el("span","","Explorar cursos"));catalog.setAttribute("aria-label","Explorar cursos");
