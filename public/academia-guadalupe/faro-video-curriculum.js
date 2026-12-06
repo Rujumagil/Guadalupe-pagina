@@ -104,5 +104,40 @@ export const faroVideoCurriculum = [
     ],
     "commitment": "Durante siete días observar cuándo aparece la creencia y practicar la alternativa, sin exigir cambios inmediatos.",
     "facilitator": "Guiar cinco pasos: identificar, comprender, cuestionar, transformar y actuar. Preguntar por evidencias y posibilidades; no imponer interpretaciones. Evaluar una alternativa realista y aplicable."
+  },
+  {
+    "n": 5,
+    "title": "El poder de las emociones",
+    "module": 2,
+    "duration": 443,
+    "minutes": 50,
+    "objective": "Reconocer y nombrar las emociones, identificar necesidades y elegir respuestas conscientes en situaciones cotidianas.",
+    "intro": "Las emociones forman parte de nuestra experiencia humana y pueden ofrecer información sobre lo que vivimos, valoramos y necesitamos. Sentir una emoción no obliga a actuar de determinada manera. Aprender a reconocerla, darle espacio y distinguirla de nuestras interpretaciones nos ayuda a elegir respuestas más respetuosas con nosotras mismas y con los demás. No existen emociones que debamos sentir obligatoriamente ni necesitamos eliminar las desagradables.",
+    "concepts": [
+      "Emoción: respuesta ante una situación interna o externa.",
+      "Conciencia emocional: reconocer y nombrar lo que sentimos.",
+      "Necesidad: aquello que puede requerir atención o cuidado.",
+      "Regulación emocional: recursos para gestionar la intensidad y expresión de lo que sentimos.",
+      "Respuesta consciente: elegir una acción sin confundir la emoción con una orden de actuar."
+    ],
+    "activity": "Mi diario emocional",
+    "prompts": [
+      "Describe una situación cotidiana reciente, sin interpretar las intenciones de otras personas.",
+      "¿Qué emoción o emociones identificas y qué intensidad tienen del 1 al 10?",
+      "¿Qué sensaciones físicas observaste, si te resulta cómodo reconocerlas?",
+      "¿Qué pensamiento apareció y qué necesidad podría estar relacionada con lo que sentiste?",
+      "¿Cómo respondiste y qué consecuencias observaste?",
+      "¿Qué alternativa respetuosa y viable podrías elegir la próxima vez?"
+    ],
+    "commitment": "Durante siete días registrar, cuando sea posible, una situación, una emoción, su intensidad, una necesidad y una respuesta elegida. No es necesario revivir experiencias dolorosas ni completar todos los días para aprender.",
+    "facilitator": "Abrir con la pregunta: ¿Qué emoción te ha acompañado hoy? Explicar la diferencia entre hecho, pensamiento, emoción y acción. Guiar un ejemplo cotidiano mediante los pasos observar, nombrar, comprender, elegir y revisar. No interpretar emociones como diagnósticos ni exigir relatos privados. Permitir detenerse y recomendar acompañamiento profesional ante malestar intenso. Evaluar mediante un ejemplo de identificación emocional y una respuesta viable.",
+    "example": {
+      "situation": "Recibí una solicitud adicional cuando ya tenía varias tareas.",
+      "emotion": "Frustración, 7/10.",
+      "thought": "Tengo que resolverlo todo ahora.",
+      "need": "Tiempo y claridad sobre prioridades.",
+      "response": "Pedir que acordemos qué tarea es prioritaria antes de aceptar otra."
+    },
+    "closing": "Tus emociones merecen ser escuchadas. No tienes que actuar impulsivamente ni juzgarte por sentir. Puedes reconocer lo que está ocurriendo, cuidar tus necesidades y elegir el siguiente paso a tu ritmo."
   }
 ];
