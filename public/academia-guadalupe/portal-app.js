@@ -605,6 +605,18 @@ function progress(){
 
 // Provisional video-to-activity correspondence. Existing workbook IDs and prompts remain untouched.
 const FARO_VIDEO_BY_LESSON=Object.freeze({"f06932ba-834f-46ce-8086-93bec063555f":1,"799e6ef9-320f-42cc-9be2-41f83bf463a5":2,"f2ad28c6-1fa6-4012-a157-c08997ab8ad0":3,"e7ea89f6-5e9b-41af-8b8c-2746b64aead1":4,"9f58c5db-8839-4ca7-be34-21917e80cf5e":5,"87e1b229-4574-4057-a2be-bc6724dba804":6,"5a992a22-32fb-4120-b8ef-2744f3c3fd95":7,"0ea7a21a-c9b6-4f40-bb75-422a13324fee":8,"fdae389a-7fc8-47b3-a9ae-7cb2503f08e9":9,"7dead0f3-770f-43a3-b69f-33e602dec6a5":10,"a5453773-7fe8-45dd-ab5c-721b2366d650":11,"20c30b67-2846-47fc-b74b-2a8357058d87":12});
+function faroWorkbookStorage(chapter,studentId){
+ const base=API_URL+"/rest/v1/ggp_faro_workbook_v2";
+ async function request(url,options={}){
+  const response=await fetch(url,{...options,headers:{apikey:PUBLISHABLE_KEY,Authorization:"Bearer "+await accessToken(),"Content-Type":"application/json",...(options.headers||{})},cache:"no-store"});
+  if(!response.ok)throw Error("No se pudo acceder al cuaderno privado.");
+  return response.json();
+ }
+ return {
+  async load(){const q=new URLSearchParams({select:"response,status,updated_at",student_id:"eq."+studentId,chapter:"eq."+chapter});const rows=await request(base+"?"+q);return rows[0]||null},
+  async save(response,status){const rows=await request(base+"?on_conflict=student_id,chapter",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({student_id:studentId,chapter,response,status,updated_at:new Date().toISOString()})});if(!Array.isArray(rows)||rows.length!==1)throw Error("No se confirmó el guardado");return rows[0]}
+ };
+}
 function faroVideoPanel(chapter,courseId,allowed){
  const panel=el("section","faro-video-panel"),status=el("p","",allowed?"Reproducción privada disponible con matrícula válida.":"Para reproducir este video necesitas una matrícula válida.");
  const btn=el("button","btn primary","Reproducir video privado");btn.type="button";btn.disabled=!allowed;
@@ -635,7 +647,7 @@ async function lesson(){
  }
  title(c.title,c.summary,a("Revisar mi libro →","./cuaderno.html","btn"));
  const d=await courseDetail(c.id);
- if(d.faroPreview)root.append(el("p","message","Vista previa del nuevo temario y cuaderno interactivo. No guarda respuestas ni modifica constancias; puedes copiar tus reflexiones."));
+ if(d.faroPreview)root.append(el("p","message","Vista previa del nuevo temario. Las respuestas nuevas se guardan por separado para alumnas matriculadas; no modifican el cuaderno anterior ni las constancias."));
  if(!d.lessons.length){root.append(empty("Curso en preparación","Todavía no hay lecciones para consultar."));return}
  const qs=new URLSearchParams(location.search),lessonId=qs.get("lesson");
  const current=d.lessons.find(l=>l.id===lessonId)||d.lessons[0];
@@ -739,7 +751,7 @@ async function lesson(){
   });
   content.append(open);
  }
- if(d.faroPreview&&current.faroChapter)content.append(renderFaroWorkbook(current.faroChapter));
+ if(d.faroPreview&&current.faroChapter)content.append(renderFaroWorkbook(current.faroChapter,enrolled(ctx,store,c)?faroWorkbookStorage(current.faroChapter.n,ctx.user.id):null));
  const done=store.progress.some(p=>p.lesson_id===current.id&&p.student_id===ctx.user.id);
  if(canUseWorkbook){
   const workbook=el("section","workbook-panel"),header=el("div","workbook-heading"),field=el("textarea","workbook-answer"),status=el("p","workbook-status","Cargando tu cuaderno privado…"),controls=el("div","workbook-actions");
