@@ -957,6 +957,36 @@ async function admin(){
  root.append(communityBox);
 }
 async function refresh(){store=await loadData(ctx);root.replaceChildren();const warning=el("p","message");warning.id="notice";warning.setAttribute("role","status");root.append(warning);await admin();}
+
+ // Minimal Outline: local SVG geometry, no external assets or icon fonts.
+ const navigationIcons={
+ "inicio.html":'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z"/>',
+ "cursos.html":'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ "mi-curso.html":'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+ "libros.html":'<path d="M12 6c-3-3-6-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2zm0 0v15"/>',
+ "comunidad.html":'<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v1"/>',
+ "progreso.html":'<path d="M4 20V13m6 7V8m6 12V4m4 16H2"/>',
+ "perfil.html":'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',
+ "administracion.html":'<circle cx="12" cy="12" r="3"/><path d="m10 2-.7 3-2 .9-2.7-1.6-2.1 3.6 2.2 2.2v2.8L2.5 15l2.1 3.6 2.7-1.6 2 .9.7 3h4l.7-3 2-.9 2.7 1.6 2.1-3.6-2.2-2.2v-2.8l2.2-2.2-2.1-3.6-2.7 1.6-2-.9L14 2z"/>',
+ "cuaderno.html":'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M3 7h4M3 12h4M3 17h4m9-10h3m-3 4h3"/>',
+ logout:'<path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m5-14 5 5-5 5m5-5H9"/>'
+ };
+ function navigationIcon(key){
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ for(const [k,v] of Object.entries({viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true",focusable:"false",class:"nh-nav-icon"}))svg.setAttribute(k,v);
+ svg.innerHTML=navigationIcons[key];return svg;
+ }
+ function installNavigationIcons(){
+ document.querySelectorAll(".sidebar .nav-link,.mobile-nav a").forEach(link=>{
+ const key=new URL(link.href,location.href).pathname.split("/").pop();
+ if(!Object.hasOwn(navigationIcons,key))return;
+ const old=link.querySelector(":scope > span[aria-hidden='true']");
+ if(old)old.replaceWith(navigationIcon(key));else link.prepend(navigationIcon(key));
+ });
+ const exit=document.getElementById("logoutSide");
+ if(exit){exit.textContent="Cerrar sesión";exit.prepend(navigationIcon("logout"));}
+ }
+
 async function start(){
  try{
   await captureLink();
@@ -976,6 +1006,7 @@ async function start(){
   const handlers={"inicio":home,"cursos":courses,"mi-curso":myCourses,"cuaderno":workbookReview,"libros":books,
    "comunidad":community,"progreso":progress,"perfil":profile,"administracion":admin,"leccion":lesson};
   await (handlers[page]||home)();
+  installNavigationIcons();
   document.getElementById("loading").hidden=true;document.getElementById("privatePortal").hidden=false;
   const exit=document.getElementById("logoutSide");
   if(exit)exit.addEventListener("click",async()=>{await logOut();location.replace("./")});
