@@ -37,7 +37,7 @@ const state = {
   contacts: [], conversations: [], appointments: [], surveys: [],
   traffic: [], sources: [], devices: [], cloudflare: null, agent: null, paymentConnection: null,
   selectedConversation: null, messages: [], warnings: [], rights: null,
-  monthOffset: 0, search: "", commercialDrafts: [], draftsError: false, commercialProjects: [], projectsError: false,
+  monthOffset: 0, search: "", commercialDrafts: [], draftsError: false, commercialProjects: [], projectsError: false, commercialTasks: [], tasksError: false, tasksLimited: false,
 };
 
 function stateMessage(message, type="notice") {
@@ -150,6 +150,7 @@ async function load() {
     }
   });
   await Promise.all([loadCommercialDrafts(),loadCommercialProjects()]);
+  await loadCommercialTasks();
 }
 function nav(page) {
   state.page = page;
@@ -223,6 +224,39 @@ async function loadCommercialProjects(){
   if(!canManageDrafts())return;
   try{state.commercialProjects=await db("workspace_commercial_projects",{query:workspaceQuery("id,name,description,status,target_min,target_stretch,unit_price_minor,revenue_currency,budget_minor,budget_currency,starts_on,ends_on","order=created_at.desc&limit=200")});}
   catch{state.projectsError=true;}
+}
+async function loadCommercialTasks(){
+  state.commercialTasks=[];state.tasksError=state.projectsError;state.tasksLimited=false;
+  if(!canManageDrafts()||state.projectsError||!state.commercialProjects.length)return;
+  try{
+    const ids=state.commercialProjects.map(p=>p.id).join(",");
+    const rows=await db("workspace_commercial_tasks",{query:"select=id,project_id,title,description,responsible,due_on,priority,status&project_id=in.("+urlParam(ids)+")&order=due_on.asc,id.asc&limit=501"});
+    state.tasksLimited=rows.length>=501;
+    state.commercialTasks=rows.slice(0,500);
+  }catch{state.tasksError=true;}
+}
+function editCommercialTask(projectId,id){
+  if(!canManageDrafts())return;
+  const project=state.commercialProjects.find(p=>p.id===projectId);
+  if(!project)return;
+  const d=id?state.commercialTasks.find(t=>t.id===id&&t.project_id===projectId):null;
+  if(id&&!d)return;
+  const make=(label,name,type,value,required=true,options=null)=>{const f=field(label,name,type,required,options);f.querySelector("input,select,textarea").value=value??"";return f;};
+  const fields=[
+    make("Actividad","title","text",d?.title),
+    make("Descripción","description","textarea",d?.description,false),
+    make("Responsable (referencia de planificación)","responsible","text",d?.responsible,false),
+    make("Fecha límite","due_on","date",d?.due_on),
+    make("Prioridad","priority","select",d?.priority||"normal",true,[["low","Baja"],["normal","Normal"],["high","Alta"],["urgent","Urgente"]]),
+    make("Estado","status","select",d?.status||"pending",true,[["pending","Pendiente"],["in_progress","En proceso"],["blocked","Bloqueada"],["completed","Completada"],["cancelled","Cancelada"]])
+  ];
+  dialog(d?"Editar actividad":"Nueva actividad",fields,async data=>{
+    const str=k=>String(data.get(k)||"").trim();
+    const body={title:str("title"),description:str("description"),responsible:str("responsible"),due_on:str("due_on"),priority:str("priority"),status:str("status")};
+    if(!body.title||body.title.length>180||body.description.length>2000||body.responsible.length>120||!body.due_on)throw Error("Revisa los datos de la actividad.");
+    const saved=await db("workspace_commercial_tasks",{method:d?"PATCH":"POST",query:d?"id=eq."+urlParam(d.id)+"&project_id=eq."+urlParam(project.id):"select=id",prefer:"return=representation",body:d?body:{...body,project_id:project.id}});
+    if(!saved?.length)throw Error("No se guardó la actividad. Revisa tus permisos.");
+  });
 }
 function editCommercialProject(id){
   if(!canManageDrafts())return;
@@ -688,7 +722,7 @@ function logout(){
   // Eliminamos credenciales locales incluso cuando el servidor no responde.
   stopBell();state.session=null;state.user=null;persist();
   $("#portal").hidden=true;$("#login").hidden=false;
-  state.contacts=[];state.andyAlerts=[];state.conversations=[];state.selectedConversation=null;state.messages=[];state.appointments=[];state.commercialDrafts=[];state.commercialProjects=[];state.projectsError=false;state.role=null;
+  state.contacts=[];state.andyAlerts=[];state.conversations=[];state.selectedConversation=null;state.messages=[];state.appointments=[];state.commercialTasks=[];state.tasksError=false;state.tasksLimited=false;state.commercialDrafts=[];state.commercialProjects=[];state.projectsError=false;state.role=null;
   $("#loginForm").reset();
 }
 async function enter(){
@@ -734,6 +768,8 @@ $("#view").addEventListener("click",e=>{
   if(action==="refresh-dashboard"){el.disabled=true;load().then(()=>render()).catch(error=>{el.disabled=false;stateMessage(error.message,"error");});}
   if(action==="refresh-mail")refreshMailHistory();
   if(action==="connect-stripe")connectStripe(el);
+  if(action==="new-task")editCommercialTask(el.dataset.project);
+  if(action==="edit-task")editCommercialTask(el.dataset.project,el.dataset.id);
   if(action==="new-project")editCommercialProject();
   if(action==="edit-project")editCommercialProject(el.dataset.id);
   if(action==="new-draft")editCommercialDraft();
