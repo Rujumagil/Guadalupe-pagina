@@ -28,6 +28,25 @@ export function commercialProjectsSection(state,html){
   const rows=(state.commercialProjects||[]).map(p=>'<article class="direction-project"><div class="panel-head"><div><strong>'+html(p.name)+'</strong><br><small>'+html(p.starts_on)+' — '+html(p.ends_on)+'</small></div><span class="pill">'+html(statuses[p.status]||"Por revisar")+'</span></div>'+row("Meta mínima / aspiracional",p.target_min+" / "+p.target_stretch)+row("Precio por unidad",money(p.unit_price_minor,p.revenue_currency))+row("Facturación bruta objetivo",money(Number(p.unit_price_minor)*Number(p.target_min),p.revenue_currency))+row("Facturación aspiracional",money(Number(p.unit_price_minor)*Number(p.target_stretch),p.revenue_currency))+row("Presupuesto planificado",money(p.budget_minor,p.budget_currency))+'<p class="small">Avance de ventas: pendiente de atribución y conciliación de pagos.</p>'+(p.description?'<p class="text-muted">'+html(p.description)+'</p>':"")+'<button type="button" class="btn light" data-action="edit-project" data-id="'+html(p.id)+'">Editar proyecto</button></article>').join("");
   return '<button type="button" class="btn primary" data-action="new-project">+ Nuevo proyecto</button><p class="small">Hasta 200 proyectos recientes. Las metas y presupuestos son planificación; no activan publicidad ni cobros.</p>'+(rows||'<div class="empty">Aún no hay proyectos comerciales registrados.</div>');
 }
+export function taskProgress(tasks){
+  const eligible=tasks.filter(t=>t.status!=="cancelled");
+  const completed=eligible.filter(t=>t.status==="completed").length;
+  return {total:eligible.length,completed,percent:eligible.length?Math.round(completed*100/eligible.length):null};
+}
+export function commercialTasksSection(state,html,today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())){
+  if(!["owner","admin"].includes(state.role))return '<p class="small">El plan de trabajo requiere permisos de administración.</p>';
+  if(state.tasksError||state.projectsError)return '<div class="notice error">No fue posible consultar las actividades.</div>';
+  const statuses={pending:"Pendiente",in_progress:"En proceso",blocked:"Bloqueada",completed:"Completada",cancelled:"Cancelada"};
+  const priorities={low:"Baja",normal:"Normal",high:"Alta",urgent:"Urgente"};
+  const groups=(state.commercialProjects||[]).filter(p=>p.status!=="archived").map(p=>{
+    const tasks=(state.commercialTasks||[]).filter(t=>t.project_id===p.id);
+    const progress=taskProgress(tasks);
+    const complete=state.tasksLimited?"Avance no disponible: consulta parcial.":progress.percent===null?"Sin actividades vigentes":progress.completed+" de "+progress.total+" actividades · "+progress.percent+"%";
+    const rows=tasks.map(t=>'<div class="direction-task"><div><strong>'+html(t.title)+'</strong><small>'+html(t.responsible||"Sin responsable")+' · '+html(t.due_on)+' · Prioridad '+html(priorities[t.priority]||"Por revisar")+'</small><small>'+html(statuses[t.status]||"Por revisar")+(!["completed","cancelled"].includes(t.status)&&t.due_on<today?' · Vencida':'')+'</small>'+(t.description?'<p class="small">'+html(t.description)+'</p>':"")+'</div><button type="button" class="btn light" data-action="edit-task" data-project="'+html(p.id)+'" data-id="'+html(t.id)+'">Editar</button></div>').join("");
+    return '<article class="direction-project"><div class="panel-head"><div><strong>'+html(p.name)+'</strong><br><small>'+html(complete)+'</small></div></div>'+(!state.tasksLimited&&progress.percent!==null?'<progress max="100" value="'+progress.percent+'" aria-label="Avance de actividades"></progress>':"")+'<button type="button" class="btn primary" data-action="new-task" data-project="'+html(p.id)+'">+ Actividad</button>'+ (rows||'<div class="empty">No hay actividades cargadas.</div>')+'</article>';
+  }).join("");
+  return (state.tasksLimited?'<p class="notice">Se muestran las primeras 500 actividades de los proyectos cargados. No se calcula un porcentaje con datos incompletos.</p>':"")+(groups||'<p class="small">Crea primero un proyecto comercial.</p>')+'<p class="small">El avance mide actividades completadas, no ventas. Las canceladas se excluyen. Los responsables son referencias de planificación, no asignaciones automáticas.</p>';
+}
 export function commercialDirectionPage(state,{heading,stat,panel,html}){
   const s=commercialSnapshot(state);
   const button=(label,target)=>'<button type="button" class="btn light" data-action="goto" data-target="'+target+'">'+html(label)+'</button>';
@@ -45,6 +64,6 @@ export function commercialDirectionPage(state,{heading,stat,panel,html}){
     section("03","Mis campañas","Supervisa los canales y las ofertas desde sus módulos existentes.",button("Meta y campañas","meta")+' '+button("Leads de la landing","landing"))+
     section("04","Mis oportunidades","Distribución por etapa de los contactos cargados.",s.stages.map((x,i)=>cell(stageLabels[i],x[1])).join("")+button("Abrir Mi CRM","clientes"))+
     section("05","Mis resultados","Indicadores disponibles y estado de las integraciones.",cell("Contactos cargados",s.contacts)+cell("Visitas web · últimos 30 días disponibles",s.visits)+cell("Stripe",s.stripe)+cell("Ingresos cobrados","Pendiente de integración")+button("Tráfico web","trafico")+' '+button("Finanzas y pagos","pagos"))+
-    section("06","Mi plan de trabajo","Prioridades derivadas de los datos disponibles. No son tareas guardadas.",task("Revisar prospectos nuevos",s.newLeads===null?"Datos no disponibles":s.newLeads+" en etapa Nuevo","clientes")+task("Atender conversaciones",s.unread===null?"Datos no disponibles":s.unread+" conversaciones sin leer","mensajes")+task("Confirmar reservas",s.pending===null?"Datos no disponibles":s.pending+" solicitudes pendientes","reservas")+task("Revisar campañas","Consultar resultados del canal","meta"))+
+    section("06","Mi plan de trabajo","Actividades guardadas por proyecto y prioridades del CRM.",commercialTasksSection(state,html)+'<h3>Prioridades de atención</h3>'+task("Revisar prospectos nuevos",s.newLeads===null?"Datos no disponibles":s.newLeads+" en etapa Nuevo","clientes")+task("Atender conversaciones",s.unread===null?"Datos no disponibles":s.unread+" conversaciones sin leer","mensajes")+task("Confirmar reservas",s.pending===null?"Datos no disponibles":s.pending+" solicitudes pendientes","reservas")+task("Revisar campañas","Consultar resultados del canal","meta"))+
     '</div>';
 }
