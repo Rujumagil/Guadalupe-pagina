@@ -1,4 +1,5 @@
 // Private dashboard: consumes the existing authorized workspace state, without embedding campaign data.
+import { commercialIntelligenceSection } from "./commercial-intelligence.js";
 export function commercialSnapshot(state, now=Date.now()){
   const missing=table=>state.warnings.some(w=>w.startsWith(table+":"));
   const contacts=missing("contacts")?null:state.contacts;
@@ -65,5 +66,5 @@ export function commercialDirectionPage(state,{heading,stat,panel,html}){
     section("04","Mis oportunidades","Distribución por etapa de los contactos cargados.",s.stages.map((x,i)=>cell(stageLabels[i],x[1])).join("")+button("Abrir Mi CRM","clientes"))+
     section("05","Mis resultados","Indicadores disponibles y estado de las integraciones.",cell("Contactos cargados",s.contacts)+cell("Visitas web · últimos 30 días disponibles",s.visits)+cell("Stripe",s.stripe)+cell("Ingresos cobrados","Pendiente de integración")+button("Tráfico web","trafico")+' '+button("Finanzas y pagos","pagos"))+
     section("06","Mi plan de trabajo","Actividades guardadas por proyecto y prioridades del CRM.",commercialTasksSection(state,html)+'<h3>Prioridades de atención</h3>'+task("Revisar prospectos nuevos",s.newLeads===null?"Datos no disponibles":s.newLeads+" en etapa Nuevo","clientes")+task("Atender conversaciones",s.unread===null?"Datos no disponibles":s.unread+" conversaciones sin leer","mensajes")+task("Confirmar reservas",s.pending===null?"Datos no disponibles":s.pending+" solicitudes pendientes","reservas")+task("Revisar campañas","Consultar resultados del canal","meta"))+
-    '</div>';
+    '</div>'+(["owner","admin"].includes(state.role)?panel("Inteligencia comercial",commercialIntelligenceSection(state,html)):"");
 }
