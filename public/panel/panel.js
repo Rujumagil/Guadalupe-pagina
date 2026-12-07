@@ -1,3 +1,4 @@
+import { commercialDirectionPage } from "./commercial-direction.js";
 import { metaCampaignsPage } from "./meta-analytics.js";
 import { API_URL, PUBLISHABLE_KEY, WORKSPACE_ID } from "./config.js";
 
@@ -293,7 +294,7 @@ function summary() {
   return heading("Mi negocio, bajo control","El espacio privado donde administras tu relación con los clientes.")+warning+
     '<section class="stat-grid">'+stat("Contactos",state.contacts.length,"CRM de Guadalupe")+stat("Prospectos recientes",newLeads,"Últimos 30 días")+stat("Mensajes pendientes",unread,"Por revisar")+stat("Reservas por confirmar",pending,"Solicitudes")+'</section>'+commercialOverview()+
     '<div class="grid-two">'+panel("Próximas sesiones",bookings,'<button class="btn light" data-action="goto" data-target="reservas">Ver reservas</button>')+
-    panel("Acciones rápidas",'<div class="action-grid"><button class="action" data-action="new-contact"><strong>+ Cliente</strong><small>Registrar contacto</small></button><button class="action" data-action="new-booking"><strong>+ Reserva</strong><small>Solicitar sesión</small></button><button class="action" data-action="goto" data-target="mensajes"><strong>Mensajes</strong><small>Revisar conversaciones</small></button></div>')+'</div>'+
+    panel("Acciones rápidas",'<div class="action-grid"><button class="action" data-action="goto" data-target="direccion"><strong>Dirección comercial</strong><small>Metas y prioridades</small></button><button class="action" data-action="new-contact"><strong>+ Cliente</strong><small>Registrar contacto</small></button><button class="action" data-action="new-booking"><strong>+ Reserva</strong><small>Solicitar sesión</small></button><button class="action" data-action="goto" data-target="mensajes"><strong>Mensajes</strong><small>Revisar conversaciones</small></button></div>')+'</div>'+
     panel("Tráfico web",trafficReady?'<div class="stat-grid">'+stat("Visitas",visits,"Últimos 30 días")+stat("Páginas vistas",state.traffic.reduce((s,a)=>s+Number(a.pageviews||0),0),"Cloudflare")+'</div><button class="btn outline" data-action="goto" data-target="trafico">Ver evolución del tráfico →</button>':
      '<div class="empty">Métricas pendientes de configuración. Los datos aparecerán cuando se habilite la medición del sitio.</div>');
 }
@@ -544,7 +545,7 @@ async function refreshMailHistory(){
   finally{if(target.isConnected&&target.dataset.epoch===epoch)target.removeAttribute("aria-busy");}
 }
 function render(){
-  const pages={inicio:summary,clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
+  const pages={inicio:summary,direccion:()=>commercialDirectionPage(state,{heading,stat,panel,html}),clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
   if(state.page==="meta"){
     $("#view").replaceChildren(metaCampaignsPage({heading,panel,workspaceId:WORKSPACE_ID,db,appointments:state.appointments,contacts:state.contacts}));
   } else {
