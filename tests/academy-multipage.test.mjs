@@ -151,14 +151,15 @@ test("catalog, community and library actions use separate destinations",()=>{
 test("only the home bypasses catalog and progress on the initial render",()=>{
  const app=read("portal-app.js");
  assert.ok(app.includes('store=page==="inicio"?{courses:[],enrollments:[]}:await loadData(ctx)'));
- assert.ok(app.includes('if(["cursos","progreso"].includes(page))await loadLessonCounts()'));
+ assert.match(app,/if\(page==="progreso"\)\{[\s\S]*?loadLessonCounts\(\)/);
  assert.ok(app.includes('if(page==="mi-curso")await loadStudyResume()'));
  assert.match(app,/courseDetail\(course\.id,\{summaryOnly:true\}\)/);
 });
 
 test("Faro opens its own welcome and counts the new chapter workbook",()=>{
  const app=read("portal-app.js"),code=app.slice(app.indexOf("const campusFaroId="),app.indexOf("async function loadCampusFaroStudy("));
- const [overview,draft,summary]=runInNewContext(code+"\n[homeCourseOverview,homeDraftLink,summarizeCampusFaro]",{});
+ const [overview,draft]=runInNewContext(code+"\n[homeCourseOverview,homeDraftLink]",{});
+ const summary=runInNewContext(read("faro-study.js").replace("export ","")+"\nsummarizeCampusFaro");
  const faro={id:"d65ab407-60dd-48ec-a372-8f953a7a5181"};
  assert.equal(overview(faro),"./faro-preview.html");
  const chapters=Array.from({length:12},(_,i)=>({n:i+1,title:"Capítulo "+(i+1)}));
@@ -167,7 +168,13 @@ test("Faro opens its own welcome and counts the new chapter workbook",()=>{
  assert.equal(data.total,12);
  assert.equal(data.drafts,1);
  assert.equal(data.next.id,3);
- assert.equal(draft(faro,data),"./faro-preview.html?chapter=3");
+ assert.equal(draft(faro,data),"./faro-preview.html?chapter=3#faro-cuaderno");
+ assert.equal(data.percent,8);
+ assert.equal(summary([],chapters).next.id,1);
+ const all=chapters.map(c=>({chapter:c.n,status:"completed"}));
+ assert.equal(summary(all,chapters).percent,100);
+ assert.equal(summary(all,chapters).next,null);
+ assert.equal(summary([...all,{chapter:13,status:"draft"}],chapters).next.id,13);
  assert.equal(summary(null,chapters),null);
 });
 
@@ -181,7 +188,7 @@ test("the private academy and the Faro workshop share the same chrome",()=>{
   const html=read(page+".html");
   assert.match(html,/class="topbar"/);
   assert.match(html,/class="mobile-nav"/);
-  assert.match(html,/href="\.\/portal\.css\?v=20261206"/);
+  assert.match(html,/href="\.\/portal\.css\?v=[^\"]+"/);
  }
  assert.match(shared,/logo.src="\.\.\/images\/academia-nicte-ha-logo\.webp"/);
  assert.match(css,/\.nh-campus-header-logo\{/);
@@ -220,4 +227,32 @@ test("Faro shows the approved SVGs and marks Mis cursos as the current area",()=
  assert.equal(right.children[0].href,"./cursos.html");
  assert.equal(right.children[1].href,"./perfil.html");
  assert.equal(avatar.textContent,"A");
+});
+
+test("Faro avoids the legacy course counts in Mi curso and Mi progreso",()=>{
+ const app=read("portal-app.js");
+ const counts=app.slice(app.indexOf("async function loadLessonCounts("),app.indexOf("async function loadStudyResume("));
+ const resume=app.slice(app.indexOf("async function loadStudyResume("),app.indexOf("function resumePanel("));
+ const progress=app.slice(app.indexOf("function progress("),app.indexOf("async function lesson("));
+ assert.match(counts,/if\(c.id===campusFaroId\)return/);
+ assert.match(resume,/if\(course.id===campusFaroId\)\{store.studyResume\[course.id\]=await loadCampusFaroStudy\(\);return/);
+ assert.match(progress,/study=faro\?store.faroProgress:null/);
+ assert.match(progress,/study.percent/);
+ assert.match(progress,/Avance no disponible/);
+ assert.match(progress,/homeDraftLink\(c,study\)/);
+});
+test("the campus activity points to the chapter workbook while the course opens its welcome",()=>{
+ const app=read("portal-app.js"),fakeId="d65ab407-60dd-48ec-a372-8f953a7a5181";
+ const lesson=app.slice(app.indexOf("const campusFaroId="),app.indexOf("async function loadCampusFaroStudy("));
+ const card=app.slice(app.indexOf("function homeActivityItem("),app.indexOf("async function populateHome("));
+ const el=(tag,cls,text)=>({tag,cls,text,children:[],append(...items){this.children.push(...items);}});
+ const [item,overview]=runInNewContext(lesson+card+"\n[homeActivityItem,homeCourseOverview]",{el,a:(text,href)=>({text,href})});
+ const course={id:fakeId,title:"Faro"};
+ assert.equal(overview(course),"./faro-preview.html");
+ const next=item(course,{total:12,completed:0,next:{id:1,title:"Capítulo 1"}}).children.at(-1);
+ assert.equal(next.href,"./faro-preview.html?chapter=1#faro-cuaderno");
+ const done=item(course,{total:12,completed:12,next:null}).children.at(-1);
+ assert.equal(done.href,"./faro-preview.html#faro-cierre");
+ const faro=read("faro-preview.js");
+ assert.match(faro,/workbook.id="faro-cuaderno"/);
 });
