@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const file=readFileSync("public/panel/commercial-direction.js","utf8");
+const {taskProgress,commercialTasksSection}=await import("data:text/javascript;base64,"+Buffer.from(file).toString("base64"));
+const escape=v=>String(v).replaceAll("<","&lt;").replaceAll(">","&gt;");
+const state={role:"owner",commercialProjects:[{id:"p",name:"Proyecto de prueba",status:"active"}],commercialTasks:[{id:"t",project_id:"p",title:"<script>",responsible:"Equipo",due_on:"2030-01-01",priority:"urgent",status:"pending"}]};
+test("completion is based on noncancelled tasks",()=>{assert.deepEqual(taskProgress([{status:"completed"},{status:"pending"},{status:"cancelled"}]),{total:2,completed:1,percent:50});assert.equal(taskProgress([]).percent,null);});
+test("private work plan renders overdue state and safe text",()=>{const view=commercialTasksSection(state,escape,"2030-01-02");assert.match(view,/Vencida/);assert.match(view,/0 de 1 actividades/);assert.match(view,/data-action="edit-task"/);assert.doesNotMatch(view,/<script>/);});
+test("partial data does not display a misleading percentage",()=>{const view=commercialTasksSection({...state,tasksLimited:true},escape);assert.match(view,/consulta parcial/);assert.doesNotMatch(view,/<progress/);});
+test("unauthorized roles and failures do not expose task details",()=>{assert.doesNotMatch(commercialTasksSection({...state,role:"agent"},escape),/data-action="edit-task"/);assert.match(commercialTasksSection({...state,tasksError:true},escape),/No fue posible/);});
+test("tasks use the parent project as scope and clear on logout",()=>{const app=readFileSync("public/panel/panel.js","utf8");assert.match(app,/project_id=in\./);assert.match(app,/project_id=eq\./);assert.match(app,/project_id:project.id/);assert.match(app,/state.commercialTasks=\[\];state.tasksError=false;state.tasksLimited=false;state.commercialDrafts/);});
