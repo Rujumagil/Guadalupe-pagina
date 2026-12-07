@@ -620,7 +620,7 @@ async function refreshMailHistory(){
   finally{if(target.isConnected&&target.dataset.epoch===epoch)target.removeAttribute("aria-busy");}
 }
 function render(){
-  const pages={inicio:summary,direccion:()=>commercialDirectionPage(state,{heading,stat,panel,html}),clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
+  const pages={inicio:summary,direccion:()=>commercialDirectionPage(state,{heading,stat,panel,html,intelligenceSection:commercialIntelligenceSection}),clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
   if(state.page==="meta"){
     $("#view").replaceChildren(metaCampaignsPage({heading,panel,workspaceId:WORKSPACE_ID,db,appointments:state.appointments,contacts:state.contacts}));
   } else {
