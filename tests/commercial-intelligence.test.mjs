@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const file=readFileSync("public/panel/commercial-intelligence.js","utf8");
+const {commercialIntelligence,commercialIntelligenceSection}=await import("data:text/javascript;base64,"+Buffer.from(file).toString("base64"));
+const state={role:"owner",commercialProjects:[{id:"p",name:"Proyecto",status:"draft",ends_on:"2030-01-31"}],commercialTasks:[{id:"a",project_id:"p",status:"completed",due_on:"2030-01-01"},{id:"b",project_id:"p",status:"blocked",priority:"urgent",due_on:"2030-01-02",responsible:""},{id:"c",project_id:"p",status:"cancelled",due_on:"2030-01-01"},{id:"d",project_id:"p",status:"pending",due_on:"2030-01-03",responsible:"Equipo"},{id:"e",project_id:"other",status:"blocked",due_on:"2030-01-01"}]};
+test("diagnostics count only the matching project and exclude cancelled tasks",()=>{const {projects:[p]}=commercialIntelligence(state,"2030-01-03");assert.equal(p.total,3);assert.equal(p.done,1);assert.equal(p.percent,33);assert.equal(p.overdue.length,1);assert.equal(p.blocked.length,1);assert.equal(p.urgent.length,1);assert.equal(p.unassigned.length,1);assert.equal(p.dueToday.length,1);assert.equal(p.risk,"attention");assert.ok(p.recommendation.some(r=>r.message.includes("aprobar")));});
+test("partial and unavailable data never generate a recommendation",()=>{assert.equal(commercialIntelligence({...state,tasksLimited:true}).status,"partial");assert.equal(commercialIntelligence({...state,tasksError:true}).status,"unavailable");assert.equal(commercialIntelligence({...state,role:"agent"}).status,"forbidden");assert.equal(commercialIntelligenceSection({...state,role:"agent"},String),"");});
+test("no model is claimed and no unrelated records are displayed",()=>{const view=commercialIntelligenceSection(state,String);assert.match(view,/No es una respuesta de IA/);assert.match(view,/pendientes de integración/);assert.doesNotMatch(view,/data-project="other"/);});
+test("expired active project is critical only when tasks remain",()=>{const p=commercialIntelligence(state,"2030-02-01").projects[0];assert.equal(p.risk,"critical");});
