@@ -54,7 +54,7 @@ test("Public Faro syllabus matches the four official sessions",()=>{
 });
 
 function faroElement(tag,cls,text){
- return {tag,cls,textContent:text,children:[],attrs:{},handlers:{},classList:{add(){}},append(...items){this.children.push(...items);},replaceChildren(...items){this.children.splice(0,this.children.length,...items);},
+ return {tag,cls,textContent:text,children:[],attrs:{},handlers:{},style:{},classList:{add(){}},append(...items){this.children.push(...items);},replaceChildren(...items){this.children.splice(0,this.children.length,...items);},
   addEventListener(name,fn){this.handlers[name]=fn;},setAttribute(name,value){this.attrs[name]=value;}};
 }
 test("Faro displays the private player inside the chapter without autoplay",async()=>{
@@ -102,7 +102,7 @@ test("the chapter prioritizes video and keeps the manual, notebook and navigatio
 test("Faro welcome directs a new learner to the index without opening chapter one",()=>{
  const s=file("faro-preview.js"),body=s.slice(s.indexOf("async function renderWelcome("),s.indexOf("function faroChapterPage("));
  assert.match(body,/a\("Ver mi recorrido","#faro-modulos"/);
- assert.match(body,/done>0\|\|drafts\.length>0/);
+ assert.match(body,/done>0\|\|drafts>0/);
  assert.doesNotMatch(file("faro-preview.html"),/<title>[^<]*Vista previa/);
  assert.match(file("faro-welcome.css"),/aspect-ratio:16\/9/);
  assert.match(s,/MUESTRA SIN VALIDEZ/);
@@ -122,6 +122,7 @@ test("Faro welcome replaces chapter count with real completion percentage and ke
  ]){
   const root=faroElement("main");let reads=0;
   const draw=runInNewContext(body+"\nrenderWelcome",{el:faroElement,a,root,document:{},ctx:{user:{id:"test"}},
+   summarizeCampusFaro:runInNewContext(file("faro-study.js").replace("export ","")+"\nsummarizeCampusFaro"),
    faroVideoCurriculum:catalog,faroProgressRows:async()=>{reads++;if(!rows)throw Error("offline");return rows;},
    faroIndex:()=>faroElement("div"),faroClosing:()=>faroElement("div"),lessonLink:(_course,n)=>"?chapter="+n,courseId:"faro"});
   await draw({},allowed);

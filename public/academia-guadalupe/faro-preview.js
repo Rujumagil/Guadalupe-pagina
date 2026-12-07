@@ -1,3 +1,4 @@
+import {summarizeCampusFaro} from "./faro-study.js";
 import {installPortalChrome} from "./portal-chrome.js";
 import {make as el, note, accessToken, hasSession, captureLink, identity, logOut, data as loadData, enrolled} from "./portal-core.js";
 import {API_URL,PUBLISHABLE_KEY} from "./config.js";
@@ -139,15 +140,12 @@ async function renderWelcome(detail,allowed){
  let rows;
  try{rows=await faroProgressRows(ctx.user.id);}catch{progress.textContent="No se pudo consultar tu avance.";return;}
  const by=new Map(rows.map(row=>[row.chapter,row])),chapters=faroVideoCurriculum;
- const done=chapters.filter(ch=>by.get(ch.n)?.status==="completed").length;
- const drafts=chapters.filter(ch=>by.get(ch.n)?.status==="draft").sort((a,b)=>Date.parse(by.get(b.n)?.updated_at||0)-Date.parse(by.get(a.n)?.updated_at||0));
- const next=drafts[0]||chapters.find(ch=>by.get(ch.n)?.status!=="completed");
- const percent=Math.round(100*done/chapters.length);
+ const {completed:done,drafts,next,percent}=summarizeCampusFaro(rows,chapters);
  progress.classList.add("faro-progress-label");progress.textContent=percent+"% completado";
  meter.value=percent;meter.hidden=false;
  if(done===chapters.length){primary.textContent="Ver el cierre";primary.href="#faro-cierre";}
- else if(next&&(done>0||drafts.length>0)){primary.textContent="Retomar capítulo";primary.href=lessonLink(courseId,next.n);}
- indexSlot.replaceChildren(faroIndex(detail,null,by,next?.n));
+ else if(next&&(done>0||drafts>0)){primary.textContent="Retomar capítulo";primary.href=lessonLink(courseId,next.id);}
+ indexSlot.replaceChildren(faroIndex(detail,null,by,next?.id));
  ending.replaceChildren(faroClosing(rows,true));
 }
 function faroChapterPage(chapter,allowed){
@@ -164,7 +162,8 @@ function faroChapterPage(chapter,allowed){
  for(const concept of chapter.concepts)manualCopy.append(el("p","",concept));
  manualCopy.append(el("h2","","Compromiso personal"),el("p","",chapter.commitment));
  manual.append(manualCopy);
- main.append(manual,renderFaroWorkbook(chapter,allowed?faroWorkbookStorage(chapter.n,ctx.user.id):null));
+ const workbook=renderFaroWorkbook(chapter,allowed?faroWorkbookStorage(chapter.n,ctx.user.id):null);
+ workbook.id="faro-cuaderno";workbook.style.scrollMarginTop="18px";main.append(manual,workbook);
  const nav=el("nav","faro-class-pagination");nav.setAttribute("aria-label","Navegación del taller");
  nav.append(a("Volver al recorrido","./faro-preview.html#faro-modulos","btn"));
  main.append(nav);root.append(main);
@@ -172,8 +171,9 @@ function faroChapterPage(chapter,allowed){
 function faroFinalPage(allowed){
  document.title="Evaluación final | La Mujer del Faro";
  const article=el("article","faro-class-main faro-final");
- article.append(a("Cierre del taller","./faro-preview.html#faro-cierre","faro-text-link"),el("h1","","Evaluación final"),
-  renderFaroWorkbook({n:13,title:"Evaluación final",activity:"Mi reflexión de cierre",prompts:FARO_FINAL_PROMPTS},allowed?faroWorkbookStorage(13,ctx.user.id):null));
+ const workbook=renderFaroWorkbook({n:13,title:"Evaluación final",activity:"Mi reflexión de cierre",prompts:FARO_FINAL_PROMPTS},allowed?faroWorkbookStorage(13,ctx.user.id):null);
+ workbook.id="faro-cuaderno";workbook.style.scrollMarginTop="18px";
+ article.append(a("Cierre del taller","./faro-preview.html#faro-cierre","faro-text-link"),el("h1","","Evaluación final"),workbook);
  root.append(article);
 }
 async function start(){
@@ -193,6 +193,9 @@ async function start(){
  installPortalChrome({name:ctx.name,page:"leccion"});
  document.getElementById("logoutSide").onclick=async()=>{await logOut();location.replace("./")};
  document.getElementById("loading").hidden=true;document.getElementById("privatePortal").hidden=false;
+ if(["#faro-cuaderno","#faro-cierre"].includes(location.hash)){
+  requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
+ }
  }catch(e){const loading=document.getElementById("loading");loading.textContent=e.message;loading.append(a("Volver a la academia","./inicio.html"))}
 }
 start();
