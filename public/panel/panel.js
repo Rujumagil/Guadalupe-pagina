@@ -1,6 +1,7 @@
 import { commercialDirectionPage } from "./commercial-direction.js";
 import { commercialIntelligenceSection } from "./commercial-intelligence.js";
 import { commercialMeasurementsSection, latestProjectMeasurement } from "./commercial-measurements.js";
+import { commercialWebinarsSection } from "./commercial-webinars.js";
 import { metaCampaignsPage } from "./meta-analytics.js";
 import { API_URL, PUBLISHABLE_KEY, WORKSPACE_ID } from "./config.js";
 
@@ -39,7 +40,7 @@ const state = {
   contacts: [], conversations: [], appointments: [], surveys: [],
   traffic: [], sources: [], devices: [], cloudflare: null, agent: null, paymentConnection: null,
   selectedConversation: null, messages: [], warnings: [], rights: null,
-  monthOffset: 0, search: "", commercialDrafts: [], draftsError: false, commercialProjects: [], projectsError: false, commercialTasks: [], tasksError: false, tasksLimited: false, commercialMeasurements: [], measurementsError: false, measurementsLimited: false,
+  monthOffset: 0, search: "", commercialDrafts: [], draftsError: false, commercialProjects: [], projectsError: false, commercialTasks: [], tasksError: false, tasksLimited: false, commercialMeasurements: [], measurementsError: false, measurementsLimited: false, commercialWebinarLinks: [], commercialWebinarEvents: [], commercialWebinarSessions: [], commercialWebinarRegistrations: [], webinarsError: false, webinarsLimited: false,
 };
 
 function stateMessage(message, type="notice") {
@@ -152,7 +153,7 @@ async function load() {
     }
   });
   await Promise.all([loadCommercialDrafts(),loadCommercialProjects()]);
-  await Promise.all([loadCommercialTasks(),loadCommercialMeasurements()]);
+  await Promise.all([loadCommercialTasks(),loadCommercialMeasurements(),loadCommercialWebinars()]);
 }
 function nav(page) {
   state.page = page;
@@ -245,6 +246,27 @@ async function loadCommercialMeasurements(){
     const rows=await db("workspace_commercial_measurements",{query:"select=id,project_id,period_start,cutoff_on,leads,registrations,attendees,paid_enrollments,paid_ad_enrollments,net_collected_minor,ad_spend_minor,ad_attributed_collected_minor,revenue_currency,ad_currency,crm_evidence,payment_evidence,ad_evidence,created_at&project_id=in.("+urlParam(ids)+")&order=cutoff_on.desc,created_at.desc,id.desc&limit=501"});
     state.measurementsLimited=rows.length>=501;state.commercialMeasurements=rows.slice(0,500);
   }catch{state.measurementsError=true;}
+}
+async function loadCommercialWebinars(){
+  state.commercialWebinarLinks=[];state.commercialWebinarEvents=[];state.commercialWebinarSessions=[];state.commercialWebinarRegistrations=[];state.webinarsError=state.projectsError;state.webinarsLimited=false;
+  if(!canManageDrafts()||state.projectsError||!state.commercialProjects.length)return;
+  try{
+    const projects=state.commercialProjects.map(p=>p.id).join(",");
+    const links=await db("workspace_commercial_webinars",{query:"select=project_id,webinar_event_id&project_id=in.("+urlParam(projects)+")&limit=501"});
+    if(links.length>=501){state.webinarsLimited=true;return;}
+    state.commercialWebinarLinks=links;
+    if(!links.length)return;
+    const ids=urlParam(links.map(l=>l.webinar_event_id).join(","));
+    const scope="&workspace_id=eq."+urlParam(WORKSPACE_ID);
+    const [events,sessions,registrations]=await Promise.all([
+      db("webinar_events",{query:"select=id,name,status&id=in.("+ids+")"+scope+"&limit=501"}),
+      db("webinar_sessions",{query:"select=webinar_event_id,starts_at,status&webinar_event_id=in.("+ids+")"+scope+"&order=starts_at.asc&limit=501"}),
+      db("webinar_registrations",{query:"select=webinar_event_id,contact_id,status,attended_at&webinar_event_id=in.("+ids+")"+scope+"&limit=501"})
+    ]);
+    state.webinarsLimited=[events,sessions,registrations].some(rows=>rows.length>=501);
+    if(state.webinarsLimited)return;
+    state.commercialWebinarEvents=events;state.commercialWebinarSessions=sessions;state.commercialWebinarRegistrations=registrations;
+  }catch{state.webinarsError=true;}
 }
 function newCommercialMeasurement(projectId){
   if(!canManageDrafts()||state.measurementsError||state.measurementsLimited)return;
@@ -666,7 +688,7 @@ async function refreshMailHistory(){
   finally{if(target.isConnected&&target.dataset.epoch===epoch)target.removeAttribute("aria-busy");}
 }
 function render(){
-  const pages={inicio:summary,direccion:()=>commercialDirectionPage(state,{heading,stat,panel,html,intelligenceSection:commercialIntelligenceSection,measurementsSection:commercialMeasurementsSection}),clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
+  const pages={inicio:summary,direccion:()=>commercialDirectionPage(state,{heading,stat,panel,html,intelligenceSection:commercialIntelligenceSection,measurementsSection:commercialMeasurementsSection,webinarsSection:commercialWebinarsSection}),clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
   if(state.page==="meta"){
     $("#view").replaceChildren(metaCampaignsPage({heading,panel,workspaceId:WORKSPACE_ID,db,appointments:state.appointments,contacts:state.contacts}));
   } else {
@@ -770,7 +792,7 @@ function logout(){
   // Eliminamos credenciales locales incluso cuando el servidor no responde.
   stopBell();state.session=null;state.user=null;persist();
   $("#portal").hidden=true;$("#login").hidden=false;
-  state.contacts=[];state.andyAlerts=[];state.conversations=[];state.selectedConversation=null;state.messages=[];state.appointments=[];state.commercialTasks=[];state.tasksError=false;state.tasksLimited=false;state.commercialMeasurements=[];state.measurementsError=false;state.measurementsLimited=false;state.commercialDrafts=[];state.commercialProjects=[];state.projectsError=false;state.role=null;
+  state.contacts=[];state.andyAlerts=[];state.conversations=[];state.selectedConversation=null;state.messages=[];state.appointments=[];state.commercialTasks=[];state.tasksError=false;state.tasksLimited=false;state.commercialMeasurements=[];state.measurementsError=false;state.measurementsLimited=false;state.commercialWebinarLinks=[];state.commercialWebinarEvents=[];state.commercialWebinarSessions=[];state.commercialWebinarRegistrations=[];state.webinarsError=false;state.webinarsLimited=false;state.commercialDrafts=[];state.commercialProjects=[];state.projectsError=false;state.role=null;
   $("#loginForm").reset();
 }
 async function enter(){
