@@ -1,4 +1,5 @@
 import { commercialDirectionPage } from "./commercial-direction.js";
+import { commercialIntelligenceSection } from "./commercial-intelligence.js";
 import { metaCampaignsPage } from "./meta-analytics.js";
 import { API_URL, PUBLISHABLE_KEY, WORKSPACE_ID } from "./config.js";
 
@@ -468,6 +469,7 @@ function agentsPage(){
   const configured=!!state.agent;
   return heading("Mis agentes","Atención comercial y seguimiento de tus clientes.")+
     panel("Agente de atención",'<div class="notice">'+(configured?(state.agent.enabled?"Agente habilitado.":"Perfil de agente preparado, pero pendiente de habilitar."):"No hay un perfil disponible aún.")+'</div><p class="text-muted">El agente puede atender preguntas comerciales, registrar la intención de contratación y escalar solicitudes. No debe recopilar información confidencial del proceso de coaching.</p><p class="small">La configuración técnica del agente se gestiona mediante soporte.</p>')+
+    (canManageDrafts()?panel("Inteligencia comercial",commercialIntelligenceSection(state,html),'<button class="btn light" data-action="goto" data-target="direccion">Ver dirección comercial</button>'):"")+
     '<p class="small" style="margin-top:20px">La configuración de agentes, mensajes salientes e integraciones se realiza en la plataforma central para mantener permisos, límites y trazabilidad.</p>';
 }
 function andyProspectsPage(){
