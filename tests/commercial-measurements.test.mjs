@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const file=readFileSync("public/panel/commercial-measurements.js","utf8");
+const {measurementIndicators,latestProjectMeasurement,commercialMeasurementsSection}=await import("data:text/javascript;base64,"+Buffer.from(file).toString("base64"));
+const p={id:"p",name:"Proyecto de prueba",starts_on:"2030-01-01",target_min:10,revenue_currency:"USD",budget_currency:"MXN",status:"active"};
+const m={id:"m",project_id:"p",period_start:p.starts_on,cutoff_on:"2030-01-20",created_at:"2030-01-20T10:00:00Z",revenue_currency:"USD",ad_currency:"MXN",leads:40,registrations:20,attendees:10,paid_enrollments:4,paid_ad_enrollments:2,ad_spend_minor:20000,ad_attributed_collected_minor:30000};
+test("computes only comparable and supported metrics",()=>{assert.deepEqual(measurementIndicators(p,m),{conversion:10,attendance:50,goal:40,cac:10000,roas:null});assert.equal(measurementIndicators(p,{...m,ad_currency:"USD"}).roas,1.5);assert.equal(measurementIndicators(p,{...m,paid_ad_enrollments:0}).cac,null);assert.equal(measurementIndicators(p,null).goal,null);});
+test("zero is not missing and incompatible cuts are excluded",()=>{assert.equal(measurementIndicators(p,{...m,paid_enrollments:0}).goal,0);assert.equal(latestProjectMeasurement(p,[{...m,id:"later",cutoff_on:"2030-01-21",period_start:"2030-01-02"},m]).id,"m");assert.equal(latestProjectMeasurement(p,[{...m,project_id:"other"}]),null);});
+test("latest cumulative cut is not the sum of prior cuts",()=>{const latest=latestProjectMeasurement(p,[{...m,id:"old",cutoff_on:"2030-01-19",leads:25},m]);assert.equal(latest.leads,40);});
+test("private panel does not display partial data or claim automatic verification",()=>{const state={role:"owner",commercialProjects:[p],commercialMeasurements:[m]};assert.match(commercialMeasurementsSection(state,String),/No es una sincronización automática/);assert.match(commercialMeasurementsSection({...state,measurementsLimited:true},String),/No se muestran cifras incompletas/);assert.doesNotMatch(commercialMeasurementsSection({...state,role:"agent"},String),/Registrar corte/);});

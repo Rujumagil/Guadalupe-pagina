@@ -1,5 +1,7 @@
 import { commercialDirectionPage } from "./commercial-direction.js";
 import { commercialIntelligenceSection } from "./commercial-intelligence.js";
+import { commercialMeasurementsSection, latestProjectMeasurement } from "./commercial-measurements.js";
+import { commercialWebinarsSection } from "./commercial-webinars.js";
 import { metaCampaignsPage } from "./meta-analytics.js";
 import { API_URL, PUBLISHABLE_KEY, WORKSPACE_ID } from "./config.js";
 
@@ -38,7 +40,7 @@ const state = {
   contacts: [], conversations: [], appointments: [], surveys: [],
   traffic: [], sources: [], devices: [], cloudflare: null, agent: null, paymentConnection: null,
   selectedConversation: null, messages: [], warnings: [], rights: null,
-  monthOffset: 0, search: "", commercialDrafts: [], draftsError: false, commercialProjects: [], projectsError: false, commercialTasks: [], tasksError: false, tasksLimited: false,
+  monthOffset: 0, search: "", commercialDrafts: [], draftsError: false, commercialProjects: [], projectsError: false, commercialTasks: [], tasksError: false, tasksLimited: false, commercialMeasurements: [], measurementsError: false, measurementsLimited: false, commercialWebinarLinks: [], commercialWebinarEvents: [], commercialWebinarSessions: [], commercialWebinarRegistrations: [], webinarsError: false, webinarsLimited: false,
 };
 
 function stateMessage(message, type="notice") {
@@ -151,7 +153,7 @@ async function load() {
     }
   });
   await Promise.all([loadCommercialDrafts(),loadCommercialProjects()]);
-  await loadCommercialTasks();
+  await Promise.all([loadCommercialTasks(),loadCommercialMeasurements(),loadCommercialWebinars()]);
 }
 function nav(page) {
   state.page = page;
@@ -235,6 +237,72 @@ async function loadCommercialTasks(){
     state.tasksLimited=rows.length>=501;
     state.commercialTasks=rows.slice(0,500);
   }catch{state.tasksError=true;}
+}
+async function loadCommercialMeasurements(){
+  state.commercialMeasurements=[];state.measurementsError=state.projectsError;state.measurementsLimited=false;
+  if(!canManageDrafts()||state.projectsError||!state.commercialProjects.length)return;
+  try{
+    const ids=state.commercialProjects.map(p=>p.id).join(",");
+    const rows=await db("workspace_commercial_measurements",{query:"select=id,project_id,period_start,cutoff_on,leads,registrations,attendees,paid_enrollments,paid_ad_enrollments,net_collected_minor,ad_spend_minor,ad_attributed_collected_minor,revenue_currency,ad_currency,crm_evidence,payment_evidence,ad_evidence,created_at&project_id=in.("+urlParam(ids)+")&order=cutoff_on.desc,created_at.desc,id.desc&limit=501"});
+    state.measurementsLimited=rows.length>=501;state.commercialMeasurements=rows.slice(0,500);
+  }catch{state.measurementsError=true;}
+}
+async function loadCommercialWebinars(){
+  state.commercialWebinarLinks=[];state.commercialWebinarEvents=[];state.commercialWebinarSessions=[];state.commercialWebinarRegistrations=[];state.webinarsError=state.projectsError;state.webinarsLimited=false;
+  if(!canManageDrafts()||state.projectsError||!state.commercialProjects.length)return;
+  try{
+    const projects=state.commercialProjects.map(p=>p.id).join(",");
+    const links=await db("workspace_commercial_webinars",{query:"select=project_id,webinar_event_id&project_id=in.("+urlParam(projects)+")&limit=501"});
+    if(links.length>=501){state.webinarsLimited=true;return;}
+    state.commercialWebinarLinks=links;
+    if(!links.length)return;
+    const ids=urlParam(links.map(l=>l.webinar_event_id).join(","));
+    const scope="&workspace_id=eq."+urlParam(WORKSPACE_ID);
+    const [events,sessions,registrations]=await Promise.all([
+      db("webinar_events",{query:"select=id,name,status&id=in.("+ids+")"+scope+"&limit=501"}),
+      db("webinar_sessions",{query:"select=webinar_event_id,starts_at,status&webinar_event_id=in.("+ids+")"+scope+"&order=starts_at.asc&limit=501"}),
+      db("webinar_registrations",{query:"select=webinar_event_id,contact_id,status,attended_at&webinar_event_id=in.("+ids+")"+scope+"&limit=501"})
+    ]);
+    state.webinarsLimited=[events,sessions,registrations].some(rows=>rows.length>=501);
+    if(state.webinarsLimited)return;
+    state.commercialWebinarEvents=events;state.commercialWebinarSessions=sessions;state.commercialWebinarRegistrations=registrations;
+  }catch{state.webinarsError=true;}
+}
+function newCommercialMeasurement(projectId){
+  if(!canManageDrafts()||state.measurementsError||state.measurementsLimited)return;
+  const p=state.commercialProjects.find(x=>x.id===projectId&&x.status!=="archived");
+  if(!p)return;
+  const previous=latestProjectMeasurement(p,state.commercialMeasurements);
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const make=(label,name,type,step=null,required=false,value="")=>{
+    const f=field(label,name,type,required);const el=f.querySelector("input,textarea");el.value=value;
+    if(type==="number"){el.min="0";el.step=step||"1";}
+    if(type==="date"){el.min=p.starts_on;el.max=today;}
+    return f;
+  };
+  const fields=[
+    make("Fecha de corte acumulado desde "+p.starts_on,"cutoff_on","date",null,true,today),
+    make("Prospectos únicos del proyecto (incluye compradores)","leads","number"),
+    make("Personas registradas a webinars","registrations","number"),
+    make("Asistentes únicos a webinars","attendees","number"),
+    make("Inscripciones pagadas únicas (conciliadas, netas de cancelación)","paid_enrollments","number"),
+    make("Inscripciones pagadas atribuidas a anuncios","paid_ad_enrollments","number"),
+    make("Ingresos cobrados netos de reembolsos ("+p.revenue_currency+")","net_collected_minor","number","0.01"),
+    make("Gasto publicitario real ("+p.budget_currency+")","ad_spend_minor","number","0.01"),
+    make("Ingresos cobrados atribuidos a anuncios ("+p.revenue_currency+")","ad_attributed_collected_minor","number","0.01"),
+    make("Evidencia CRM y webinars (reporte, fecha y deduplicación)","crm_evidence","textarea"),
+    make("Evidencia de pagos conciliados (referencia de reporte; no datos bancarios)","payment_evidence","textarea"),
+    make("Evidencia de anuncios y atribución (ID/reporte, criterio)","ad_evidence","textarea")
+  ];
+  const intro=document.createElement("p");intro.className="small";intro.textContent="Introduce totales acumulados desde el inicio, no incrementos. Deja vacío lo desconocido. Cada corte reemplaza la lectura anterior, no se suma. "+(previous?"Último corte: "+previous.cutoff_on+". ":"")+"No copies datos sensibles en las referencias.";
+  dialog("Registrar corte conciliado",[intro,...fields],async data=>{
+    const str=k=>String(data.get(k)||"").trim();
+    const number=(k,money=false)=>{const v=str(k);if(!v)return null;if(!(money?/^\d+(\.\d{1,2})?$/:/^\d+$/).test(v))throw Error("Revisa los valores numéricos.");const n=money?Math.round(Number(v)*100):Number(v);if(!Number.isSafeInteger(n)||n>(money?100000000000:100000000))throw Error("Valor fuera de rango.");return n;};
+    const body={project_id:p.id,period_start:p.starts_on,cutoff_on:str("cutoff_on"),revenue_currency:p.revenue_currency,ad_currency:p.budget_currency,leads:number("leads"),registrations:number("registrations"),attendees:number("attendees"),paid_enrollments:number("paid_enrollments"),paid_ad_enrollments:number("paid_ad_enrollments"),net_collected_minor:number("net_collected_minor",true),ad_spend_minor:number("ad_spend_minor",true),ad_attributed_collected_minor:number("ad_attributed_collected_minor",true),crm_evidence:str("crm_evidence"),payment_evidence:str("payment_evidence"),ad_evidence:str("ad_evidence")};
+    if(!body.cutoff_on||body.cutoff_on<p.starts_on||body.cutoff_on>today)throw Error("El corte debe estar entre el inicio del proyecto y hoy.");
+    const saved=await db("workspace_commercial_measurements",{method:"POST",query:"select=id",prefer:"return=representation",body});
+    if(!saved?.length)throw Error("No se guardó el corte. Revisa los datos y permisos.");
+  });
 }
 function editCommercialTask(projectId,id){
   if(!canManageDrafts())return;
@@ -620,7 +688,7 @@ async function refreshMailHistory(){
   finally{if(target.isConnected&&target.dataset.epoch===epoch)target.removeAttribute("aria-busy");}
 }
 function render(){
-  const pages={inicio:summary,direccion:()=>commercialDirectionPage(state,{heading,stat,panel,html,intelligenceSection:commercialIntelligenceSection}),clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
+  const pages={inicio:summary,direccion:()=>commercialDirectionPage(state,{heading,stat,panel,html,intelligenceSection:commercialIntelligenceSection,measurementsSection:commercialMeasurementsSection,webinarsSection:commercialWebinarsSection}),clientes:contactsPage,andy:andyProspectsPage,landing:landingPage,mensajes:messagesPage,reservas:bookingsPage,calendario:calendarPage,trafico:trafficPage,agentes:agentsPage,pagos:paymentsPage,comunicaciones:communicationsPage};
   if(state.page==="meta"){
     $("#view").replaceChildren(metaCampaignsPage({heading,panel,workspaceId:WORKSPACE_ID,db,appointments:state.appointments,contacts:state.contacts}));
   } else {
@@ -724,7 +792,7 @@ function logout(){
   // Eliminamos credenciales locales incluso cuando el servidor no responde.
   stopBell();state.session=null;state.user=null;persist();
   $("#portal").hidden=true;$("#login").hidden=false;
-  state.contacts=[];state.andyAlerts=[];state.conversations=[];state.selectedConversation=null;state.messages=[];state.appointments=[];state.commercialTasks=[];state.tasksError=false;state.tasksLimited=false;state.commercialDrafts=[];state.commercialProjects=[];state.projectsError=false;state.role=null;
+  state.contacts=[];state.andyAlerts=[];state.conversations=[];state.selectedConversation=null;state.messages=[];state.appointments=[];state.commercialTasks=[];state.tasksError=false;state.tasksLimited=false;state.commercialMeasurements=[];state.measurementsError=false;state.measurementsLimited=false;state.commercialWebinarLinks=[];state.commercialWebinarEvents=[];state.commercialWebinarSessions=[];state.commercialWebinarRegistrations=[];state.webinarsError=false;state.webinarsLimited=false;state.commercialDrafts=[];state.commercialProjects=[];state.projectsError=false;state.role=null;
   $("#loginForm").reset();
 }
 async function enter(){
@@ -770,6 +838,7 @@ $("#view").addEventListener("click",e=>{
   if(action==="refresh-dashboard"){el.disabled=true;load().then(()=>render()).catch(error=>{el.disabled=false;stateMessage(error.message,"error");});}
   if(action==="refresh-mail")refreshMailHistory();
   if(action==="connect-stripe")connectStripe(el);
+  if(action==="new-measurement")newCommercialMeasurement(el.dataset.project);
   if(action==="new-task")editCommercialTask(el.dataset.project);
   if(action==="edit-task")editCommercialTask(el.dataset.project,el.dataset.id);
   if(action==="new-project")editCommercialProject();
