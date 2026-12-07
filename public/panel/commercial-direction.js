@@ -19,6 +19,15 @@ export function commercialSnapshot(state, now=Date.now()){
     stripe:missing("workspace_payment_connections")?"No disponible":state.paymentConnection?.status==="connected"&&state.paymentConnection.charges_enabled&&state.paymentConnection.livemode?"Conexión registrada en producción":state.paymentConnection?"Requiere revisión":"Sin conexión registrada"
   };
 }
+export function commercialProjectsSection(state,html){
+  if(!["owner","admin"].includes(state.role))return '<p class="small">Los proyectos comerciales requieren permisos de administración.</p>';
+  if(state.projectsError)return '<div class="notice error">No fue posible consultar los proyectos. Actualiza el panel.</div>';
+  const money=(minor,currency)=>new Intl.NumberFormat("es-MX",{style:"currency",currency,currencyDisplay:"code"}).format(Number(minor)/100);
+  const statuses={draft:"Borrador",approved:"Aprobado internamente",active:"En ejecución",completed:"Concluido",archived:"Archivado"};
+  const row=(label,value)=>'<div class="split-row"><span>'+html(label)+'</span><strong>'+html(value)+'</strong></div>';
+  const rows=(state.commercialProjects||[]).map(p=>'<article class="direction-project"><div class="panel-head"><div><strong>'+html(p.name)+'</strong><br><small>'+html(p.starts_on)+' — '+html(p.ends_on)+'</small></div><span class="pill">'+html(statuses[p.status]||"Por revisar")+'</span></div>'+row("Meta mínima / aspiracional",p.target_min+" / "+p.target_stretch)+row("Precio por unidad",money(p.unit_price_minor,p.revenue_currency))+row("Facturación bruta objetivo",money(Number(p.unit_price_minor)*Number(p.target_min),p.revenue_currency))+row("Facturación aspiracional",money(Number(p.unit_price_minor)*Number(p.target_stretch),p.revenue_currency))+row("Presupuesto planificado",money(p.budget_minor,p.budget_currency))+'<p class="small">Avance de ventas: pendiente de atribución y conciliación de pagos.</p>'+(p.description?'<p class="text-muted">'+html(p.description)+'</p>':"")+'<button type="button" class="btn light" data-action="edit-project" data-id="'+html(p.id)+'">Editar proyecto</button></article>').join("");
+  return '<button type="button" class="btn primary" data-action="new-project">+ Nuevo proyecto</button><p class="small">Hasta 200 proyectos recientes. Las metas y presupuestos son planificación; no activan publicidad ni cobros.</p>'+(rows||'<div class="empty">Aún no hay proyectos comerciales registrados.</div>');
+}
 export function commercialDirectionPage(state,{heading,stat,panel,html}){
   const s=commercialSnapshot(state);
   const button=(label,target)=>'<button type="button" class="btn light" data-action="goto" data-target="'+target+'">'+html(label)+'</button>';
@@ -28,11 +37,11 @@ export function commercialDirectionPage(state,{heading,stat,panel,html}){
   const stageLabels=["Nuevo","Contactado","En evaluación","Calificado","Cita","Propuesta","Negociación","Cliente","No convertido"];
   const offers=["owner","admin"].includes(state.role)?cell("Ofertas en borrador",s.draftCount)+button("Gestionar ofertas","pagos"):'<p class="small">Las ofertas privadas requieren permisos de administración.</p>';
   return heading("Dirección comercial","Organiza el negocio, supervisa oportunidades y prioriza acciones.",'<button type="button" class="btn outline" data-action="refresh-dashboard">Actualizar</button>')+
-    '<p class="notice">Los conteos corresponden a los registros cargados del CRM general, no al total histórico ni a una campaña específica. Las metas e ingresos de campaña aún no están conectados.</p>'+
+    '<p class="notice">Los conteos corresponden a los registros cargados del CRM general, no al total histórico ni a una campaña específica. Los objetivos se guardan por proyecto. Los ingresos y conversiones aún requieren atribución a campañas.</p>'+
     '<section class="stat-grid">'+stat("Prospectos nuevos",s.newLeads,"Etapa Nuevo · registros cargados")+stat("Oportunidades",s.opportunities,"Calificados, citas, propuestas y negociación")+stat("Conversaciones sin leer",s.unread,"Conversaciones cargadas")+stat("Reservas pendientes",s.pending,"Solicitudes por confirmar")+'</section>'+
     '<div class="direction-grid">'+
     section("01","Mi negocio","Unidades comerciales y recursos del negocio.",'<ul class="direction-list"><li>Coaching y consultoría</li><li>Academia y programas</li><li>Certificaciones</li><li>Libros y biblioteca</li><li>Comunidad</li></ul>'+button("Consultar catálogo y ofertas","pagos"))+
-    section("02","Mis objetivos","Define metas con la dirección antes de iniciar una campaña.",cell("Meta de inscripciones","Pendiente de registrar")+cell("Presupuesto autorizado","Pendiente de registrar")+offers)+
+    section("02","Mis objetivos","Define metas con la dirección antes de iniciar una campaña.",commercialProjectsSection(state,html)+offers)+
     section("03","Mis campañas","Supervisa los canales y las ofertas desde sus módulos existentes.",button("Meta y campañas","meta")+' '+button("Leads de la landing","landing"))+
     section("04","Mis oportunidades","Distribución por etapa de los contactos cargados.",s.stages.map((x,i)=>cell(stageLabels[i],x[1])).join("")+button("Abrir Mi CRM","clientes"))+
     section("05","Mis resultados","Indicadores disponibles y estado de las integraciones.",cell("Contactos cargados",s.contacts)+cell("Visitas web · últimos 30 días disponibles",s.visits)+cell("Stripe",s.stripe)+cell("Ingresos cobrados","Pendiente de integración")+button("Tráfico web","trafico")+' '+button("Finanzas y pagos","pagos"))+
