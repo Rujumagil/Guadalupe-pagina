@@ -37,7 +37,7 @@ const state = {
   contacts: [], conversations: [], appointments: [], surveys: [],
   traffic: [], sources: [], devices: [], cloudflare: null, agent: null, paymentConnection: null,
   selectedConversation: null, messages: [], warnings: [], rights: null,
-  monthOffset: 0, search: "", commercialDrafts: [], draftsError: false,
+  monthOffset: 0, search: "", commercialDrafts: [], draftsError: false, commercialProjects: [], projectsError: false,
 };
 
 function stateMessage(message, type="notice") {
@@ -149,7 +149,7 @@ async function load() {
       state.warnings.push(qs[i][1] + ": no disponible");
     }
   });
-  await loadCommercialDrafts();
+  await Promise.all([loadCommercialDrafts(),loadCommercialProjects()]);
 }
 function nav(page) {
   state.page = page;
@@ -217,6 +217,45 @@ function draftSection(){
   if(!canManageDrafts())return "";
   const rows=state.commercialDrafts.map(d=>'<tr><td><strong>'+html(d.name)+'</strong><br><small>'+html(d.starts_on||"Sin inicio")+' · '+html(d.ends_on||"Sin vencimiento")+'</small></td><td>'+html(moneyDraft(d.regular_minor,d.currency))+'</td><td>'+html(moneyDraft(d.total_minor,d.currency))+'</td><td>'+html(d.mode==="deposit"?moneyDraft(d.deposit_minor,d.currency):d.mode==="monthly"?"Mensual":"Completo")+'</td><td>'+html(moneyDraft(d.total_minor-d.deposit_minor,d.currency))+'</td><td>'+html(d.status==="archived"?"Archivado":"Borrador")+'</td><td><button class="btn light" data-action="edit-draft" data-id="'+html(d.id)+'">Editar</button></td></tr>').join("");
   return '<section class="panel catalog-panel"><div class="panel-head"><h2>Mis ofertas comerciales</h2><button class="btn primary" data-action="new-draft">+ Nueva oferta</button></div><p class="text-muted">Borradores privados: no publican precios ni crean cobros en Stripe. El saldo mostrado es el importe restante después del anticipo; en pago completo o mensual representa el total.</p>'+(state.draftsError?'<div class="notice error">No fue posible consultar las ofertas.</div>':rows?'<div class="table-wrap"><table><thead><tr><th>Producto</th><th>Habitual</th><th>Total</th><th>Modalidad / anticipo</th><th>Saldo / total</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Aún no hay ofertas preparadas.</div>')+'</section>';
+}
+async function loadCommercialProjects(){
+  state.commercialProjects=[];state.projectsError=false;
+  if(!canManageDrafts())return;
+  try{state.commercialProjects=await db("workspace_commercial_projects",{query:workspaceQuery("id,name,description,status,target_min,target_stretch,unit_price_minor,revenue_currency,budget_minor,budget_currency,starts_on,ends_on","order=created_at.desc&limit=200")});}
+  catch{state.projectsError=true;}
+}
+function editCommercialProject(id){
+  if(!canManageDrafts())return;
+  const d=id?state.commercialProjects.find(x=>x.id===id):null;
+  if(id&&!d)return;
+  const make=(label,name,type,value,options=null,step=null,required=true)=>{
+    const f=field(label,name,type,required,options);const el=f.querySelector("input,select,textarea");el.value=value??"";
+    if(type==="number"){el.min="0";el.step=step||"1";}
+    return f;
+  };
+  const currency=[["MXN","MXN"],["USD","USD"]];
+  const fields=[
+    make("Nombre del proyecto","name","text",d?.name),
+    make("Descripción y condiciones","description","textarea",d?.description,null,null,false),
+    make("Meta mínima (inscripciones o ventas)","target_min","number",d?.target_min||1),
+    make("Meta aspiracional","target_stretch","number",d?.target_stretch||1),
+    make("Precio por unidad","price","number",d?d.unit_price_minor/100:"",null,"0.01"),
+    make("Moneda de ingresos","revenue_currency","select",d?.revenue_currency||"USD",currency),
+    make("Presupuesto planificado (no autoriza gastos)","budget","number",d?d.budget_minor/100:0,null,"0.01"),
+    make("Moneda de presupuesto","budget_currency","select",d?.budget_currency||"MXN",currency),
+    make("Inicio de campaña","starts_on","date",d?.starts_on),
+    make("Fin de campaña","ends_on","date",d?.ends_on),
+    make("Estado interno (no activa campañas ni cobros)","status","select",d?.status||"draft",[["draft","Borrador"],["approved","Aprobado internamente"],["active","En ejecución"],["completed","Concluido"],["archived","Archivado"]])
+  ];
+  dialog(d?"Editar proyecto comercial":"Nuevo proyecto comercial",fields,async data=>{
+    const str=k=>String(data.get(k)||"").trim();
+    const integer=k=>{const n=Number(str(k));if(!/^\d+$/.test(str(k))||!Number.isSafeInteger(n)||n<1||n>1000000)throw Error("Introduce metas enteras válidas.");return n;};
+    const cents=k=>{const v=str(k);if(!/^\d+(\.\d{1,2})?$/.test(v))throw Error("Introduce importes válidos con hasta dos decimales.");const n=Math.round(Number(v)*100);if(!Number.isSafeInteger(n)||n>100000000000)throw Error("Importe fuera de rango.");return n;};
+    const body={name:str("name"),description:str("description"),target_min:integer("target_min"),target_stretch:integer("target_stretch"),unit_price_minor:cents("price"),revenue_currency:str("revenue_currency"),budget_minor:cents("budget"),budget_currency:str("budget_currency"),starts_on:str("starts_on"),ends_on:str("ends_on"),status:str("status")};
+    if(!body.name||body.name.length>160||body.description.length>2000||body.target_stretch<body.target_min||!body.starts_on||!body.ends_on||body.ends_on<body.starts_on)throw Error("Revisa el nombre, las metas y el periodo de campaña.");
+    const saved=await db("workspace_commercial_projects",{method:d?"PATCH":"POST",query:d?"id=eq."+urlParam(d.id)+"&workspace_id=eq."+WORKSPACE_ID:"select=id",prefer:"return=representation",body:d?body:{...body,workspace_id:WORKSPACE_ID}});
+    if(!saved?.length)throw Error("No se guardó el proyecto. Revisa tus permisos.");
+  });
 }
 function editCommercialDraft(id){
   if(!canManageDrafts())return;
@@ -649,7 +688,7 @@ function logout(){
   // Eliminamos credenciales locales incluso cuando el servidor no responde.
   stopBell();state.session=null;state.user=null;persist();
   $("#portal").hidden=true;$("#login").hidden=false;
-  state.contacts=[];state.andyAlerts=[];state.conversations=[];state.selectedConversation=null;state.messages=[];state.appointments=[];state.commercialDrafts=[];state.role=null;
+  state.contacts=[];state.andyAlerts=[];state.conversations=[];state.selectedConversation=null;state.messages=[];state.appointments=[];state.commercialDrafts=[];state.commercialProjects=[];state.projectsError=false;state.role=null;
   $("#loginForm").reset();
 }
 async function enter(){
@@ -695,6 +734,8 @@ $("#view").addEventListener("click",e=>{
   if(action==="refresh-dashboard"){el.disabled=true;load().then(()=>render()).catch(error=>{el.disabled=false;stateMessage(error.message,"error");});}
   if(action==="refresh-mail")refreshMailHistory();
   if(action==="connect-stripe")connectStripe(el);
+  if(action==="new-project")editCommercialProject();
+  if(action==="edit-project")editCommercialProject(el.dataset.id);
   if(action==="new-draft")editCommercialDraft();
   if(action==="edit-draft")editCommercialDraft(el.dataset.id);
   if(action==="new-contact")newContact();
